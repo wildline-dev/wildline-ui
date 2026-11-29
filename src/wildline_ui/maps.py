@@ -1,31 +1,246 @@
-"""Map settings shared by the location picker and read-only maps (#3).
+"""Map settings shared by the location picker and read-only maps (#3), and the map providers
+they can show (#40).
 
-Override any of these in a project's settings with ``WILDLINE_UI_MAP = {...}``.
+A map shows one of its *layers* at a time, such as "Map" and "Satellite". Each layer is one or
+more tile sources drawn on top of each other, such as satellite imagery with place names over
+it. Maps you can pan have a control to switch layers; fixed maps show the default one.
+
+Set ``WILDLINE_UI_MAP`` in a project's settings to override any of DEFAULTS: a dict, or the
+dotted path of a function that returns one, so the options can come from the database (such as
+an admin's choice of provider). Build ``layers`` with the provider helpers below. The older
+``tile_url`` and ``attribution`` keys still work: on their own they make a single layer.
 """
 
 from django.conf import settings
 from django.forms import Media
+from django.templatetags.static import static
+from django.utils.module_loading import import_string
+
+MAP, SATELLITE = "Map", "Satellite"
+VIEWS = (MAP, SATELLITE)
+
+# OSM's tile servers refuse requests without a Referer (wildline-dispatch#59), and Django's
+# default Referrer-Policy (same-origin) drops it on cross-origin requests. Send our origin.
+REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+OSM_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+
+ESRI_SERVER = "https://server.arcgisonline.com/ArcGIS/rest/services"
+ESRI_IMAGERY_ATTRIBUTION = (
+    "Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+)
+ESRI_STREETS_ATTRIBUTION = (
+    "&copy; Esri, TomTom, Garmin, FAO, NOAA, USGS, &copy; OpenStreetMap contributors, and the "
+    "GIS User Community"
+)
+ARCGIS_STATIC = (
+    "https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service"
+    "/v1/arcgis"
+)
+MAPBOX_ATTRIBUTION = (
+    '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> '
+    f"{OSM_ATTRIBUTION} "
+    '<a href="https://www.mapbox.com/map-feedback/" target="_blank">Improve this map</a>'
+)
+MAPTILER_ATTRIBUTION = (
+    '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> '
+    + OSM_ATTRIBUTION
+)
+
+GOOGLE_MUTANT_SCRIPT = "wildline_ui/vendor/googlemutant/Leaflet.GoogleMutant.js"
+
+
+def tiles(url, attribution="", max_zoom=19, **extra):
+    """One XYZ tile source. ``extra`` are more Leaflet TileLayer options, such as tile_size,
+    zoom_offset or max_native_zoom, in snake_case."""
+    return {
+        "kind": "xyz",
+        "url": url,
+        "attribution": attribution,
+        "max_zoom": max_zoom,
+        **extra,
+    }
+
+
+def google(map_type):
+    """Google's own tiles, through the Maps JavaScript API: roadmap, satellite, hybrid or
+    terrain. The options need google_api_key (see google_layers)."""
+    return {"kind": "google", "type": map_type, "max_zoom": 21}
+
+
+def layer(name, *sources):
+    return {"name": name, "tiles": list(sources)}
+
+
+def osm_map():
+    return layer(
+        MAP, tiles(OSM_TILE_URL, OSM_ATTRIBUTION, referrer_policy=REFERRER_POLICY)
+    )
+
+
+def esri_satellite():
+    """Esri's World Imagery with its place names over it. Free without a key, with attribution."""
+    return layer(
+        SATELLITE,
+        tiles(
+            f"{ESRI_SERVER}/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}",
+            ESRI_IMAGERY_ATTRIBUTION,
+            max_native_zoom=18,
+        ),
+        tiles(
+            f"{ESRI_SERVER}/Reference/World_Boundaries_and_Places/MapServer/tile/{{z}}/{{y}}/{{x}}",
+            max_native_zoom=18,
+        ),
+    )
+
+
+def openstreetmap_layers():
+    """The default: OpenStreetMap, and Esri's imagery for Satellite. Neither needs a key."""
+    return [osm_map(), esri_satellite()]
+
+
+def esri_layers():
+    """Esri's World Street Map and World Imagery, without a key."""
+    return [
+        layer(
+            MAP,
+            tiles(
+                f"{ESRI_SERVER}/World_Street_Map/MapServer/tile/{{z}}/{{y}}/{{x}}",
+                ESRI_STREETS_ATTRIBUTION,
+                max_native_zoom=19,
+            ),
+        ),
+        esri_satellite(),
+    ]
+
+
+def google_layers():
+    """Google's road map, and its satellite imagery with labels (hybrid)."""
+    return [layer(MAP, google("roadmap")), layer(SATELLITE, google("hybrid"))]
+
+
+def mapbox_layers(
+    token,
+    map_style="mapbox/streets-v12",
+    satellite_style="mapbox/satellite-streets-v12",
+):
+    def style(name):
+        return tiles(
+            f"https://api.mapbox.com/styles/v1/{name}/tiles/512/{{z}}/{{x}}/{{y}}@2x"
+            f"?access_token={token}",
+            MAPBOX_ATTRIBUTION,
+            max_zoom=22,
+            tile_size=512,
+            zoom_offset=-1,
+        )
+
+    return [layer(MAP, style(map_style)), layer(SATELLITE, style(satellite_style))]
+
+
+def maptiler_layers(key, map_style="streets-v4", satellite_style="hybrid-v4"):
+    def style(name, extension):
+        return tiles(
+            f"https://api.maptiler.com/maps/{name}/256/{{z}}/{{x}}/{{y}}.{extension}?key={key}",
+            MAPTILER_ATTRIBUTION,
+            max_zoom=22,
+        )
+
+    return [
+        layer(MAP, style(map_style, "png")),
+        layer(SATELLITE, style(satellite_style, "jpg")),
+    ]
+
+
+def arcgis_layers(token):
+    """Esri's basemaps with an ArcGIS API key: the static basemap tiles service, 512 px tiles."""
+
+    def style(name, attribution=""):
+        return tiles(
+            f"{ARCGIS_STATIC}/{name}/static/tile/{{z}}/{{y}}/{{x}}?token={token}",
+            attribution,
+            max_zoom=22,
+            tile_size=512,
+            zoom_offset=-1,
+        )
+
+    return [
+        layer(MAP, style("streets", ESRI_STREETS_ATTRIBUTION)),
+        layer(
+            SATELLITE,
+            style("imagery", ESRI_IMAGERY_ATTRIBUTION),
+            style("imagery/labels"),
+        ),
+    ]
+
+
+def custom_layers(map_url, satellite_url="", attribution="", max_zoom=19):
+    """Any XYZ tile server, such as a self-hosted one, with an optional satellite layer."""
+    found = [layer(MAP, tiles(map_url, attribution, max_zoom))]
+    if satellite_url:
+        found.append(layer(SATELLITE, tiles(satellite_url, attribution, max_zoom)))
+    return found
+
 
 DEFAULTS = {
-    "tile_url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    "attribution": '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    " contributors",
+    "layers": None,  # None: OpenStreetMap and Esri's imagery, or a single layer from tile_url
+    "default_layer": MAP,
+    "google_api_key": "",
+    # A single layer, for settings from before layers (#3).
+    "tile_url": OSM_TILE_URL,
+    "attribution": OSM_ATTRIBUTION,
     "max_zoom": 19,
-    # OSM's tile servers refuse requests without a Referer (wildline-dispatch#59), and Django's
-    # default Referrer-Policy (same-origin) drops it on cross-origin requests. Send our origin.
-    "referrer_policy": "strict-origin-when-cross-origin",
+    "referrer_policy": REFERRER_POLICY,
     "center": [39.5, -98.35],  # the continental US, until there's a pin
     "zoom": 4,
     "pin_zoom": 15,
 }
 
 
+def _overrides():
+    found = getattr(settings, "WILDLINE_UI_MAP", {})
+    if isinstance(found, str):
+        found = import_string(found)
+    if callable(found):
+        found = found()
+    return found or {}
+
+
+def uses_google(layers):
+    return any(
+        source["kind"] == "google" for found in layers for source in found["tiles"]
+    )
+
+
 def map_options():
-    return {**DEFAULTS, **getattr(settings, "WILDLINE_UI_MAP", {})}
+    """The options every map reads (as data-wl-map-options): its layers, which one shows first,
+    and where the map starts."""
+    overrides = _overrides()
+    options = {**DEFAULTS, **overrides}
+    if not options["layers"]:
+        if "tile_url" in overrides:
+            single = tiles(
+                options["tile_url"],
+                options["attribution"],
+                options["max_zoom"],
+                referrer_policy=options["referrer_policy"],
+            )
+            options["layers"] = [layer(MAP, single)]
+        else:
+            options["layers"] = openstreetmap_layers()
+    names = [found["name"] for found in options["layers"]]
+    if options["default_layer"] not in names:
+        options["default_layer"] = names[0]
+    if uses_google(options["layers"]):
+        options["google_mutant_script"] = static(GOOGLE_MUTANT_SCRIPT)
+    else:
+        options.pop("google_api_key", None)  # only pages with a Google map get the key
+    return options
 
 
-# Leaflet and the picker script, only on pages with a map. Pages that swap maps in with htmx
-# should load these up front with {% location_map_assets %}.
+# Leaflet and the map scripts, only on pages with a map. Pages that swap maps in with htmx
+# should load these up front with {% location_map_assets %}. GoogleMutant and Google's own
+# script are loaded by map-layers.js, only when a map uses Google.
 MAP_MEDIA = Media(
     css={
         "all": [
@@ -34,5 +249,9 @@ MAP_MEDIA = Media(
             "wildline_ui/css/location-picker.css",
         ]
     },
-    js=["wildline_ui/vendor/leaflet/leaflet.js", "wildline_ui/js/location-picker.js"],
+    js=[
+        "wildline_ui/vendor/leaflet/leaflet.js",
+        "wildline_ui/js/map-layers.js",
+        "wildline_ui/js/location-picker.js",
+    ],
 )

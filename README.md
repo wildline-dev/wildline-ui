@@ -43,7 +43,22 @@ The Location card shows a read-only map, the location as text and, given `field`
 
 To add header buttons or wrap the picker in your own form, extend `wildline_ui/cards/location.html` and fill its `actions` and `editor` blocks. `{% location_map location points=points %}` is the read-only map on its own.
 
-Tiles come from OpenStreetMap by default. Override the tile URL, attribution or starting view with `WILDLINE_UI_MAP = {"tile_url": ..., "center": [lat, lng], "zoom": 4}` in settings (see `wildline_ui/maps.py`).
+### Map providers and the Map/Satellite switch
+
+Each map has *layers*, such as "Map" and "Satellite", and shows one at a time. Maps you can pan (the picker) have a small switch in the corner, and the last choice is remembered in the browser. Fixed maps show the default layer. With no settings, Map is OpenStreetMap and Satellite is Esri's World Imagery with place names, and neither needs a key.
+
+Set `WILDLINE_UI_MAP` to change the layers, which layer shows first, or the starting view. It can be a dict, or the dotted path of a function that returns one, so an app can read it from its database:
+
+```python
+from wildline_ui import maps
+
+WILDLINE_UI_MAP = {"layers": maps.mapbox_layers(token), "default_layer": maps.SATELLITE, "center": [36.6, -121.9], "zoom": 9}
+WILDLINE_UI_MAP = "myapp.maps.map_options"  # a function returning such a dict
+```
+
+`wildline_ui.maps` builds layers for `openstreetmap_layers()`, `esri_layers()` (keyless), `google_layers()` (also set `"google_api_key"`; it needs the Maps JavaScript API), `mapbox_layers(token)`, `maptiler_layers(key)`, `arcgis_layers(key)` and `custom_layers(map_url, satellite_url, attribution)`. Google maps load [GoogleMutant](https://gitlab.com/IvanSanchez/Leaflet.GridLayer.GoogleMutant) and Google's script only on pages whose map uses Google, which keeps them within Google's terms. A key in these options reaches the browser, as every tile key must, so restrict it to your site's address. The older `{"tile_url": ..., "attribution": ...}` settings still work and give a single layer.
+
+Your own map scripts can use the same layers: load them after `{% location_map_assets %}`, pass `{% map_options_json %}` in a `data-` attribute, and call `WildlineMap.addLayers(map, options, {toggle: true})`.
 
 ## Card headers
 

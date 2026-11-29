@@ -280,3 +280,4 @@ class LocationCardTests(SimpleTestCase):
         html = render("{% location_map_assets %}")
         self.assertIn("leaflet.css", html)
         self.assertIn("location-picker.js", html)
+        self.assertIn("map-layers.js", html)

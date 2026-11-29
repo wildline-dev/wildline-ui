@@ -71,6 +71,13 @@ def location_map(
 
 
 @register.simple_tag
+def map_options_json():
+    """The map options (wildline_ui.maps.map_options) as JSON, for an app's own map scripts to
+    give WildlineMap.addLayers, such as in a data- attribute. Escaped for an attribute."""
+    return json.dumps(map_options())
+
+
+@register.simple_tag
 def location_map_assets():
     """Leaflet and the picker script, for pages that swap maps in later (such as with htmx)."""
     return MAP_MEDIA.render()
