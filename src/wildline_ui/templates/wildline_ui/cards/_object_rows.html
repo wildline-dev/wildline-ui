@@ -5,9 +5,9 @@
     <dd>
       {% if not row.text %}<span class="wl-not-answered">Not answered</span>
       {% elif row.related %}
-        {# A related record (a foreign key): its details in an inset box, and an arrow to its page. #}
+        {# A related record (a foreign key): an inset box, in the standard layout when it has a title, and an arrow to its page. #}
         <div class="wl-related">
-          <div class="wl-related-body">{% include "wildline_ui/cards/_object_value.html" %}</div>
+          <div class="wl-related-body">{% if row.related.title %}{% include "wildline_ui/cards/_record_summary.html" with record=row.related %}{% else %}{% include "wildline_ui/cards/_object_value.html" %}{% endif %}</div>
           {% if row.related.url %}{% include "wildline_ui/cards/_open_arrow.html" with url=row.related.url label=row.related.label %}{% endif %}
         </div>
       {% else %}{% include "wildline_ui/cards/_object_value.html" %}{% endif %}

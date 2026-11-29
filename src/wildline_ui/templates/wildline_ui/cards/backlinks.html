@@ -28,11 +28,7 @@
             <div class="wl-backlink-view">
               <div class="wl-related-body">
                 {% if item.template %}{% include item.template with item=item value=item.value %}
-                {% else %}
-                  <div class="wl-backlink-title">{{ item.title }}{% if item.badge %} <span class="wl-backlink-badge">{{ item.badge }}</span>{% endif %}</div>
-                  {% for line in item.lines %}<div class="wl-backlink-line">{{ line }}</div>{% endfor %}
-                  {% for field in item.fields %}<div class="wl-backlink-line"><span class="wl-backlink-label">{{ field.label }}:</span> {{ field.text }}</div>{% endfor %}
-                {% endif %}
+                {% else %}{% include "wildline_ui/cards/_record_summary.html" with record=item %}{% endif %}
               </div>
               {% if edit and item_edit %}<label for="{{ toggle }}" class="btn btn-sm btn-outline-secondary wl-item-edit-button" title="{{ item_edit.label|default:"Edit" }}" aria-hidden="true">{% if edit.text %}{{ edit.text }}{% else %}<i class="bi bi-pencil"></i>{% endif %}</label>{% endif %}
               {% if item.url %}{% include "wildline_ui/cards/_open_arrow.html" with url=item.url label=item.label %}{% endif %}
