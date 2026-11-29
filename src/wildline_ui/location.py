@@ -98,7 +98,7 @@ class Point:
 
     A point with ``fit=False`` (#58) is context, such as a nearby open stranding: it's drawn,
     but the map's starting view comes from the pin and the other points. With a ``url``, its
-    dot on a fixed map opens it; in a picker, choosing a dot still sets the pin."""
+    dot on a read-only map opens it; in a picker, choosing a dot still sets the pin."""
 
     location: Location
     label: str = ""

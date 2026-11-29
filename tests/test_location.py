@@ -240,7 +240,8 @@ class LocationCardTests(SimpleTestCase):
         )
         self.assertIn('class="card wl-location-card"', html)
         self.assertIn("Location</h3>", html)
-        self.assertIn("data-wl-map ", html)
+        # A map to pan and zoom around (#61), not a picture of one.
+        self.assertIn("data-wl-map role=\"region\"", html)
         self.assertIn("1.00000, 2.00000 (±3 m)", html)
 
     def test_card_without_location(self):
