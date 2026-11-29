@@ -20,7 +20,8 @@ renders the card again (with ``edit["open"]`` to keep it in edit mode after erro
                 "label": "Species",
                 "help": "Shown on hovering the label",
                 "text": "Gull",            # empty: "Not answered"
-                "hidden": False,           # hidden and empty rows fold under "Show all"
+                "hidden": False,           # hidden rows fold under "Show all"; empty ones
+                                           # show "Not answered" with the rest (#68)
                 "template": None,          # a custom display, given row and value
                 "edit_template": None,     # its display while editing, when it has no
                                            # inputs, such as media with Remove buttons and
@@ -143,8 +144,9 @@ class Row:
 
     @property
     def folded(self):
-        # An empty row with an inline editor shows, so it's clear it needs filling in (#51).
-        return self.hidden or (self.empty and not self.inline)
+        # Only hidden rows fold under "Show all": an empty one shows with the rest, as "Not
+        # answered" (or its inline editor, #51), so it's clear what still needs filling in (#68).
+        return self.hidden
 
     @property
     def folded_editing(self):
@@ -161,9 +163,10 @@ class Row:
 
 @dataclass
 class Parts:
-    shown: list  # rows with a value that aren't hidden
-    folded: list  # hidden or empty: under "Show all (N more)"
-    editing: list  # rows the form shows: with inputs or an edit_template, or with a value
+    shown: list  # rows that aren't hidden, with a value or not (#68)
+    folded: list  # hidden ones: under "Show all (N more)"
+    editing: list  # rows the form shows: with inputs or an edit_template, with a value, or
+    # empty but not hidden, as in view mode (#68)
     editing_shown: list = field(default_factory=list)  # of those, the ones shown at first
     editing_folded: list = field(default_factory=list)  # and those under "Show all" (#64)
 
@@ -199,7 +202,11 @@ def inline(
 def parts(rows):
     """Split a card's rows for display and editing, keeping their order."""
     rows = [Row.coerce(row) for row in rows or ()]
-    editing = [row for row in rows if row.inputs or row.edit_template or not row.empty]
+    editing = [
+        row
+        for row in rows
+        if row.inputs or row.edit_template or not row.empty or not row.hidden
+    ]
     return Parts(
         shown=[row for row in rows if not row.folded and not row.edit_only],
         folded=[row for row in rows if row.folded and not row.edit_only],

@@ -76,7 +76,7 @@ Every shared card starts with a header: its title, with any buttons on the right
 
 ## Object card
 
-Shows a record's fields and edits them in place, for any kind of record. The card only displays a dict; the view builds it, takes the POST, validates its own forms and renders the card again. Rows with a value show; hidden and empty ones fold under "Show all (N more)". With `edit`, a pencil turns each row's value into its inputs in the same row, saved with one Save. Hovering a label shows its help. It needs no JavaScript: the pencil and "Show all" are checkboxes. "Show all" sits in a footer under a line that runs to the card's edges, and stays there once the rows are open.
+Shows a record's fields and edits them in place, for any kind of record. The card only displays a dict; the view builds it, takes the POST, validates its own forms and renders the card again. Every row shows, an empty one as "Not answered", so it's clear what's still missing; hidden ones fold under "Show all (N more)". With `edit`, a pencil turns each row's value into its inputs in the same row, saved with one Save. Hovering a label shows its help. It needs no JavaScript: the pencil and "Show all" are checkboxes. "Show all" sits in a footer under a line that runs to the card's edges, and stays there once the rows are open.
 
 ```python
 form = AnimalForm(instance=animal)
@@ -111,9 +111,9 @@ It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_u
 
 A form outside an Object card, such as an inline form for a new record, gets the card's editing rows (small label above full-width inputs) with `{% include "wildline_ui/cards/_object_form_rows.html" with rows=rows %}`, where each row has `label`, `help` and `inputs` (or `text`). To add header buttons or something under the rows, extend `wildline_ui/cards/object.html` and fill its `actions` and `footer` blocks. `{{ field|object_card_input }}` renders any field's input the same small way.
 
-While editing, the rows that fold in view mode stay folded under a "Show all" of their own, unless an input is required or has errors. A row with no inputs shows as it does in view mode, such as its map, or with `edit_template` its own display for editing, such as media with Remove buttons and an add tile. Dispatch uses that for a report's Attachments row.
+While editing, the hidden rows that fold in view mode stay folded under a "Show all" of their own, unless an input is required or has errors. A row with no inputs shows as it does in view mode, such as its map, or with `edit_template` its own display for editing, such as media with Remove buttons and an add tile. Dispatch uses that for a report's Attachments row.
 
-An empty row can be filled in without the pencil: give it `inline`, from `wildline_ui.cards.inline(action, inputs, hidden=..., attrs=...)`. While the row has no value its inputs show in view mode, outside "Show all" (unless it's hidden), with a Save of their own that posts only them to `action`. `attrs` are more attributes for that form, such as htmx's. Once the row has a value it shows as usual. Since the card's edit form has the same inputs, render these from a form with another `auto_id` so their ids differ. Dispatch uses it for a location picker in an empty Location row.
+An empty row can be filled in without the pencil: give it `inline`, from `wildline_ui.cards.inline(action, inputs, hidden=..., attrs=...)`. While the row has no value its inputs show in view mode in place of "Not answered" (under "Show all" if it's hidden), with a Save of their own that posts only them to `action`. `attrs` are more attributes for that form, such as htmx's. Once the row has a value it shows as usual. Since the card's edit form has the same inputs, render these from a form with another `auto_id` so their ids differ. Dispatch uses it for a location picker in an empty Location row.
 
 ### Folded cards
 

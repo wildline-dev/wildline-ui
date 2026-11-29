@@ -1,6 +1,6 @@
 {% load wildline_ui %}{% comment %}
   The Object card (#5): a record's fields, from a dict the view builds (see wildline_ui/cards.py).
-  Include it with card. Rows with a value show; hidden and empty ones fold under "Show all". With
+  Include it with card. Rows show, empty ones as "Not answered"; hidden ones fold under "Show all" (#68). With
   card.edit, a pencil turns each row's value into its inputs in place, saved with one Save. An
   empty row with inline (wildline_ui.cards.inline) shows its inputs with a Save of their own (#51). It
   needs no JavaScript: the pencil and "Show all" are checkboxes. "Show all" sits in a footer
@@ -41,7 +41,7 @@
         {% if edit.errors %}<div class="alert alert-danger wl-object-errors">{{ edit.errors|join:" " }}</div>{% endif %}
         {% include "wildline_ui/cards/_object_form_rows.html" with rows=parts.editing_shown form_id=edit.form|default:"" %}
         {% if parts.editing_folded %}
-          {# Hidden and empty rows stay folded while editing too (#64), with a "Show all" of their own. #}
+          {# Hidden rows stay folded while editing too (#64), with a "Show all" of their own. #}
           <input type="checkbox" class="wl-more-toggle wl-visually-hidden" id="{{ card.id }}-more-editing" aria-label="Show all fields">
           <div class="wl-object-more">{% include "wildline_ui/cards/_object_form_rows.html" with rows=parts.editing_folded form_id=edit.form|default:"" %}</div>
           <label for="{{ card.id }}-more-editing" class="wl-object-footer" aria-hidden="true"><span class="wl-when-folded">Show all ({{ parts.editing_folded|length }} more)</span><span class="wl-when-open">Show fewer</span></label>
