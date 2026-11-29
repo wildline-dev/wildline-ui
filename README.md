@@ -66,6 +66,8 @@ The picker has a search box at the top of the map, above the zoom buttons ([leaf
 
 A point can carry a key, such as `(location, "Photo seal.jpg", "photo", "media-12")` or `{"latitude": ..., "key": "media-12"}`. Anything on the page with `data-wl-point="media-12"`, such as a Media card item with `point="media-12"`, is tied to its dot: hovering either highlights both.
 
+A point given as a dict can also be context, with `"fit": False`: it's drawn, but the map's starting view comes from the pin and the other points. Dispatch uses this for nearby open strandings (kind `"stranding"`, orange). With a `"url"`, clicking its dot on a fixed map opens that page. In a picker, choosing the dot still sets the pin.
+
 Your own map scripts can use the same layers: load them after `{% location_map_assets %}`, pass `{% map_options_json %}` in a `data-` attribute, and call `WildlineMap.addLayers(map, options, {toggle: true})`.
 
 ## Card headers
@@ -95,7 +97,7 @@ card = {
 {% include "wildline_ui/cards/object.html" with card=card %}
 ```
 
-Each row takes `label`, `help`, `text` (empty shows "Not answered"), `hidden`, `template` and `value` (a custom display, such as a map, given `row` and `value`), `inputs` (bound form fields) and `edit_only` (a row only the form shows, such as "Add phone"). `edit` takes `action`, `hidden` (extra hidden inputs), `multipart`, `label` (the pencil's name), `open` (show the form, such as after errors), `errors` (messages above the inputs) and `text` (a text button, for apps without Bootstrap Icons). Rows can be dicts or objects; see `wildline_ui/cards.py`.
+Each row takes `label`, `help`, `text` (empty shows "Not answered"), `hidden`, `template` and `value` (a custom display, such as a map, given `row` and `value`), `extra` (anything more that template needs, such as a map's points), `inputs` (bound form fields) and `edit_only` (a row only the form shows, such as "Add phone"). `edit` takes `action`, `hidden` (extra hidden inputs), `multipart`, `label` (the pencil's name), `open` (show the form, such as after errors), `errors` (messages above the inputs) and `text` (a text button, for apps without Bootstrap Icons). Rows can be dicts or objects; see `wildline_ui/cards.py`.
 
 A row for a related record (a foreign key) takes `related`, `{"url": ..., "label": "Open contact"}`: its value shows in an inset box with an arrow to the record's page (`label` names the arrow for screen readers). Give `related` a `title` and its box uses the standard record summary, the same as a Backlinks item: `title` (a link with `href`, such as `tel:`), `badge`, `lines` (each a string or `{"text", "href"}`) and `fields` (`{"label", "text"}`, such as the record's summary fields; they show as the Object card's rows, label above value), so apps need no template of their own. To pick another one while editing, give the row a `RecordSearchField`:
 

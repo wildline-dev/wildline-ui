@@ -52,6 +52,10 @@ class PartsTests(SimpleTestCase):
             ["Species", "Notes", "Band", "ID", "Add tag"],
         )
 
+    def test_extra_reaches_the_row(self):
+        # More for a custom template, such as a map's dots (#58).
+        self.assertEqual(Row.coerce({"label": "Pin", "extra": {"points": [1]}}).extra, {"points": [1]})
+
     def test_rows_from_objects_and_defaults(self):
         class Thing:
             label = "Name"

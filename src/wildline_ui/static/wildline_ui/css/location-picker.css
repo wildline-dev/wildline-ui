@@ -12,9 +12,11 @@
 /* A card whose picker opens in a collapse (such as behind an Edit button) hides its read-only
    map while the picker shows. */
 .wl-location-card:has(.collapse.show .wl-location-picker, .collapsing .wl-location-picker) .wl-location-display { display: none; }
-/* Point colours and the legend (#14): blue photos, green shared locations, grey others, red for the location. */
+/* Point colours and the legend (#14): blue photos, green shared locations, grey others, orange
+   open strandings, red for the location. */
 .wl-map, .wl-map-legend {
   --wl-point-photo: #0d6efd; --wl-point-shared: #198754; --wl-point-other: #6c757d; --wl-point-location: #dc3545;
+  --wl-point-stranding: #fd7e14; /* nearby open strandings (#58) */
 }
 .wl-map-pin-dragging { cursor: grabbing; }
 .wl-map-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; padding: 0; margin: -0.25rem 0 0.5rem; font-size: 0.875em; color: var(--bs-secondary-color, #6c757d); }
@@ -24,6 +26,7 @@
 .wl-map-swatch-shared { background: var(--wl-point-shared); }
 .wl-map-swatch-other { background: var(--wl-point-other); }
 .wl-map-swatch-location { background: var(--wl-point-location); }
+.wl-map-swatch-stranding { background: var(--wl-point-stranding); }
 /* The Map/Satellite switch on maps you can pan (#40): Leaflet's layer control, made small. */
 .wl-map-has-layers .leaflet-control-layers-expanded { padding: 0.15rem 0.5rem; font-size: 0.8125rem; line-height: 1.4; }
 .wl-map-has-layers .leaflet-control-layers-base label { margin: 0; cursor: pointer; }

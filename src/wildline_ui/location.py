@@ -72,14 +72,16 @@ class Location:
         return point
 
 
-# What a point is, which sets its dot's colour and its line in the map's legend (#14).
-PHOTO, SHARED, OTHER = "photo", "shared", "other"
-KINDS = (PHOTO, SHARED, OTHER)
+# What a point is, which sets its dot's colour and its line in the map's legend (#14), such as
+# a nearby open stranding (#58).
+PHOTO, SHARED, OTHER, STRANDING = "photo", "shared", "other", "stranding"
+KINDS = (PHOTO, SHARED, OTHER, STRANDING)
 # The legend's words, by kind, and for the pin ("location"). Apps can pass their own.
 LEGEND = {
     PHOTO: "Photo location",
     SHARED: "Shared location",
     OTHER: "Other location",
+    STRANDING: "Open stranding",
     "location": "Location",
 }
 
@@ -92,16 +94,23 @@ class Point:
 
     A key (#51), such as "media-12", ties the dot to things elsewhere on the page that carry
     ``data-wl-point="media-12"``, such as the photo's thumbnail: hovering one highlights the
-    other."""
+    other.
+
+    A point with ``fit=False`` (#58) is context, such as a nearby open stranding: it's drawn,
+    but the map's starting view comes from the pin and the other points. With a ``url``, its
+    dot on a fixed map opens it; in a picker, choosing a dot still sets the pin."""
 
     location: Location
     label: str = ""
     kind: str = OTHER
     key: str = ""
+    fit: bool = True
+    url: str = ""
 
     @classmethod
     def coerce(cls, value):
-        """A Point from a Point, a Location, a dict (location keys, label, kind and key), a
+        """A Point from a Point, a Location, a dict (location keys, label, kind, key, fit and
+        url), a
         (location, label[, kind[, key]]) tuple, or a location tuple (latitude, longitude
         [, accuracy_m[, label[, kind[, key]]]]). None if it has no usable location."""
         if isinstance(value, cls):
@@ -117,6 +126,8 @@ class Point:
                 value.get("label") or "",
                 _kind(value.get("kind")),
                 str(value.get("key") or ""),
+                value.get("fit", True) is not False,
+                str(value.get("url") or ""),
             )
         if isinstance(value, list | tuple) and value:
             if not isinstance(value[0], int | float | str):
@@ -135,6 +146,10 @@ class Point:
         found = {**self.location.to_dict(), "label": self.label, "kind": self.kind}
         if self.key:
             found["key"] = self.key
+        if not self.fit:
+            found["fit"] = False
+        if self.url:
+            found["url"] = self.url
         return found
 
 
