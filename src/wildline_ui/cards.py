@@ -153,9 +153,10 @@ def parts(rows):
     )
 
 
-def inline_input(bound_field):
+def inline_input(bound_field, form_id=""):
     """A form field's input alone, small, for editing a value where it's shown: its label is the
-    placeholder and the name screen readers read, its help text the tooltip."""
+    placeholder and the name screen readers read, its help text the tooltip. With ``form_id``
+    it belongs to that ``<form>`` elsewhere on the page (#52), through the form attribute."""
     widget = bound_field.field.widget
     input_type = getattr(widget, "input_type", "")
     if input_type == "checkbox":
@@ -184,4 +185,6 @@ def inline_input(bound_field):
         attrs["rows"] = (
             2  # Django's default is 10: short in a row; drag its corner for more
         )
+    if form_id:
+        attrs["form"] = form_id
     return bound_field.as_widget(attrs=attrs)

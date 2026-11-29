@@ -246,6 +246,15 @@ class RecordSearchTests(TestCase):
         )
         self.assertIn('aria-controls="id_record_results"', html)
 
+    def test_in_a_page_form(self):
+        # Joining a page-wide form (#52): the hidden ID goes with the search box.
+        html = str(
+            self.form(initial={"record": self.record.pk})["record"].field.widget.render(
+                "record", self.record.pk, {"id": "id_record", "form": "page-edit"}
+            )
+        )
+        self.assertEqual(html.count('form="page-edit"'), 2)
+
 
 class BacklinksTests(SimpleTestCase):
     def render(self, card):

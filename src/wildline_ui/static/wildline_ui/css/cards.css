@@ -20,6 +20,13 @@
 .wl-edit-toggle:focus-visible ~ .wl-card-header .wl-edit-button { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
 .wl-edit-toggle:checked ~ .wl-card-header .wl-edit-button { background-color: var(--bs-secondary-bg, #e9ecef); color: var(--bs-body-color, #212529); }
 .wl-edit-button { margin-bottom: 0; }
+/* A page's shared edit switch (#52): a checkbox first in a container (_edit_scope.html), with the
+   page's own Edit button as its label (.wl-scope-button). Whatever comes after it follows it: cards
+   whose edit has scope (.wl-scoped) and the page's .wl-when-editing and .wl-when-viewing elements. */
+.wl-scope-toggle:not(:checked) ~ .wl-when-editing, .wl-scope-toggle:not(:checked) ~ * .wl-when-editing,
+.wl-scope-toggle:checked ~ .wl-when-viewing, .wl-scope-toggle:checked ~ * .wl-when-viewing { display: none !important; }
+.wl-scope-toggle:focus-visible ~ * .wl-scope-button { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
+.wl-scope-button { margin-bottom: 0; }
 .wl-caption, .wl-empty { font-size: 0.875em; color: var(--bs-secondary-color, #6c757d); }
 .wl-empty { margin-bottom: 0; }
 .wl-icon { vertical-align: -0.125em; }

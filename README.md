@@ -118,6 +118,24 @@ A card that isn't relevant any more, such as a form whose answers are already on
 
 It needs no JavaScript: the switch is a checkbox, so a card is folded again each time the page draws it. Its styles are in `cards.css`, which every shared card's assets load.
 
+## One Edit for a page's cards
+
+Some pages want one Edit button for all of their cards instead of a pencil on each one, such as a report page. Put the shared edit switch first in a container around the cards and your page's buttons, and make your Edit button its label:
+
+```django
+<section id="report-pane">
+  {% include "wildline_ui/cards/_edit_scope.html" with id="report-editing" label="Edit report" open=has_errors %}
+  <header>
+    <label for="report-editing" class="btn btn-sm btn-outline-primary wl-scope-button wl-when-viewing" aria-hidden="true">Edit</label>
+    <span class="wl-when-editing"><button type="submit" form="report-edit" class="btn btn-sm btn-primary">Save</button> <a href="...">Cancel</a></span>
+  </header>
+  <form id="report-edit" method="post" action="...">{% csrf_token %}...</form>
+  ...cards...
+</section>
+```
+
+Give each card's `edit` `"scope": True` and it follows the switch, with no pencil of its own. An Object card's rows turn into inputs, a Media card shows Remove and its add tile, and a Backlinks card shows its items' pencils and its add button. Add `"form": "report-edit"` to an Object card's `edit` and its inputs join that form through the `form` attribute. The card then has no `<form>`, Save or Cancel of its own, so one Save posts every card's fields together. Without `form`, a card keeps its own form and Save. Media uploads and removals, and Backlinks items, still save on their own. `wl-when-editing` and `wl-when-viewing` show your own elements, such as Save and Cancel or a custom card's editor, in one mode or the other. Like the pencils, it needs no JavaScript.
+
 ## Backlinks card
 
 Lists the records that link to the one shown, such as the reports a contact made or a stranding's assessments. Like the Object card, it shows a dict the view builds. Each item is an inset box in the same record summary as a related record's (`title`, `href`, `badge`, `lines`, `fields`), with an arrow to its page:

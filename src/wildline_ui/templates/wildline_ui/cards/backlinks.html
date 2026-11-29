@@ -9,20 +9,21 @@
   instead (#25). With card.edit, a pencil in the header shows a pencil on each item that has an
   edit, and a full-width button under them for the card's add. Each opens its form in place,
   with all its fields; saving collapses it again. Like the Object card, it needs no JavaScript:
-  the pencils and the add button are checkboxes.
+  the pencils and the add button are checkboxes. With edit.scope the page's shared edit switch
+  (#52) shows them instead of a pencil in the header; each item still saves on its own.
 
   An item's media (wildline-ui#48), such as a call's recording, shows under its summary as in
   the Media card: recordings as players, photos and videos as thumbnails that open full screen.
   The page then needs {% media_viewer_assets %} too.
 {% endcomment %}{% load wildline_ui %}{% with edit=card.edit add=card.add %}
-<section class="card wl-backlinks-card" id="{{ card.id }}">
+<section class="card wl-backlinks-card{% if edit.scope %} wl-scoped{% endif %}" id="{{ card.id }}">
   <div class="card-body">
-    {% if edit %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card.id %}{% endif %}
+    {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card.id %}{% endif %}
     <div class="wl-card-header">
       <h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
       {% if card.items %}<span class="wl-backlinks-count">{{ card.items|length }}</span>{% endif %}
       {% block actions %}{% endblock actions %}
-      {% if edit %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
+      {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
     </div>
     {% if card.items %}
       <ul class="wl-backlinks">

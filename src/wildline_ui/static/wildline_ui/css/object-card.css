@@ -22,6 +22,9 @@
 .wl-object-buttons { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .wl-object-buttons label { margin-bottom: 0; }
 .wl-edit-toggle:not(:checked) ~ .wl-object-form, .wl-edit-toggle:checked ~ .wl-object-view { display: none; }
+/* Following the page's shared edit switch (#52) instead of a pencil of its own. */
+.wl-scope-toggle:not(:checked) ~ .wl-scoped .wl-object-form, .wl-scope-toggle:not(:checked) ~ * .wl-scoped .wl-object-form,
+.wl-scope-toggle:checked ~ .wl-scoped .wl-object-view, .wl-scope-toggle:checked ~ * .wl-scoped .wl-object-view { display: none; }
 /* A related record (a foreign key): an inset box with a button to its page. */
 .wl-related { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.5rem; border: var(--bs-border-width, 1px) solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.175)); border-radius: var(--bs-border-radius, 0.375rem); }
 .wl-related-body { flex: 1 1 auto; min-width: 0; }
@@ -54,6 +57,8 @@
 .wl-item-edit-button { flex: none; margin-bottom: 0; }
 .wl-edit-toggle:not(:checked) ~ .wl-backlinks .wl-item-edit-button,
 .wl-edit-toggle:not(:checked) ~ .wl-backlinks-add { display: none; }
+.wl-scope-toggle:not(:checked) ~ .wl-scoped .wl-item-edit-button, .wl-scope-toggle:not(:checked) ~ * .wl-scoped .wl-item-edit-button,
+.wl-scope-toggle:not(:checked) ~ .wl-scoped .wl-backlinks-add, .wl-scope-toggle:not(:checked) ~ * .wl-scoped .wl-backlinks-add { display: none; }
 .wl-item-toggle:focus-visible ~ .wl-backlink-view .wl-item-edit-button,
 .wl-add-toggle:focus-visible ~ .wl-add-button { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
 .wl-item-toggle:checked ~ .wl-backlink-view, .wl-item-toggle:not(:checked) ~ .wl-backlink-form { display: none; }
