@@ -1,0 +1,50 @@
+/* Striped rows (wildline-ui#67): with .wl-striped-rows on any ancestor, such as <body>, every other
+   row has a very faint gray: a table's body rows, a list group's items and the Object card's rows.
+   The first row stays plain, so it doesn't run into a shaded header. The shade is fainter than a
+   ruled card header's (#47) so the two stay distinguishable; set --wl-stripe-bg to change it.
+   Works with full Bootstrap or the slim build. */
+.wl-striped-rows { --wl-stripe-bg: rgba(var(--bs-body-color-rgb, 33, 37, 41), 0.02); }
+
+/* Tables: Bootstrap's own striping variable (what .table-striped sets), so hover, .table-active
+   and an app's own row highlight still show over it. */
+.wl-striped-rows .table > tbody > tr:nth-of-type(even) > * { --bs-table-bg-type: var(--wl-stripe-bg); }
+
+/* List groups: the item's own background, so hover and .active still win. A list group's items
+   are opaque, so the shade is mixed into the page's background. */
+.wl-striped-rows .list-group > .list-group-item:nth-child(even) {
+  --bs-list-group-bg: color-mix(in srgb, var(--wl-stripe-bg), var(--bs-body-bg, #fff));
+}
+
+/* The Object card's rows (#5, #45): each label and value is one row running to the card's edges,
+   with the space between rows inside them so the shade has no gaps. Only the card's own rows, not
+   those in a related record's box. The rows under "Show all" carry on from the ones above it:
+   .wl-rows-after-odd marks those that follow an odd number of rows. */
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-rows,
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more > .wl-object-rows {
+  --wl-row-x: var(--bs-card-spacer-x, 1rem);
+  margin-bottom: -0.75rem;
+}
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more > .wl-object-rows { margin-top: 0.75rem; }
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-rows > :is(dt, dd),
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more > .wl-object-rows > :is(dt, dd) {
+  margin-left: calc(-1 * var(--wl-row-x)); margin-right: calc(-1 * var(--wl-row-x));
+  padding-left: var(--wl-row-x); padding-right: var(--wl-row-x);
+}
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-rows > dt,
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more > .wl-object-rows > dt {
+  margin-top: 0; padding-top: 0.75rem; padding-bottom: 0.5rem;
+}
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-rows > dt:first-child { padding-top: 0; }
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more > .wl-object-rows > dt:first-child { margin-top: 0; padding-top: 0.75rem; }
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-rows > dd,
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more > .wl-object-rows > dd {
+  margin-top: 0; padding-bottom: 0.75rem;
+}
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-rows > dt:nth-of-type(even),
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-rows > dt:nth-of-type(even) + dd,
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more:not(.wl-rows-after-odd) > .wl-object-rows > dt:nth-of-type(even),
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more:not(.wl-rows-after-odd) > .wl-object-rows > dt:nth-of-type(even) + dd,
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more.wl-rows-after-odd > .wl-object-rows > dt:nth-of-type(odd),
+.wl-striped-rows .card-body > :is(.wl-object-view, .wl-object-form) > .wl-object-more.wl-rows-after-odd > .wl-object-rows > dt:nth-of-type(odd) + dd {
+  background-color: var(--wl-stripe-bg);
+}

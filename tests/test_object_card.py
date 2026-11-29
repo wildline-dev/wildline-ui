@@ -178,7 +178,7 @@ class TemplateTests(SimpleTestCase):
         self.assertIn("Show all (1 more)", html)
         # The footer's label comes after the folded rows, so it stays at the bottom (#47).
         self.assertLess(
-            html.index('class="wl-object-more"'), html.index('class="wl-object-footer"')
+            html.index('class="wl-object-more'), html.index('class="wl-object-footer"')
         )
         self.assertIn('class="wl-more-toggle', html)
         self.assertIn("Not answered", html)
@@ -188,7 +188,7 @@ class TemplateTests(SimpleTestCase):
         # Notes is empty, not hidden: "Not answered" in the main rows, not under "Show all" (#68).
         html = self.render(card())
         view = html[html.index('class="wl-object-view"'):html.index('class="wl-object-form"')]
-        self.assertLess(view.index("Not answered"), view.index('class="wl-object-more"'))
+        self.assertLess(view.index("Not answered"), view.index('class="wl-object-more'))
 
     def test_empty_read_only_row_while_editing(self):
         data = card()
@@ -197,6 +197,23 @@ class TemplateTests(SimpleTestCase):
         form = html[html.index('class="wl-object-form"'):]
         self.assertIn("Created by", form)
         self.assertIn("Not answered", form)
+
+    def test_rows_under_show_all_carry_on_the_stripes(self):
+        # Striped rows (#67): the folded rows after an odd number of shown ones are marked, so
+        # every other row stays shaded across "Show all".
+        data = card()
+        data["edit"] = None
+        data["rows"] = [
+            {"label": "Species", "text": "Gull"},
+            {"label": "Notes", "text": ""},  # empty rows count: they show (#68)
+            {"label": "Band", "text": "A12", "hidden": True},
+        ]
+        self.assertNotIn("wl-rows-after-odd", self.render(data))
+        data["rows"] = [
+            {"label": "Species", "text": "Gull"},
+            {"label": "Band", "text": "A12", "hidden": True},
+        ]
+        self.assertIn('class="wl-object-more wl-rows-after-odd"', self.render(data))
 
     def test_edit_form(self):
         html = self.render(card())
@@ -215,8 +232,8 @@ class TemplateTests(SimpleTestCase):
         form = html[html.index('class="wl-object-form"'):]
         self.assertIn('id="animal-box-more-editing"', form)
         self.assertIn("Show all (1 more)", form)
-        self.assertLess(form.index('placeholder="Species"'), form.index('class="wl-object-more"'))
-        self.assertLess(form.index('class="wl-object-more"'), form.index("A12"))
+        self.assertLess(form.index('placeholder="Species"'), form.index('class="wl-object-more'))
+        self.assertLess(form.index('class="wl-object-more'), form.index("A12"))
 
     def test_rows_without_inputs_keep_their_display(self):
         # A row the form can't change shows as in view mode, such as a map (#64), or its
