@@ -49,6 +49,9 @@ MAPTILER_ATTRIBUTION = (
 )
 
 GOOGLE_MUTANT_SCRIPT = "wildline_ui/vendor/googlemutant/Leaflet.GoogleMutant.js"
+# The picker's search box (#51): leaflet-control-geocoder, loaded only by maps that search.
+GEOCODER_SCRIPT = "wildline_ui/vendor/geocoder/Control.Geocoder.js"
+GEOCODER_CSS = "wildline_ui/vendor/geocoder/Control.Geocoder.css"
 
 
 def tiles(url, attribution="", max_zoom=19, **extra):
@@ -182,6 +185,34 @@ def custom_layers(map_url, satellite_url="", attribution="", max_zoom=19):
     return found
 
 
+# Where the picker's search box looks places up (#51), one per provider, for the options'
+# "geocoder". Each is a leaflet-control-geocoder geocoder. It searches only when Enter is
+# pressed, never while typing, which keeps within Nominatim's usage policy. Like a tile key,
+# a key here reaches the browser: restrict it to your site's address.
+
+
+def nominatim_geocoder():
+    """OpenStreetMap's Nominatim. Free without a key, for light use with attribution."""
+    return {"kind": "nominatim"}
+
+
+def esri_geocoder(token=""):
+    """Esri's World Geocoder, without a key or with an ArcGIS API key."""
+    return {"kind": "arcgis", "api_key": token} if token else {"kind": "arcgis"}
+
+
+def google_geocoder(key):
+    """Google's Geocoding API. The key needs it enabled, besides the Maps JavaScript API."""
+    return {"kind": "google", "api_key": key}
+
+
+def mapbox_geocoder(token):
+    return {"kind": "mapbox", "api_key": token}
+
+
+GEOCODER_KINDS = ("nominatim", "arcgis", "google", "mapbox")
+
+
 DEFAULTS = {
     "layers": None,  # None: OpenStreetMap and Esri's imagery, or a single layer from tile_url
     "default_layer": MAP,
@@ -194,6 +225,8 @@ DEFAULTS = {
     "center": [39.5, -98.35],  # the continental US, until there's a pin
     "zoom": 4,
     "pin_zoom": 15,
+    # The picker's search box (#51): a geocoder above, or None for no search box.
+    "geocoder": nominatim_geocoder(),
 }
 
 
@@ -235,6 +268,12 @@ def map_options():
         options["google_mutant_script"] = static(GOOGLE_MUTANT_SCRIPT)
     else:
         options.pop("google_api_key", None)  # only pages with a Google map get the key
+    geocoder = options.get("geocoder")
+    if geocoder and geocoder.get("kind") in GEOCODER_KINDS:
+        options["geocoder_script"] = static(GEOCODER_SCRIPT)
+        options["geocoder_css"] = static(GEOCODER_CSS)
+    else:
+        options["geocoder"] = None
     return options
 
 

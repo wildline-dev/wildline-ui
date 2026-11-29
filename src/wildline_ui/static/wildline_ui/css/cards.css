@@ -50,3 +50,5 @@
 .wl-ruled-cards .card-body > .wl-fold-toggle:not(:checked) ~ .wl-card-header {
   margin-bottom: calc(-1 * var(--bs-card-spacer-y, 1rem)); border-bottom: 0;
 }
+/* Something tied to a map's dot (#51), such as a photo's thumbnail, while either is hovered. */
+.wl-point-highlight { outline: 3px solid #212529; outline-offset: 2px; border-radius: var(--bs-border-radius, 0.375rem); }

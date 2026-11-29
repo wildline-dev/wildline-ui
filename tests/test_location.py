@@ -5,7 +5,7 @@ from django.template import Context, Template
 from django.test import SimpleTestCase, override_settings
 
 from wildline_ui.forms import LocationPickerField
-from wildline_ui.location import Location, Point, points
+from wildline_ui.location import Location, Point, legend, points
 
 
 class LocationTests(SimpleTestCase):
@@ -69,6 +69,43 @@ class PointTests(SimpleTestCase):
         )
         self.assertEqual(Point.coerce((1, 2, 3, "x", "nonsense")).kind, "other")
         self.assertIsNone(Point.coerce((None, None)))
+
+    def test_context_points_and_links(self):
+        # A nearby open stranding (#58): drawn, but not used for the view, and opens its page.
+        point = Point.coerce(
+            {
+                "latitude": 1,
+                "longitude": 2,
+                "kind": "stranding",
+                "fit": False,
+                "url": "/s/4/",
+            }
+        )
+        self.assertEqual(
+            (point.kind, point.fit, point.url), ("stranding", False, "/s/4/")
+        )
+        self.assertEqual(point.to_dict()["fit"], False)
+        self.assertEqual(point.to_dict()["url"], "/s/4/")
+        self.assertNotIn("fit", Point(Location(1, 2)).to_dict())
+        self.assertIn(("stranding", "Open stranding"), legend([point], has_pin=True))
+
+    def test_point_keys(self):
+        # A key ties a dot to a thumbnail on the page (#51).
+        here = Location(1, 2)
+        self.assertEqual(
+            Point.coerce((here, "Photo", "photo", "media-4")).key, "media-4"
+        )
+        self.assertEqual(
+            Point.coerce((1, 2, None, "Photo", "photo", "media-4")).key, "media-4"
+        )
+        self.assertEqual(
+            Point.coerce({"latitude": 1, "longitude": 2, "key": "media-4"}).key,
+            "media-4",
+        )
+        self.assertEqual(
+            Point(here, "Photo", "photo", "media-4").to_dict()["key"], "media-4"
+        )
+        self.assertNotIn("key", Point(here).to_dict())
 
     def test_points_skips_unusable(self):
         self.assertEqual(

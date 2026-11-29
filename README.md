@@ -58,6 +58,16 @@ WILDLINE_UI_MAP = "myapp.maps.map_options"  # a function returning such a dict
 
 `wildline_ui.maps` builds layers for `openstreetmap_layers()`, `esri_layers()` (keyless), `google_layers()` (also set `"google_api_key"`; it needs the Maps JavaScript API), `mapbox_layers(token)`, `maptiler_layers(key)`, `arcgis_layers(key)` and `custom_layers(map_url, satellite_url, attribution)`. Google maps load [GoogleMutant](https://gitlab.com/IvanSanchez/Leaflet.GridLayer.GoogleMutant) and Google's script only on pages whose map uses Google, which keeps them within Google's terms. A key in these options reaches the browser, as every tile key must, so restrict it to your site's address. The older `{"tile_url": ..., "attribution": ...}` settings still work and give a single layer.
 
+### Search box
+
+The picker has a search box at the top of the map, above the zoom buttons ([leaflet-control-geocoder](https://github.com/perliedman/leaflet-control-geocoder), bundled and loaded only by pickers). It searches when Enter is pressed, never while typing, and moves the map to the place chosen; the pin is still placed by hand. Set `"geocoder"` in `WILDLINE_UI_MAP` to match your map provider: `maps.nominatim_geocoder()` (the default, OpenStreetMap's), `maps.esri_geocoder(token="")`, `maps.google_geocoder(key)` (the key needs the Geocoding API) or `maps.mapbox_geocoder(token)`, or `None` for no search box. Like a tile key, its key reaches the browser.
+
+### Points tied to things on the page
+
+A point can carry a key, such as `(location, "Photo seal.jpg", "photo", "media-12")` or `{"latitude": ..., "key": "media-12"}`. Anything on the page with `data-wl-point="media-12"`, such as a Media card item with `point="media-12"`, is tied to its dot: hovering either highlights both.
+
+A point given as a dict can also be context, with `"fit": False`: it's drawn, but the map's starting view comes from the pin and the other points. Dispatch uses this for nearby open strandings (kind `"stranding"`, orange). With a `"url"`, clicking its dot on a fixed map opens that page. In a picker, choosing the dot still sets the pin.
+
 Your own map scripts can use the same layers: load them after `{% location_map_assets %}`, pass `{% map_options_json %}` in a `data-` attribute, and call `WildlineMap.addLayers(map, options, {toggle: true})`.
 
 ## Card headers
@@ -87,7 +97,7 @@ card = {
 {% include "wildline_ui/cards/object.html" with card=card %}
 ```
 
-Each row takes `label`, `help`, `text` (empty shows "Not answered"), `hidden`, `template` and `value` (a custom display, such as a map, given `row` and `value`), `inputs` (bound form fields) and `edit_only` (a row only the form shows, such as "Add phone"). `edit` takes `action`, `hidden` (extra hidden inputs), `multipart`, `label` (the pencil's name), `open` (show the form, such as after errors), `errors` (messages above the inputs) and `text` (a text button, for apps without Bootstrap Icons). Rows can be dicts or objects; see `wildline_ui/cards.py`.
+Each row takes `label`, `help`, `text` (empty shows "Not answered"), `hidden`, `template` and `value` (a custom display, such as a map, given `row` and `value`), `extra` (anything more that template needs, such as a map's points), `inputs` (bound form fields) and `edit_only` (a row only the form shows, such as "Add phone"). `edit` takes `action`, `hidden` (extra hidden inputs), `multipart`, `label` (the pencil's name), `open` (show the form, such as after errors), `errors` (messages above the inputs) and `text` (a text button, for apps without Bootstrap Icons). Rows can be dicts or objects; see `wildline_ui/cards.py`.
 
 A row for a related record (a foreign key) takes `related`, `{"url": ..., "label": "Open contact"}`: its value shows in an inset box with an arrow to the record's page (`label` names the arrow for screen readers). Give `related` a `title` and its box uses the standard record summary, the same as a Backlinks item: `title` (a link with `href`, such as `tel:`), `badge`, `lines` (each a string or `{"text", "href"}`) and `fields` (`{"label", "text"}`, such as the record's summary fields; they show as the Object card's rows, label above value), so apps need no template of their own. To pick another one while editing, give the row a `RecordSearchField`:
 
@@ -97,7 +107,11 @@ from wildline_ui.forms import RecordSearchField
 reporting_party = RecordSearchField(ContactDetail.objects.all(), search_url=reverse("contacts:search"))
 ```
 
-It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_ui/js/record-search.js` asks `search_url` for `?q=<text>`, which answers `{"results": [{"id", "label", "detail"}]}`. Render `{{ form.media }}` (or load the script up front on pages that swap the form in). To add header buttons or something under the rows, extend `wildline_ui/cards/object.html` and fill its `actions` and `footer` blocks. `{{ field|object_card_input }}` renders any field's input the same small way.
+It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_ui/js/record-search.js` asks `search_url` for `?q=<text>`, which answers `{"results": [{"id", "label", "detail"}]}`. Render `{{ form.media }}` (or load the script up front on pages that swap the form in). To offer records before anyone types, such as the nearest ones, set the form's copy of the field's `suggestions`: each `{"id", "label", "record", "note"}`, where `record` is the standard record summary (as `related` takes) and `note` is optional, such as "0.4 mi away". They show under the search box as inset boxes, each picked with a radio button (no JavaScript needed), under `suggestions_label` ("Suggested" by default). Picking a search result clears them.
+
+A form outside an Object card, such as an inline form for a new record, gets the card's editing rows (small label above full-width inputs) with `{% include "wildline_ui/cards/_object_form_rows.html" with rows=rows %}`, where each row has `label`, `help` and `inputs` (or `text`). To add header buttons or something under the rows, extend `wildline_ui/cards/object.html` and fill its `actions` and `footer` blocks. `{{ field|object_card_input }}` renders any field's input the same small way.
+
+An empty row can be filled in without the pencil: give it `inline`, from `wildline_ui.cards.inline(action, inputs, hidden=..., attrs=...)`. While the row has no value its inputs show in view mode, outside "Show all" (unless it's hidden), with a Save of their own that posts only them to `action`. `attrs` are more attributes for that form, such as htmx's. Once the row has a value it shows as usual. Since the card's edit form has the same inputs, render these from a form with another `auto_id` so their ids differ. Dispatch uses it for a location picker in an empty Location row.
 
 ### Folded cards
 

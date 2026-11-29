@@ -12,9 +12,11 @@
 /* A card whose picker opens in a collapse (such as behind an Edit button) hides its read-only
    map while the picker shows. */
 .wl-location-card:has(.collapse.show .wl-location-picker, .collapsing .wl-location-picker) .wl-location-display { display: none; }
-/* Point colours and the legend (#14): blue photos, green shared locations, grey others, red for the location. */
+/* Point colours and the legend (#14): blue photos, green shared locations, grey others, orange
+   open strandings, red for the location. */
 .wl-map, .wl-map-legend {
   --wl-point-photo: #0d6efd; --wl-point-shared: #198754; --wl-point-other: #6c757d; --wl-point-location: #dc3545;
+  --wl-point-stranding: #fd7e14; /* nearby open strandings (#58) */
 }
 .wl-map-pin-dragging { cursor: grabbing; }
 .wl-map-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; padding: 0; margin: -0.25rem 0 0.5rem; font-size: 0.875em; color: var(--bs-secondary-color, #6c757d); }
@@ -24,7 +26,17 @@
 .wl-map-swatch-shared { background: var(--wl-point-shared); }
 .wl-map-swatch-other { background: var(--wl-point-other); }
 .wl-map-swatch-location { background: var(--wl-point-location); }
+.wl-map-swatch-stranding { background: var(--wl-point-stranding); }
 /* The Map/Satellite switch on maps you can pan (#40): Leaflet's layer control, made small. */
 .wl-map-has-layers .leaflet-control-layers-expanded { padding: 0.15rem 0.5rem; font-size: 0.8125rem; line-height: 1.4; }
 .wl-map-has-layers .leaflet-control-layers-base label { margin: 0; cursor: pointer; }
 .wl-map-has-layers .leaflet-control-layers-selector { top: 0; margin-right: 0.15rem; }
+/* The picker's search box (#51): leaflet-control-geocoder, at the top left above the zoom
+   buttons, as wide as the map allows beside the Map/Satellite switch: the search icon, then
+   the box, with the places found under them. */
+.wl-map-has-search .leaflet-top.leaflet-left { right: 7.5rem; } /* room for the switch; clicks pass through */
+.wl-map-has-search .leaflet-control-geocoder { display: flex; flex-wrap: wrap; align-items: center; width: min(18rem, calc(100% - 10px)); min-width: 9rem; }
+.wl-map-has-search .leaflet-control-geocoder-form { flex: 1; min-width: 0; }
+.wl-map-has-search .leaflet-control-geocoder-form input { width: 100%; padding: 0 0.35rem 0 0.15rem; font-size: 0.875rem; line-height: 30px; }
+.wl-map-has-search .leaflet-control-geocoder-alternatives, .wl-map-has-search .leaflet-control-geocoder-error { flex-basis: 100%; width: 100%; font-size: 0.8125rem; }
+.wl-map-has-search .leaflet-control-geocoder-error { margin: 0; padding: 0.25rem 0.5rem; }

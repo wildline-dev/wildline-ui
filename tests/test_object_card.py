@@ -1,10 +1,11 @@
 from django import forms
+from django.http import QueryDict
 from django.template import Context, Template
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 
-from wildline_ui.cards import Row, parts
-from wildline_ui.forms import RecordSearchField
+from wildline_ui.cards import Row, inline, parts
+from wildline_ui.forms import LocationPickerField, RecordSearchField
 
 
 class PlaceForm(forms.Form):
@@ -51,6 +52,10 @@ class PartsTests(SimpleTestCase):
             ["Species", "Notes", "Band", "ID", "Add tag"],
         )
 
+    def test_extra_reaches_the_row(self):
+        # More for a custom template, such as a map's dots (#58).
+        self.assertEqual(Row.coerce({"label": "Pin", "extra": {"points": [1]}}).extra, {"points": [1]})
+
     def test_rows_from_objects_and_defaults(self):
         class Thing:
             label = "Name"
@@ -63,6 +68,67 @@ class PartsTests(SimpleTestCase):
         self.assertTrue(row.folded)
 
 
+class PinForm(forms.Form):
+    pin = LocationPickerField()
+
+
+class InlineEditorTests(SimpleTestCase):
+    """An empty row's inputs in view mode, with a Save of their own (#51)."""
+
+    def rows(self, text=""):
+        form = PinForm(auto_id="inline_%s")
+        return [
+            {
+                "label": "Pin",
+                "text": text,
+                "inputs": [PinForm()["pin"]],
+                "inline": inline(
+                    "/save/",
+                    [form["pin"]],
+                    hidden={"field": "pin"},
+                    attrs={"hx-post": "/save/"},
+                    buttons=[
+                        {"text": "Clear pin", "attrs": {"data-wl-location-clear": ""}}
+                    ],
+                ),
+            }
+        ]
+
+    def test_empty_row_with_an_editor_shows(self):
+        split = parts(self.rows())
+        self.assertEqual([r.label for r in split.shown], ["Pin"])
+        self.assertEqual(split.folded, [])
+
+    def test_hidden_row_still_folds(self):
+        rows = self.rows()
+        rows[0]["hidden"] = True
+        self.assertEqual([r.label for r in parts(rows).folded], ["Pin"])
+
+    def test_renders_its_own_form(self):
+        html = render_to_string(
+            "wildline_ui/cards/object.html", {"card": {"id": "c", "rows": self.rows()}}
+        )
+        self.assertIn('class="wl-inline-editor" method="post" action="/save/"', html)
+        self.assertIn('hx-post="/save/"', html)
+        self.assertIn('<input type="hidden" name="field" value="pin">', html)
+        self.assertIn("data-wl-location-picker", html)
+        self.assertIn('id="inline_pin_accuracy_slider"', html)
+        self.assertIn(">Save</button>", html)
+        self.assertIn(
+            '<button type="button" class="btn btn-outline-secondary btn-sm" data-wl-location-clear="">Clear pin</button>',
+            html,
+        )
+        self.assertNotIn("Not answered", html)
+
+    def test_set_row_shows_its_value(self):
+        html = render_to_string(
+            "wildline_ui/cards/object.html",
+            {"card": {"id": "c", "rows": self.rows("1, 2")}},
+        )
+        self.assertNotIn("wl-inline-editor", html)
+        self.assertIn("1, 2", html)
+
+
 class TemplateTests(SimpleTestCase):
     def render(self, data):
         return render_to_string("wildline_ui/cards/object.html", {"card": data})
@@ -73,7 +139,9 @@ class TemplateTests(SimpleTestCase):
         self.assertIn('<dt title="What kind">Species</dt>', html)
         self.assertIn("Show all (2 more)", html)
         # The footer's label comes after the folded rows, so it stays at the bottom (#47).
-        self.assertLess(html.index('class="wl-object-more"'), html.index('class="wl-object-footer"'))
+        self.assertLess(
+            html.index('class="wl-object-more"'), html.index('class="wl-object-footer"')
+        )
         self.assertIn('class="wl-more-toggle', html)
         self.assertIn("Not answered", html)
         self.assertNotIn("<script", html)
@@ -193,7 +261,10 @@ class RelatedRowTests(SimpleTestCase):
                                 "label": "Open contact",
                                 "title": "Sam",
                                 "lines": [
-                                    {"text": "(201) 555-0123", "href": "tel:+12015550123"},
+                                    {
+                                        "text": "(201) 555-0123",
+                                        "href": "tel:+12015550123",
+                                    },
                                     "Phone",
                                 ],
                                 "fields": [{"label": "Pronouns", "text": "they/them"}],
@@ -204,9 +275,13 @@ class RelatedRowTests(SimpleTestCase):
             },
         )
         self.assertIn('<div class="wl-backlink-title">Sam</div>', html)
-        self.assertIn('<a href="tel:+12015550123" hx-boost="false">(201) 555-0123</a>', html)
+        self.assertIn(
+            '<a href="tel:+12015550123" hx-boost="false">(201) 555-0123</a>', html
+        )
         self.assertIn('<div class="wl-backlink-line">Phone</div>', html)
-        self.assertIn('<dl class="wl-object-rows">', html)  # the Object card's rows (#53)
+        self.assertIn(
+            '<dl class="wl-object-rows">', html
+        )  # the Object card's rows (#53)
         self.assertIn("<dt>Pronouns</dt>", html)
         self.assertIn("they/them", html)
         self.assertIn('href="/contacts/4/"', html)
@@ -248,6 +323,61 @@ class RecordSearchTests(TestCase):
         )
         self.assertIn('aria-controls="id_record_results"', html)
 
+    def test_form_rows_on_their_own(self):
+        form = self.form()
+        html = render_to_string(
+            "wildline_ui/cards/_object_form_rows.html",
+            {"rows": [{"label": "Record", "inputs": [form["record"]]}, {"label": "Note", "text": "Kept"}]},
+        )
+        self.assertIn('<dl class="wl-object-rows">', html)
+        self.assertIn("<dt>Record</dt>", html)
+        self.assertIn("data-wl-record-search", html)
+        self.assertIn("Kept", html)
+
+    def suggested(self, **kwargs):
+        form = self.form(**kwargs)
+        form.fields["record"].suggestions = [
+            {
+                "id": self.record.pk,
+                "label": "Nearby one",
+                "note": "0.4 mi away",
+                "record": {"title": "Nearby one", "fields": [{"label": "Species", "text": "Gull"}]},
+            }
+        ]
+        form.fields["record"].suggestions_label = "Nearest"
+        return form
+
+    def test_suggestions_show_as_record_summaries(self):
+        html = str(self.suggested()["record"])
+        self.assertIn('role="radiogroup"', html)
+        self.assertIn(">Nearest<", html)
+        self.assertIn(f'type="radio" name="record" value="{self.record.pk}"', html)
+        self.assertIn("Nearby one", html)
+        self.assertIn("Gull", html)  # the record's summary fields
+        self.assertIn("0.4 mi away", html)
+        self.assertNotIn("checked", html)
+        # The choice may be a suggestion, so the search box itself isn't required.
+        self.assertNotIn("required", html)
+
+    def test_a_chosen_suggestion_is_checked_not_searched(self):
+        html = str(self.suggested(initial={"record": self.record.pk})["record"])
+        self.assertIn(" checked", html)
+        self.assertIn('type="hidden" name="record" value=""', html)
+        self.assertNotIn(f'value="{self.record}"', html)
+
+    def test_picking_a_suggestion(self):
+        data = QueryDict(f"record=&record={self.record.pk}")
+        form = self.suggested(data=data)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["record"], self.record)
+
+    def test_suggestions_without_any_chosen(self):
+        self.assertFalse(self.suggested(data=QueryDict("record=")).is_valid())
+
+    def test_suggestions_stay_with_their_form(self):
+        self.suggested()
+        self.assertEqual(self.form().fields["record"].suggestions, [])
+
     def test_in_a_page_form(self):
         # Joining a page-wide form (#52): the hidden ID goes with the search box.
         html = str(
@@ -287,14 +417,25 @@ class BacklinksTests(SimpleTestCase):
         self.assertIn('aria-label="Open report 26-00001"', html)
         self.assertIn("Closed</span>", html)
         self.assertIn("via phone", html)
-        self.assertIn("<dt>Status</dt>", html)  # label above value, as the Object card (#53)
+        self.assertIn(
+            "<dt>Status</dt>", html
+        )  # label above value, as the Object card (#53)
         self.assertNotIn("wl-backlink-label", html)
 
     def test_linked_title(self):
         html = self.render(
-            {"id": "d", "title": "Details", "items": [{"title": "sam@example.org", "href": "mailto:sam@example.org"}]}
+            {
+                "id": "d",
+                "title": "Details",
+                "items": [
+                    {"title": "sam@example.org", "href": "mailto:sam@example.org"}
+                ],
+            }
         )
-        self.assertIn('<a href="mailto:sam@example.org" hx-boost="false">sam@example.org</a>', html)
+        self.assertIn(
+            '<a href="mailto:sam@example.org" hx-boost="false">sam@example.org</a>',
+            html,
+        )
 
     def test_empty(self):
         html = self.render(

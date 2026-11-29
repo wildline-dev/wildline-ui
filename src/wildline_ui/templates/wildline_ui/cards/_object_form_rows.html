@@ -1,0 +1,18 @@
+{% load wildline_ui %}{% comment %}
+  The Object card's rows while editing (#5): each row's label (its help on hover) above its inputs,
+  small and across the full width, or its text when it has none. Its own template (#57) so a form
+  outside an Object card, such as an inline form for a new record, looks the same. Given rows (the
+  Object card's, with inputs) and form_id (optional: the id of a <form> elsewhere that the inputs
+  belong to, #52).
+{% endcomment %}{% with input_form=form_id|default:"" %}<dl class="wl-object-rows">
+  {% for row in rows %}
+    <dt{% if row.help %} title="{{ row.help }}"{% endif %}>{{ row.label }}</dt>
+    <dd>
+      {% for input in row.inputs %}
+        <div class="wl-input">{{ input|object_card_input:input_form }}{% for error in input.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}</div>
+      {% empty %}
+        {{ row.text|linebreaksbr }}
+      {% endfor %}
+    </dd>
+  {% endfor %}
+</dl>{% endwith %}
