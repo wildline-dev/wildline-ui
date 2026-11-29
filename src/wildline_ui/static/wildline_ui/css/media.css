@@ -1,6 +1,7 @@
 /* The Media card's grid and viewer (wildline-ui#6) and the audio player (#7). */
 .wl-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.5rem; }
 .wl-media-grid > .wl-empty { grid-column: 1 / -1; }
+.wl-media-grid:not(:has(*)) { display: none; }
 .wl-media-tile { position: relative; }
 .wl-media-thumb {
   display: block; width: 100%; aspect-ratio: 1; overflow: hidden;

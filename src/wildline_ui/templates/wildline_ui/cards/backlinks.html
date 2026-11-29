@@ -10,6 +10,10 @@
   edit, and a full-width button under them for the card's add. Each opens its form in place,
   with all its fields; saving collapses it again. Like the Object card, it needs no JavaScript:
   the pencils and the add button are checkboxes.
+
+  An item's media (wildline-ui#48), such as a call's recording, shows under its summary as in
+  the Media card: recordings as players, photos and videos as thumbnails that open full screen.
+  The page then needs {% media_viewer_assets %} too.
 {% endcomment %}{% load wildline_ui %}{% with edit=card.edit add=card.add %}
 <section class="card wl-backlinks-card" id="{{ card.id }}">
   <div class="card-body">
@@ -29,6 +33,7 @@
               <div class="wl-related-body">
                 {% if item.template %}{% include item.template with item=item value=item.value %}
                 {% else %}{% include "wildline_ui/cards/_record_summary.html" with record=item %}{% endif %}
+                {% if item.media %}<div class="wl-backlink-media">{% include "wildline_ui/cards/_media_items.html" with items=item.media card_id=card.id %}</div>{% endif %}
               </div>
               {% if edit and item_edit %}<label for="{{ toggle }}" class="btn btn-sm btn-outline-secondary wl-item-edit-button" title="{{ item_edit.label|default:"Edit" }}" aria-hidden="true">{% if edit.text %}{{ edit.text }}{% else %}<i class="bi bi-pencil"></i>{% endif %}</label>{% endif %}
               {% if item.url %}{% include "wildline_ui/cards/_open_arrow.html" with url=item.url label=item.label %}{% endif %}
