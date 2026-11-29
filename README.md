@@ -62,11 +62,11 @@ Your own map scripts can use the same layers: load them after `{% location_map_a
 
 ## Card headers
 
-Every shared card starts with a header: its title, with any buttons on the right. To give headers a thin line under them that runs to the card's edges, add `wl-ruled-cards` to any element around the cards, such as a page's pane or `<body>`. The header then fills the top of the card, with the title and buttons centered between the card's top edge and the line, and is the same height with or without a button. Your own cards get the same header with `<div class="wl-card-header"><h3 class="h5 wl-card-title">Title</h3> ...buttons</div>` as the first thing in their `.card-body`.
+Every shared card starts with a header: its title, with any buttons on the right. To give headers a lightly shaded strip with a thin line under it that runs to the card's edges, add `wl-ruled-cards` to any element around the cards, such as a page's pane or `<body>`. The header then fills the top of the card, with the title and buttons centered between the card's top edge and the line, and is the same height with or without a button. Your own cards get the same header with `<div class="wl-card-header"><h3 class="h5 wl-card-title">Title</h3> ...buttons</div>` as the first thing in their `.card-body`.
 
 ## Object card
 
-Shows a record's fields and edits them in place, for any kind of record. The card only displays a dict; the view builds it, takes the POST, validates its own forms and renders the card again. Rows with a value show; hidden and empty ones fold under "Show all (N more)". With `edit`, a pencil turns each row's value into its inputs in the same row, saved with one Save. Hovering a label shows its help. It needs no JavaScript: the pencil is a checkbox and "Show all" a `<details>`.
+Shows a record's fields and edits them in place, for any kind of record. The card only displays a dict; the view builds it, takes the POST, validates its own forms and renders the card again. Rows with a value show; hidden and empty ones fold under "Show all (N more)". With `edit`, a pencil turns each row's value into its inputs in the same row, saved with one Save. Hovering a label shows its help. It needs no JavaScript: the pencil and "Show all" are checkboxes. "Show all" sits in a footer under a line that runs to the card's edges, and stays there once the rows are open.
 
 ```python
 form = AnimalForm(instance=animal)
