@@ -86,7 +86,7 @@ It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_u
 
 ### Folded cards
 
-A card that isn't relevant any more, such as a form whose answers are already on the record, can show folded to its header, its title muted, with a chevron. Clicking the title opens it; its buttons show once it's open. Give the Object card `"collapsed": True`. Your own cards fold the same way: put the switch first in the `.card-body` and the folded title in place of the `<h3>`, both with the card's `id` and `title`:
+A card that isn't relevant any more, such as a form whose answers are already on the record, can show folded to its header, with a chevron at the right that points down while folded and up once open. Clicking anywhere on the header opens it; its buttons show once it's open. Give the Object card `"collapsed": True`. Your own cards fold the same way: put the switch first in the `.card-body` and the folded title in place of the `<h3>`, both with the card's `id` and `title`. `note` adds text beside the chevron, such as a count (`note_id` gives it an id, to update it):
 
 ```django
 <section class="card" id="follow-up">

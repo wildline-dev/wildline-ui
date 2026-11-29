@@ -125,7 +125,11 @@ class TemplateTests(SimpleTestCase):
             html,
         )
         self.assertLess(html.index("wl-fold-toggle"), html.index("wl-card-header"))
-        self.assertIn('<label for="animal-box-open" class="wl-fold-title">Animal', html)
+        self.assertIn(
+            '<label for="animal-box-open" class="wl-fold-title"><span class="h5 wl-card-title" '
+            'role="heading" aria-level="3">Animal</span>',
+            html,
+        )
         self.assertNotIn('id="animal-box-open" aria-label="Show Animal" checked', html)
         # Its rows and pencil are still there, for when it's opened.
         self.assertIn("Show all (2 more)", html)
