@@ -42,3 +42,4 @@
 .wl-audio-time { font-size: 0.875em; color: var(--bs-secondary-color, #6c757d); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wl-audio-error { font-size: 0.875em; color: var(--bs-danger, #dc3545); margin: 0.5rem 0 0; }
 .wl-audio-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+.wl-audio-text { white-space: pre-line; margin: 0.5rem 0 0; }

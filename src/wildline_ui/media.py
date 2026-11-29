@@ -12,6 +12,7 @@ app's models. ``item()`` builds one with the defaults filled in:
 ``caption``        a line under or above it, such as "seal.jpg · 9:10 PM · Sam"
 ``duration``       seconds (audio): over 10 minutes, the player skips drawing a waveform
 ``error``          what the player says if the audio won't load
+``text``           a longer text shown under an audio item, such as a transcript (line breaks kept)
 ``remove``         {"action": url, "hidden": {name: value}} for a Remove button, or None
 """
 
@@ -42,6 +43,7 @@ def item(key, kind, url, name="", **extra):
         "caption": "",
         "duration": None,
         "error": "",
+        "text": "",
         "remove": None,
         **extra,
     }

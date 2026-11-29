@@ -1,0 +1,6 @@
+{# One audio item in the Audio and Media cards: its player, caption, Remove button and text (#31). #}
+<div class="wl-audio-item">
+  {% include "wildline_ui/audio_player.html" with src=item.url duration=item.duration label=item.name error=item.error %}
+  <div class="wl-audio-meta"><span class="wl-caption">{{ item.caption|default:item.name }}</span>{% include "wildline_ui/_remove_button.html" %}</div>
+  {% if item.text %}<p class="wl-audio-text">{{ item.text }}</p>{% endif %}
+</div>
