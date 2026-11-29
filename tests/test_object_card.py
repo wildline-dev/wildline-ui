@@ -69,6 +69,12 @@ class PartsTests(SimpleTestCase):
         self.assertEqual([r.label for r in split.editing_shown], ["Species"])
         self.assertEqual([r.label for r in split.editing_folded], ["Notes"])
 
+    def test_empty_row_with_an_edit_template_is_edited(self):
+        # Such as media with no files yet: its add tile shows while editing (#64).
+        split = parts([{"label": "Files", "text": "", "edit_template": "files.html"}])
+        self.assertEqual([r.label for r in split.editing], ["Files"])
+        self.assertEqual([r.label for r in split.editing_folded], ["Files"])
+
     def test_extra_reaches_the_row(self):
         # More for a custom template, such as a map's dots (#58).
         self.assertEqual(Row.coerce({"label": "Pin", "extra": {"points": [1]}}).extra, {"points": [1]})

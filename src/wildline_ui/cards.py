@@ -163,7 +163,7 @@ class Row:
 class Parts:
     shown: list  # rows with a value that aren't hidden
     folded: list  # hidden or empty: under "Show all (N more)"
-    editing: list  # rows the form shows: with inputs, or read-only with a value
+    editing: list  # rows the form shows: with inputs or an edit_template, or with a value
     editing_shown: list = field(default_factory=list)  # of those, the ones shown at first
     editing_folded: list = field(default_factory=list)  # and those under "Show all" (#64)
 
@@ -199,7 +199,7 @@ def inline(
 def parts(rows):
     """Split a card's rows for display and editing, keeping their order."""
     rows = [Row.coerce(row) for row in rows or ()]
-    editing = [row for row in rows if row.inputs or not row.empty]
+    editing = [row for row in rows if row.inputs or row.edit_template or not row.empty]
     return Parts(
         shown=[row for row in rows if not row.folded and not row.edit_only],
         folded=[row for row in rows if row.folded and not row.edit_only],
