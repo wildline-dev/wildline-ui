@@ -10,9 +10,6 @@
   mode, like the Object card (#43): items' Remove buttons show only then, and with edit.add
   the grid ends with an add tile the size of a thumbnail, outlined like a photo not yet
   uploaded. Choosing files with it uploads them. Without edit, Remove buttons always show.
-
-  An item's point (#51), such as "media-12", is the key of its dot on a map on the page, such
-  as where a photo was taken: hovering the thumbnail highlights the dot, and the other way round.
 {% endcomment %}
 {% with card_id=card_id|default:"media" %}
 <section class="card wl-media-card" id="{{ card_id }}">
@@ -25,35 +22,7 @@
     </div>
     {% block editor %}{% endblock editor %}
     {% block content %}
-      {% for item in items %}{% if item.kind == "audio" %}
-        {% include "wildline_ui/cards/_audio_item.html" with removable=True %}
-      {% endif %}{% endfor %}
-      <div class="wl-media-grid">
-        {% for item in items %}{% if item.kind != "audio" %}
-          <div class="wl-media-tile"{% if item.point %} data-wl-point="{{ item.point }}"{% endif %}>
-            {# Opens the viewer; without JavaScript it's a link to the original. #}
-            <a class="wl-media-thumb" href="{{ item.url }}" data-wl-media-open="#{{ card_id }}-{{ item.key }}" aria-label="Open {{ item.name }}">
-              {% if item.thumbnail_url %}<img src="{{ item.thumbnail_url }}" alt="" loading="lazy">
-              {% else %}<span class="wl-media-placeholder">{% include "wildline_ui/icons/play-circle.html" %}</span>{% endif %}
-            </a>
-            {% include "wildline_ui/_remove_button.html" %}
-          </div>
-          <dialog class="wl-media-dialog" id="{{ card_id }}-{{ item.key }}" aria-label="{{ item.name }}">
-            <div class="wl-media-dialog-bar">
-              <span class="wl-caption">{{ item.caption|default:item.name }}</span>
-              <a href="{{ item.url }}" class="btn btn-sm wl-media-original" target="_blank" rel="noopener">Original</a>
-              <form method="dialog"><button class="btn btn-sm wl-media-close" aria-label="Close">{% include "wildline_ui/icons/x.html" %}</button></form>
-            </div>
-            <div class="wl-media-dialog-body">
-              {% if item.kind == "video" %}<video controls preload="none" src="{{ item.url }}"></video>
-              {% else %}<img data-src="{{ item.preview_url|default:item.url }}" alt="{{ item.name }}">{% endif %}
-            </div>
-          </dialog>
-        {% endif %}{% empty %}
-          <p class="wl-empty">{{ empty_text|default:"No photos, videos or recordings." }}</p>
-        {% endfor %}
-        {% if edit.add %}{% include "wildline_ui/cards/_media_add.html" with add=edit.add %}{% endif %}
-      </div>
+      {% include "wildline_ui/cards/_media_items.html" with removable=True add=edit.add %}
     {% endblock content %}
   </div>
 </section>

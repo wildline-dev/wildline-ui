@@ -97,7 +97,7 @@ card = {
 
 Each row takes `label`, `help`, `text` (empty shows "Not answered"), `hidden`, `template` and `value` (a custom display, such as a map, given `row` and `value`), `inputs` (bound form fields) and `edit_only` (a row only the form shows, such as "Add phone"). `edit` takes `action`, `hidden` (extra hidden inputs), `multipart`, `label` (the pencil's name), `open` (show the form, such as after errors), `errors` (messages above the inputs) and `text` (a text button, for apps without Bootstrap Icons). Rows can be dicts or objects; see `wildline_ui/cards.py`.
 
-A row for a related record (a foreign key) takes `related`, `{"url": ..., "label": "Open contact"}`: its value shows in an inset box with an arrow to the record's page (`label` names the arrow for screen readers). Give `related` a `title` and its box uses the standard record summary, the same as a Backlinks item: `title` (a link with `href`, such as `tel:`), `badge`, `lines` (each a string or `{"text", "href"}`) and `fields` (`{"label", "text"}`, such as the record's summary fields), so apps need no template of their own. To pick another one while editing, give the row a `RecordSearchField`:
+A row for a related record (a foreign key) takes `related`, `{"url": ..., "label": "Open contact"}`: its value shows in an inset box with an arrow to the record's page (`label` names the arrow for screen readers). Give `related` a `title` and its box uses the standard record summary, the same as a Backlinks item: `title` (a link with `href`, such as `tel:`), `badge`, `lines` (each a string or `{"text", "href"}`) and `fields` (`{"label", "text"}`, such as the record's summary fields; they show as the Object card's rows, label above value), so apps need no template of their own. To pick another one while editing, give the row a `RecordSearchField`:
 
 ```python
 from wildline_ui.forms import RecordSearchField
@@ -146,6 +146,8 @@ card = {
 ```
 
 An item's `fields`, `[{"label", "text"}]`, show as "Label: text" lines under its title. The view decides which, such as a record's summary fields or all of them. An item can take `template` and `value` for a custom display. It uses the Object card's stylesheet, `{% object_card_assets %}`.
+
+An item's `media`, a list of Media card items (see below), shows under its summary the same way the Media card shows them: recordings as players, photos and videos as thumbnails that open full screen. Use it for a related record's files, such as a call's recording on a report. Pages with it also need `{% media_viewer_assets %}`.
 
 Records with no page of their own, such as a contact's phone numbers, can be changed on the card instead. The card's `edit` puts a pencil in the header, which shows a pencil on each item with an `edit` and a full-width button for the card's `add` ("Add record"). Each opens its form in place with all its fields, and saving collapses it again. They are dicts like the Object card's `edit`, with the bound fields in `inputs` (an item's can add `remove`, a Remove button); the view saves each form. No JavaScript is needed: the pencils and the add button are checkboxes.
 

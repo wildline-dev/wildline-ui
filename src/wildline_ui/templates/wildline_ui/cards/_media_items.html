@@ -1,0 +1,37 @@
+{% comment %}
+  A card's media items (#6, wildline-ui#48): recordings as players, then photos and videos as a
+  grid of thumbnails that open full screen (#<card_id>-<item.key>). Shared by the Media card and
+  a Backlinks item's media. Given items (see wildline_ui/media.py), card_id, and optionally
+  removable (a Remove button on audio items with a remove; thumbnails show theirs whenever an
+  item has one), add (the Media card's add tile) and empty_text. Needs {% media_viewer_assets %}.
+  An item's point ties its thumbnail to a map dot (#51): hovering one highlights the other.
+{% endcomment %}
+  {% for item in items %}{% if item.kind == "audio" %}
+    {% include "wildline_ui/cards/_audio_item.html" %}
+  {% endif %}{% endfor %}
+  <div class="wl-media-grid">
+    {% for item in items %}{% if item.kind != "audio" %}
+      <div class="wl-media-tile"{% if item.point %} data-wl-point="{{ item.point }}"{% endif %}>
+        {# Opens the viewer; without JavaScript it's a link to the original. #}
+        <a class="wl-media-thumb" href="{{ item.url }}" data-wl-media-open="#{{ card_id }}-{{ item.key }}" aria-label="Open {{ item.name }}">
+          {% if item.thumbnail_url %}<img src="{{ item.thumbnail_url }}" alt="" loading="lazy">
+          {% else %}<span class="wl-media-placeholder">{% include "wildline_ui/icons/play-circle.html" %}</span>{% endif %}
+        </a>
+        {% include "wildline_ui/_remove_button.html" %}
+      </div>
+      <dialog class="wl-media-dialog" id="{{ card_id }}-{{ item.key }}" aria-label="{{ item.name }}">
+        <div class="wl-media-dialog-bar">
+          <span class="wl-caption">{{ item.caption|default:item.name }}</span>
+          <a href="{{ item.url }}" class="btn btn-sm wl-media-original" target="_blank" rel="noopener">Original</a>
+          <form method="dialog"><button class="btn btn-sm wl-media-close" aria-label="Close">{% include "wildline_ui/icons/x.html" %}</button></form>
+        </div>
+        <div class="wl-media-dialog-body">
+          {% if item.kind == "video" %}<video controls preload="none" src="{{ item.url }}"></video>
+          {% else %}<img data-src="{{ item.preview_url|default:item.url }}" alt="{{ item.name }}">{% endif %}
+        </div>
+      </dialog>
+    {% endif %}{% empty %}
+      <p class="wl-empty">{{ empty_text|default:"No photos, videos or recordings." }}</p>
+    {% endfor %}
+    {% if add %}{% include "wildline_ui/cards/_media_add.html" %}{% endif %}
+  </div>
