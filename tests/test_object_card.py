@@ -78,7 +78,13 @@ class InlineEditorTests(SimpleTestCase):
                 "text": text,
                 "inputs": [PinForm()["pin"]],
                 "inline": inline(
-                    "/save/", [form["pin"]], hidden={"field": "pin"}, attrs={"hx-post": "/save/"}
+                    "/save/",
+                    [form["pin"]],
+                    hidden={"field": "pin"},
+                    attrs={"hx-post": "/save/"},
+                    buttons=[
+                        {"text": "Clear pin", "attrs": {"data-wl-location-clear": ""}}
+                    ],
                 ),
             }
         ]
@@ -103,6 +109,10 @@ class InlineEditorTests(SimpleTestCase):
         self.assertIn("data-wl-location-picker", html)
         self.assertIn('id="inline_pin_accuracy_slider"', html)
         self.assertIn(">Save</button>", html)
+        self.assertIn(
+            '<button type="button" class="btn btn-outline-secondary btn-sm" data-wl-location-clear="">Clear pin</button>',
+            html,
+        )
         self.assertNotIn("Not answered", html)
 
     def test_set_row_shows_its_value(self):
@@ -124,7 +134,9 @@ class TemplateTests(SimpleTestCase):
         self.assertIn('<dt title="What kind">Species</dt>', html)
         self.assertIn("Show all (2 more)", html)
         # The footer's label comes after the folded rows, so it stays at the bottom (#47).
-        self.assertLess(html.index('class="wl-object-more"'), html.index('class="wl-object-footer"'))
+        self.assertLess(
+            html.index('class="wl-object-more"'), html.index('class="wl-object-footer"')
+        )
         self.assertIn('class="wl-more-toggle', html)
         self.assertIn("Not answered", html)
         self.assertNotIn("<script", html)
@@ -244,7 +256,10 @@ class RelatedRowTests(SimpleTestCase):
                                 "label": "Open contact",
                                 "title": "Sam",
                                 "lines": [
-                                    {"text": "(201) 555-0123", "href": "tel:+12015550123"},
+                                    {
+                                        "text": "(201) 555-0123",
+                                        "href": "tel:+12015550123",
+                                    },
                                     "Phone",
                                 ],
                                 "fields": [{"label": "Pronouns", "text": "they/them"}],
@@ -255,9 +270,13 @@ class RelatedRowTests(SimpleTestCase):
             },
         )
         self.assertIn('<div class="wl-backlink-title">Sam</div>', html)
-        self.assertIn('<a href="tel:+12015550123" hx-boost="false">(201) 555-0123</a>', html)
+        self.assertIn(
+            '<a href="tel:+12015550123" hx-boost="false">(201) 555-0123</a>', html
+        )
         self.assertIn('<div class="wl-backlink-line">Phone</div>', html)
-        self.assertIn('<dl class="wl-object-rows">', html)  # the Object card's rows (#53)
+        self.assertIn(
+            '<dl class="wl-object-rows">', html
+        )  # the Object card's rows (#53)
         self.assertIn("<dt>Pronouns</dt>", html)
         self.assertIn("they/them", html)
         self.assertIn('href="/contacts/4/"', html)
@@ -329,14 +348,25 @@ class BacklinksTests(SimpleTestCase):
         self.assertIn('aria-label="Open report 26-00001"', html)
         self.assertIn("Closed</span>", html)
         self.assertIn("via phone", html)
-        self.assertIn("<dt>Status</dt>", html)  # label above value, as the Object card (#53)
+        self.assertIn(
+            "<dt>Status</dt>", html
+        )  # label above value, as the Object card (#53)
         self.assertNotIn("wl-backlink-label", html)
 
     def test_linked_title(self):
         html = self.render(
-            {"id": "d", "title": "Details", "items": [{"title": "sam@example.org", "href": "mailto:sam@example.org"}]}
+            {
+                "id": "d",
+                "title": "Details",
+                "items": [
+                    {"title": "sam@example.org", "href": "mailto:sam@example.org"}
+                ],
+            }
         )
-        self.assertIn('<a href="mailto:sam@example.org" hx-boost="false">sam@example.org</a>', html)
+        self.assertIn(
+            '<a href="mailto:sam@example.org" hx-boost="false">sam@example.org</a>',
+            html,
+        )
 
     def test_empty(self):
         html = self.render(

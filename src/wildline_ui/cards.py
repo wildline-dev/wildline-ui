@@ -148,11 +148,21 @@ class Parts:
     editing: list  # rows the form shows: with inputs, or read-only with a value
 
 
-def inline(action, inputs, hidden=None, attrs=None, save_text="Save", multipart=False):
+def inline(
+    action,
+    inputs,
+    hidden=None,
+    attrs=None,
+    save_text="Save",
+    multipart=False,
+    buttons=(),
+):
     """A row's inline editor (#51): while the row is empty, its inputs show in view mode with a
     Save button of their own, posting only them to ``action`` with the ``hidden`` inputs (and
     the CSRF token). ``attrs`` are more attributes for its form, such as htmx's to save it in
-    place. Once the row has a value it shows as usual, and the card's pencil edits it. Render
+    place. ``buttons`` go beside Save, each {"text", "attrs"}, such as a location picker's
+    Clear pin ({"data-wl-location-clear": ""}, with the field's clear=False). Once the row has
+    a value it shows as usual, and the card's pencil edits it. Render
     the inputs with their own ids (such as a form with another auto_id), since the card's edit
     form has them too."""
     return {
@@ -162,6 +172,7 @@ def inline(action, inputs, hidden=None, attrs=None, save_text="Save", multipart=
         "attrs": attrs or {},
         "save_text": save_text,
         "multipart": multipart,
+        "buttons": list(buttons),
     }
 
 
