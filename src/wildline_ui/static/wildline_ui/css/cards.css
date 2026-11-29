@@ -11,6 +11,9 @@
   padding: 0.5rem var(--bs-card-spacer-x, 1rem);
   min-height: calc(0.875rem * 1.5 + 0.5rem + 2px + 1rem + var(--bs-border-width, 1px));
   border-bottom: var(--bs-border-width, 1px) solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.175));
+  /* Lightly shaded (#47), with Bootstrap's own card-header shade, rounded to fit the card's corners. */
+  background-color: var(--bs-card-cap-bg, rgba(33, 37, 41, 0.03));
+  border-radius: var(--bs-card-inner-border-radius, calc(0.375rem - 1px)) var(--bs-card-inner-border-radius, calc(0.375rem - 1px)) 0 0;
 }
 /* A card's pencil (#5, #43): a checkbox before the header (_edit_toggle.html) switches the card to
    edit mode, and the header's pencil is its label, shaded while it's on. */

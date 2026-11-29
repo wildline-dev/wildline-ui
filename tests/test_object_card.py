@@ -72,6 +72,9 @@ class TemplateTests(SimpleTestCase):
         self.assertIn('<h3 class="h5 wl-card-title">Animal</h3>', html)
         self.assertIn('<dt title="What kind">Species</dt>', html)
         self.assertIn("Show all (2 more)", html)
+        # The footer's label comes after the folded rows, so it stays at the bottom (#47).
+        self.assertLess(html.index('class="wl-object-more"'), html.index('class="wl-object-footer"'))
+        self.assertIn('class="wl-more-toggle', html)
         self.assertIn("Not answered", html)
         self.assertNotIn("<script", html)
 
