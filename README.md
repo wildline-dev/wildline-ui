@@ -84,6 +84,25 @@ reporting_party = RecordSearchField(ContactDetail.objects.all(), search_url=reve
 
 It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_ui/js/record-search.js` asks `search_url` for `?q=<text>`, which answers `{"results": [{"id", "label", "detail"}]}`. Render `{{ form.media }}` (or load the script up front on pages that swap the form in). To add header buttons or something under the rows, extend `wildline_ui/cards/object.html` and fill its `actions` and `footer` blocks. `{{ field|object_card_input }}` renders any field's input the same small way.
 
+### Folded cards
+
+A card that isn't relevant any more, such as a form whose answers are already on the record, can show folded to its header, its title muted, with a chevron. Clicking the title opens it; its buttons show once it's open. Give the Object card `"collapsed": True`. Your own cards fold the same way: put the switch first in the `.card-body` and the folded title in place of the `<h3>`, both with the card's `id` and `title`:
+
+```django
+<section class="card" id="follow-up">
+  <div class="card-body">
+    {% include "wildline_ui/cards/_fold_toggle.html" with id="follow-up" title="Follow-up" %}
+    <div class="wl-card-header">
+      {% include "wildline_ui/cards/_fold_title.html" with id="follow-up" title="Follow-up" %}
+      ...buttons
+    </div>
+    ...
+  </div>
+</section>
+```
+
+It needs no JavaScript: the switch is a checkbox, so a card is folded again each time the page draws it. Its styles are in `cards.css`, which every shared card's assets load.
+
 ## Backlinks card
 
 Lists the records that link to the one shown, such as the reports a contact made or a stranding's assessments. Like the Object card, it shows a dict the view builds. Each item is an inset box in the same record summary as a related record's (`title`, `href`, `badge`, `lines`, `fields`), with an arrow to its page:
