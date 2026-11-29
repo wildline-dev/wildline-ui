@@ -33,8 +33,8 @@
         {% if edit.errors %}<div class="alert alert-danger wl-object-errors">{{ edit.errors|join:" " }}</div>{% endif %}
         <dl class="wl-object-rows">
           {% for row in parts.editing %}
-            {% if not row.wide %}<dt{% if row.help %} title="{{ row.help }}"{% endif %}>{{ row.label }}</dt>{% endif %}
-            <dd{% if row.wide %} class="wl-wide"{% endif %}>
+            <dt{% if row.help %} title="{{ row.help }}"{% endif %}>{{ row.label }}</dt>
+            <dd>
               {% for input in row.inputs %}
                 <div class="wl-input">{{ input|object_card_input }}{% for error in input.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}</div>
               {% empty %}

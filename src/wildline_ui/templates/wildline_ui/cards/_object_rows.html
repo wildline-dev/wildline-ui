@@ -1,8 +1,8 @@
 {# Rows of the Object card (#5): label (its help on hover) and value. #}
 <dl class="wl-object-rows">
   {% for row in rows %}
-    {% if not row.wide %}<dt{% if row.help %} title="{{ row.help }}"{% endif %}>{{ row.label }}</dt>{% endif %}
-    <dd{% if row.wide %} class="wl-wide"{% endif %}>
+    <dt{% if row.help %} title="{{ row.help }}"{% endif %}>{{ row.label }}</dt>
+    <dd>
       {% if not row.text %}<span class="wl-not-answered">Not answered</span>
       {% elif row.related %}
         {# A related record (a foreign key): its details in an inset box, and an arrow to its page. #}

@@ -21,7 +21,6 @@ renders the card again (with ``edit["open"]`` to keep it in edit mode after erro
                 "help": "Shown on hovering the label",
                 "text": "Gull",            # empty: "Not answered"
                 "hidden": False,           # hidden and empty rows fold under "Show all"
-                "wide": False,             # no label, the card's full width
                 "template": None,          # a custom display, given row and value
                 "value": None,             # for that template
                 "inputs": [bound_field],   # its inputs while editing; [] keeps it read-only
@@ -98,7 +97,6 @@ class Row:
     help: str = ""
     text: str = ""
     hidden: bool = False
-    wide: bool = False
     template: str | None = None
     value: object = None
     inputs: list = field(default_factory=list)

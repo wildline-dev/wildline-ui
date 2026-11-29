@@ -3,7 +3,6 @@
 .wl-object-rows > dt { font-weight: normal; color: var(--bs-secondary-color, #6c757d); }
 .wl-object-rows > dt[title] { cursor: help; text-decoration: underline dotted; text-underline-offset: 0.2em; text-decoration-color: var(--bs-border-color, #dee2e6); }
 .wl-object-rows > dd { margin-bottom: 0.25rem; overflow-wrap: anywhere; min-width: 0; }
-.wl-object-rows > .wl-wide { grid-column: 1 / -1; font-size: 1rem; margin-bottom: 0.75rem; }
 @media (max-width: 575.98px) {
   .wl-object-rows { grid-template-columns: minmax(0, 1fr); }
   .wl-object-rows > dt:not(:first-child) { margin-top: 0.25rem; }
