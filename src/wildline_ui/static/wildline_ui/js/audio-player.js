@@ -17,6 +17,33 @@
     return minutes + ":" + String(whole % 60).padStart(2, "0");
   }
 
+  // Fetch the file once, decode it for the waveform and its length, and play it from memory
+  // (#37). wavesurfer.js on its own waits for the <audio> element to read the length, which
+  // some browsers only do once play is pressed, so the waveform wouldn't show until then.
+  function loadWave(wave, src, fail) {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    fetch(src, { credentials: "same-origin" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.blob();
+      })
+      .then(function (blob) {
+        if (!players.has(wave)) return; // swapped out while it loaded
+        if (!Context) return wave.loadBlob(blob);
+        const context = new Context();
+        return blob.arrayBuffer()
+          .then(function (data) { return context.decodeAudioData(data); })
+          .then(function (decoded) {
+            if (players.has(wave)) wave.loadBlob(blob, [decoded.getChannelData(0)], decoded.duration);
+          }, function () {
+            // Web Audio can't read it, but the browser's player may: play it without a waveform.
+            if (players.has(wave)) wave.loadBlob(blob);
+          })
+          .finally(function () { context.close(); });
+      })
+      .catch(fail);
+  }
+
   function build(box) {
     if (box.dataset.ready || typeof WaveSurfer === "undefined") return;
     box.dataset.ready = "1";
@@ -47,17 +74,13 @@
       progressColor: themeColor(box, "--bs-primary", "#0d6efd"),
     };
     if (drawWave) {
-      // wavesurfer fetches the file and plays it from memory. It draws the waveform once it
-      // knows the length: pass it when we have it, and otherwise let the element read it from
-      // the fetched copy (with preload="none" it would wait until play is pressed). A new
-      // element, since the page's own would fetch the file again once preload changes.
+      // loadWave fetches the file and plays it from memory, through a new element: the page's
+      // own would make wavesurfer load its src, and dropping that src counts as an error.
       const fresh = document.createElement("audio");
       fresh.hidden = true;
-      fresh.preload = "metadata";
+      fresh.preload = "none";
       audio.replaceWith(fresh);
       audio = fresh;
-      options.url = box.dataset.src;
-      if (duration) options.duration = duration;
       options.normalize = true; // phone audio is quiet: scale the loudest part to full height
     } else {
       // A thin band the length of the audio: a progress bar that seeks like the waveform.
@@ -69,8 +92,10 @@
       audio.src = box.dataset.src;
       audio.preload = "none";
     }
+    options.media = audio;
     const wave = WaveSurfer.create(options);
     players.add(wave);
+    if (drawWave) loadWave(wave, box.dataset.src, function () { showFailure(); });
 
     function showTime() {
       const total = wave.getDuration() || duration;
