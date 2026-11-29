@@ -41,5 +41,10 @@
 .wl-audio-wave { flex-grow: 1; min-width: 0; }
 .wl-audio-time { font-size: 0.875em; color: var(--bs-secondary-color, #6c757d); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wl-audio-error { font-size: 0.875em; color: var(--bs-danger, #dc3545); margin: 0.5rem 0 0; }
-.wl-audio-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
-.wl-audio-text { white-space: pre-line; margin: 0.5rem 0 0; }
+.wl-audio-item + .wl-audio-item { padding-top: 0.75rem; border-top: 1px solid var(--bs-border-color, #dee2e6); }
+/* The text (such as a transcript) in its own box under the player, then the caption (#33). */
+.wl-audio-text {
+  white-space: pre-line; margin: 0.75rem 0 0; padding: 0.5rem 0.75rem;
+  background: var(--bs-tertiary-bg, #f8f9fa); border-radius: var(--bs-border-radius, 0.375rem);
+}
+.wl-audio-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }

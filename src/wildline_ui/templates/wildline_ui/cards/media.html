@@ -16,7 +16,7 @@
     {% block editor %}{% endblock editor %}
     {% block content %}
       {% for item in items %}{% if item.kind == "audio" %}
-        {% include "wildline_ui/cards/_audio_item.html" %}
+        {% include "wildline_ui/cards/_audio_item.html" with removable=True %}
       {% endif %}{% endfor %}
       <div class="wl-media-grid">
         {% for item in items %}{% if item.kind != "audio" %}
