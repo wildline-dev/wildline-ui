@@ -13,12 +13,12 @@
 {% endcomment %}{% load wildline_ui %}{% with edit=card.edit add=card.add %}
 <section class="card wl-backlinks-card" id="{{ card.id }}">
   <div class="card-body">
-    {% if edit %}<input type="checkbox" class="wl-edit-toggle visually-hidden" id="{{ card.id }}-editing" aria-label="{{ edit.label|default:"Edit" }}"{% if edit.open %} checked{% endif %}>{% endif %}
+    {% if edit %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card.id %}{% endif %}
     <div class="wl-card-header">
       <h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
       {% if card.items %}<span class="wl-backlinks-count">{{ card.items|length }}</span>{% endif %}
       {% block actions %}{% endblock actions %}
-      {% if edit %}<label for="{{ card.id }}-editing" class="btn btn-sm btn-outline-secondary wl-edit-button" title="{{ edit.label|default:"Edit" }}" aria-hidden="true">{% if edit.text %}{{ edit.text }}{% else %}<i class="bi bi-pencil"></i>{% endif %}</label>{% endif %}
+      {% if edit %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
     </div>
     {% if card.items %}
       <ul class="wl-backlinks">

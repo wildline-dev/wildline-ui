@@ -52,3 +52,25 @@ def item(key, kind, url, name="", **extra):
 def remove(action, **hidden):
     """An item's Remove button: posts the hidden fields (and the CSRF token) to action."""
     return {"action": action, "hidden": hidden}
+
+
+def edit(label="Edit", add=None, open=False, text=""):
+    """The Media card's edit mode (#43): a pencil in its header (or ``text``, such as "Edit",
+    for apps without Bootstrap Icons) shows items' Remove buttons and, with ``add`` (from
+    add()), an add tile at the end of the grid. ``open`` starts it in edit mode, such as right
+    after a remove or upload."""
+    return {"label": label, "add": add, "open": open, "text": text}
+
+
+def add(action, accept="", name="files", label="Add files", single=False, **hidden):
+    """The Media card's add tile: uploads the chosen files (field ``name``; one file with
+    ``single``) to action, with the hidden fields and the CSRF token. ``accept`` is the file
+    picker's accept attribute."""
+    return {
+        "action": action,
+        "accept": accept,
+        "name": name,
+        "label": label,
+        "single": single,
+        "hidden": hidden,
+    }

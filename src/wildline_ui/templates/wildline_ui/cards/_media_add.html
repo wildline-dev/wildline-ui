@@ -1,0 +1,15 @@
+{% comment %}
+  The Media card's add tile (#43): a thumbnail-sized, dashed outline with a plus, that opens the
+  file picker. media-viewer.js uploads the files as soon as they're chosen; without JavaScript,
+  an Upload button shows under it.
+{% endcomment %}{% with label=add.label|default:"Add files" %}
+<form class="wl-media-tile wl-media-add" method="post" action="{{ add.action }}" enctype="multipart/form-data" data-wl-media-add>
+  {% csrf_token %}{% for name, value in add.hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  <label class="wl-media-thumb wl-media-add-tile" title="{{ label }}">
+    <input type="file" class="wl-visually-hidden" name="{{ add.name|default:"files" }}"{% if not add.single %} multiple{% endif %}{% if add.accept %} accept="{{ add.accept }}"{% endif %} required>
+    <span class="wl-media-placeholder">{% include "wildline_ui/icons/plus.html" %}</span>
+    <span class="wl-visually-hidden">{{ label }}</span>
+  </label>
+  <noscript><button type="submit" class="btn btn-sm btn-outline-secondary wl-media-add-submit">Upload</button></noscript>
+</form>
+{% endwith %}

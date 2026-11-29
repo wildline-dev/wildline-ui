@@ -161,6 +161,17 @@ items = [
 - **Audio card** and `{% audio_player src duration label error %}`: play/pause, a waveform and the time, drawn by wavesurfer.js (vendored). The waveform draws as the page loads, before play is pressed. Audio over 10 minutes gets a plain progress bar and downloads only when played. Playing one player pauses the others. Without JavaScript, the browser's own player shows.
 - An audio item's `text`, such as a voicemail's transcript, shows in its own box under the player in either card, with its line breaks kept. The caption, such as the date and time, is the item's footer.
 - Recordings in the Audio card are read-only: it shows no Remove button, even for an item with `remove`. The Media card keeps Remove for every item.
+- **Editing the Media card** (#43): give it `edit` and it edits like the Object card. A pencil in the header switches it to edit mode, and only then do items' Remove buttons show. With `add`, the grid ends with an add tile the size of a thumbnail, a dashed outline with a plus, like a photo not yet uploaded. It opens the file picker, and the files upload as soon as they're chosen (without JavaScript, an Upload button shows under it). Pass `open=True` to start in edit mode, such as right after a remove or upload, so several can be removed in a row:
+
+  ```python
+  from wildline_ui.media import add, edit
+
+  media_edit = edit("Edit media", add=add(upload_url, accept="image/*,video/*,audio/*", version=report.version), open=just_changed)
+  ```
+
+  ```django
+  {% include "wildline_ui/cards/media.html" with items=items edit=media_edit %}
+  ```
 
 Load the scripts with `{% media_viewer_assets %}` (the Media card) or `{% audio_player_assets %}` (players only). Neither needs Bootstrap's JavaScript; icons are inline SVG.
 

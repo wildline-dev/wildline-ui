@@ -11,11 +11,11 @@
 <section class="card wl-object-card{% if card.collapsed %} wl-collapsed-card{% endif %}" id="{{ card.id }}">
   <div class="card-body">
     {% if card.collapsed %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card.id title=card.title %}{% endif %}
-    {% if edit %}<input type="checkbox" class="wl-edit-toggle visually-hidden" id="{{ card.id }}-editing" aria-label="{{ edit.label|default:"Edit" }}"{% if edit.open %} checked{% endif %}>{% endif %}
+    {% if edit %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card.id %}{% endif %}
     <div class="wl-card-header">
       {% if card.collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card.id title=card.title %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>{% endif %}
       {% block actions %}{% endblock actions %}
-      {% if edit %}<label for="{{ card.id }}-editing" class="btn btn-sm btn-outline-secondary wl-edit-button" title="{{ edit.label|default:"Edit" }}" aria-hidden="true">{% if edit.text %}{{ edit.text }}{% else %}<i class="bi bi-pencil"></i>{% endif %}</label>{% endif %}
+      {% if edit %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
     </div>
 
     <div class="wl-object-view">
