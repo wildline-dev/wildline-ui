@@ -30,7 +30,7 @@
   }
 
   // Each kind of point has its colour (#14), set in location-picker.css: --wl-point-<kind>.
-  const FALLBACK = { photo: "#0d6efd", shared: "#198754", other: "#6c757d", location: "#dc3545" };
+  const FALLBACK = { photo: "#0d6efd", shared: "#198754", other: "#6c757d", stranding: "#fd7e14", location: "#dc3545" };
   function colour(map, kind) {
     const name = FALLBACK[kind] ? kind : "other";
     return getComputedStyle(map.getContainer()).getPropertyValue("--wl-point-" + name).trim() || FALLBACK[name];
@@ -77,6 +77,7 @@
       const dot = L.circleMarker(at, Object.assign({}, NORMAL, { fillColor: color, fillOpacity: 0.9 }));
       if (point.label) dot.bindTooltip(onChoose ? "Use " + point.label : point.label);
       if (onChoose) dot.on("click", function (event) { L.DomEvent.stop(event); onChoose(point); });
+      else if (point.url) dot.on("click", function () { window.location.href = point.url; });
       if (point.key) {
         (linked[point.key] = linked[point.key] || []).push(dot);
         dot.on("mouseover", function () { highlight(point.key, true); });
@@ -125,6 +126,8 @@
   function around(point) { return latLng(point).toBounds((point.accuracy_m || 0) * 2); }
 
   function fit(map, options, value, points) {
+    // Context points, such as nearby open strandings (#58), don't set the view.
+    points = (points || []).filter(function (point) { return point.fit !== false; });
     // The whole accuracy circle, or close in on a pin without one.
     if (value && value.accuracy_m) map.fitBounds(around(value), { padding: [20, 20], maxZoom: options.pin_zoom || 15 });
     else if (value) map.setView(latLng(value), options.pin_zoom || 15);

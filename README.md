@@ -66,6 +66,8 @@ The picker has a search box at the top of the map, above the zoom buttons ([leaf
 
 A point can carry a key, such as `(location, "Photo seal.jpg", "photo", "media-12")` or `{"latitude": ..., "key": "media-12"}`. Anything on the page with `data-wl-point="media-12"`, such as a Media card item with `point="media-12"`, is tied to its dot: hovering either highlights both.
 
+A point given as a dict can also be context, with `"fit": False`: it's drawn, but the map's starting view comes from the pin and the other points. Dispatch uses this for nearby open strandings (kind `"stranding"`, orange). With a `"url"`, clicking its dot on a fixed map opens that page. In a picker, choosing the dot still sets the pin.
+
 Your own map scripts can use the same layers: load them after `{% location_map_assets %}`, pass `{% map_options_json %}` in a `data-` attribute, and call `WildlineMap.addLayers(map, options, {toggle: true})`.
 
 ## Card headers
