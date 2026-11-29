@@ -348,6 +348,71 @@ class RelatedRowTests(SimpleTestCase):
         self.assertIn("they/them", html)
         self.assertIn('href="/contacts/4/"', html)
 
+    def test_related_record_fields_only(self):
+        """A related record with fields but no title or lines, such as one nested in a Backlinks
+        item, still uses the record summary: just its rows (#63)."""
+        html = render_to_string(
+            "wildline_ui/cards/object.html",
+            {
+                "card": {
+                    "id": "r",
+                    "title": "Call",
+                    "rows": [
+                        {
+                            "label": "Contact",
+                            "text": "(201) 555-0123",
+                            "related": {
+                                "url": "/contacts/4/",
+                                "label": "Open contact",
+                                "fields": [{"label": "Name", "text": "Sam Rivera"}],
+                            },
+                        }
+                    ],
+                }
+            },
+        )
+        self.assertNotIn("wl-backlink-title", html)
+        self.assertIn("<dt>Name</dt>", html)
+        self.assertIn("Sam Rivera", html)
+        self.assertNotIn("(201) 555-0123", html)  # the row's text gives way to the summary
+        self.assertIn('href="/contacts/4/"', html)
+
+    def test_backlink_item_with_nested_related_record(self):
+        """A Backlinks item of fields alone, one of them a related record's box (#63)."""
+        html = render_to_string(
+            "wildline_ui/cards/backlinks.html",
+            {
+                "card": {
+                    "id": "calls",
+                    "title": "Calls",
+                    "items": [
+                        {
+                            "url": "/calls/9/",
+                            "label": "Open the call",
+                            "fields": [
+                                {"label": "Direction", "text": "Incoming"},
+                                {
+                                    "label": "Contact",
+                                    "text": "(201) 555-0123",
+                                    "related": {
+                                        "url": "/contacts/4/",
+                                        "label": "Open contact",
+                                        "title": "Sam Rivera",
+                                        "lines": [{"text": "(201) 555-0123", "href": "tel:+12015550123"}],
+                                    },
+                                },
+                            ],
+                        }
+                    ],
+                }
+            },
+        )
+        self.assertEqual(html.count('class="wl-backlink-title"'), 1)  # only the contact's
+        self.assertIn('<div class="wl-backlink-title">Sam Rivera</div>', html)
+        self.assertIn("<dt>Direction</dt>", html)
+        self.assertIn('href="/calls/9/"', html)
+        self.assertIn('href="/contacts/4/"', html)
+
 
 class RecordSearchTests(TestCase):
     def setUp(self):

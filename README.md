@@ -99,7 +99,7 @@ card = {
 
 Each row takes `label`, `help`, `text` (empty shows "Not answered"), `hidden`, `template` and `value` (a custom display, such as a map, given `row` and `value`), `extra` (anything more that template needs, such as a map's points), `inputs` (bound form fields) and `edit_only` (a row only the form shows, such as "Add phone"). `edit` takes `action`, `hidden` (extra hidden inputs), `multipart`, `label` (the pencil's name), `open` (show the form, such as after errors), `errors` (messages above the inputs) and `text` (a text button, for apps without Bootstrap Icons). Rows can be dicts or objects; see `wildline_ui/cards.py`.
 
-A row for a related record (a foreign key) takes `related`, `{"url": ..., "label": "Open contact"}`: its value shows in an inset box with an arrow to the record's page (`label` names the arrow for screen readers). Give `related` a `title` and its box uses the standard record summary, the same as a Backlinks item: `title` (a link with `href`, such as `tel:`), `badge`, `lines` (each a string or `{"text", "href"}`) and `fields` (`{"label", "text"}`, such as the record's summary fields; they show as the Object card's rows, label above value), so apps need no template of their own. To pick another one while editing, give the row a `RecordSearchField`:
+A row for a related record (a foreign key) takes `related`, `{"url": ..., "label": "Open contact"}`: its value shows in an inset box with an arrow to the record's page (`label` names the arrow for screen readers). Give `related` a `title`, `lines` or `fields` and its box uses the standard record summary, the same as a Backlinks item: `title` (a link with `href`, such as `tel:`), `badge`, `lines` (each a string or `{"text", "href"}`) and `fields` (`{"label", "text"}`, such as the record's summary fields; they show as the Object card's rows, label above value), so apps need no template of their own. To pick another one while editing, give the row a `RecordSearchField`:
 
 ```python
 from wildline_ui.forms import RecordSearchField
@@ -169,7 +169,7 @@ card = {
 {% include "wildline_ui/cards/backlinks.html" with card=card %}
 ```
 
-An item's `fields`, `[{"label", "text"}]`, show as "Label: text" lines under its title. The view decides which, such as a record's summary fields or all of them. An item can take `template` and `value` for a custom display. It uses the Object card's stylesheet, `{% object_card_assets %}`.
+An item's `fields` show as the Object card's rows under its title, and take the same keys, such as `template` and `value` for a custom display, or `related` for a related record's box nested inside the item. An item with only `fields`, no `title` or `lines`, shows just them. The view decides which, such as a record's summary fields or all of them. An item can take `template` and `value` for a custom display. It uses the Object card's stylesheet, `{% object_card_assets %}`.
 
 An item's `media`, a list of Media card items (see below), shows under its summary the same way the Media card shows them: recordings as players, photos and videos as thumbnails that open full screen. Use it for a related record's files, such as a call's recording on a report. Pages with it also need `{% media_viewer_assets %}`.
 
@@ -195,7 +195,7 @@ items = [
 
 - **Media card**: photos and videos show as a grid of thumbnails. Each opens a full-screen viewer, a native `<dialog>`; the full-size photo loads only when it's opened, and a video stops when it closes. Without JavaScript, a thumbnail is a link to the original. Recordings show as players. Any element with `data-wl-media-open="#<card_id>-<key>"` opens an item's viewer. Extend it to fill the `actions` and `editor` blocks, such as an upload form.
 - **Audio card** and `{% audio_player src duration label error %}`: play/pause, a waveform and the time, drawn by wavesurfer.js (vendored). The waveform draws as the page loads, before play is pressed. Audio over 10 minutes gets a plain progress bar and downloads only when played. Playing one player pauses the others. Without JavaScript, the browser's own player shows.
-- An audio item's `text`, such as a voicemail's transcript, shows in its own box under the player in either card, with its line breaks kept. The caption, such as the date and time, is the item's footer.
+- An audio item's `text`, such as a voicemail's transcript, shows in its own box under the player in either card, with its line breaks kept. The caption, such as the date and time, is the item's footer. Give it `caption=None` and it has no footer, only the player and its text, such as a recording among a related record's fields.
 - Recordings in the Audio card are read-only: it shows no Remove button, even for an item with `remove`. The Media card keeps Remove for every item.
 - **Editing the Media card** (#43): give it `edit` and it edits like the Object card. A pencil in the header switches it to edit mode, and only then do items' Remove buttons show. With `add`, the grid ends with an add tile the size of a thumbnail, a dashed outline with a plus, like a photo not yet uploaded. It opens the file picker, and the files upload as soon as they're chosen (without JavaScript, an Upload button shows under it). Pass `open=True` to start in edit mode, such as right after a remove or upload, so several can be removed in a row:
 

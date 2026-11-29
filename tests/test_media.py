@@ -92,6 +92,19 @@ class AudioCardTests(SimpleTestCase):
         self.assertLess(html.index("data-wl-audio"), html.index("wl-audio-text"))
         self.assertLess(html.index("wl-audio-text"), html.index("9:10 PM"))
 
+    def test_no_caption(self):
+        # With caption None, only the player and its text show: no footer, not even the name (#63).
+        bare = item(12, AUDIO, "/files/12", "Voicemail", text="Seal.", caption=None)
+        html = render('{% include "wildline_ui/cards/audio.html" %}', items=[bare])
+        self.assertIn("data-wl-audio", html)
+        self.assertIn('<p class="wl-audio-text">Seal.</p>', html)
+        self.assertNotIn("wl-audio-meta", html)
+        self.assertNotIn('<span class="wl-caption">', html)
+        # An empty caption still shows the name.
+        named = item(13, AUDIO, "/files/13", "Voicemail")
+        html = render('{% include "wildline_ui/cards/audio.html" %}', items=[named])
+        self.assertIn('<span class="wl-caption">Voicemail</span>', html)
+
     def test_no_remove_button(self):
         # Recordings in the Audio card are read-only: its remove is ignored (#33).
         removable = item(11, AUDIO, "/files/11", "vm.mp3", remove=remove("/x/remove/"))
