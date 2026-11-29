@@ -9,7 +9,8 @@ app's models. ``item()`` builds one with the defaults filled in:
 ``url``            the original
 ``thumbnail_url``  a small square image for the grid (photos; a play icon shows without one)
 ``preview_url``    a larger image for the full-screen viewer (photos; the original without one)
-``caption``        a line under or above it, such as "seal.jpg · 9:10 PM · Sam"
+``caption``        a line under or above it, such as "seal.jpg · 9:10 PM · Sam"; empty shows the
+                   name, and None leaves an audio item with no caption at all (#63)
 ``duration``       seconds (audio): over 10 minutes, the player skips drawing a waveform
 ``error``          what the player says if the audio won't load
 ``text``           a longer text shown under an audio item, such as a transcript (line breaks kept)

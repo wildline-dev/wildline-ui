@@ -2,10 +2,11 @@
   One audio item in the Audio and Media cards: its player, its text (such as a transcript, #31)
   set apart in a box under it, and its caption (such as the date and time) as a footer (#33).
   The Media card passes removable=True for a Remove button by the caption; the Audio card has
-  none.
+  none. An item whose caption is None has no footer (#63), such as a recording among a related
+  record's fields, where only the audio and its transcript show.
 {% endcomment %}
 <div class="wl-audio-item">
   {% include "wildline_ui/audio_player.html" with src=item.url duration=item.duration label=item.name error=item.error %}
   {% if item.text %}<p class="wl-audio-text">{{ item.text }}</p>{% endif %}
-  <div class="wl-audio-meta"><span class="wl-caption">{{ item.caption|default:item.name }}</span>{% if removable %}{% include "wildline_ui/_remove_button.html" %}{% endif %}</div>
+  {% if item.caption is not None or removable %}<div class="wl-audio-meta">{% if item.caption is not None %}<span class="wl-caption">{{ item.caption|default:item.name }}</span>{% endif %}{% if removable %}{% include "wildline_ui/_remove_button.html" %}{% endif %}</div>{% endif %}
 </div>
