@@ -175,6 +175,9 @@ class RecordSearchWidget(forms.Widget):
         return RECORD_SEARCH_MEDIA
 
     def get_context(self, name, value, attrs):
+        if self.suggestions and attrs and attrs.get("required"):
+            # The choice may be a suggestion, not the search box: the server checks it's made.
+            attrs = {key: value for key, value in attrs.items() if key != "required"}
         context = super().get_context(name, value, attrs)
         chosen = (
             str(value.pk if hasattr(value, "pk") else value)

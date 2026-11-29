@@ -282,6 +282,8 @@ class RecordSearchTests(TestCase):
         self.assertIn("Gull", html)  # the record's summary fields
         self.assertIn("0.4 mi away", html)
         self.assertNotIn("checked", html)
+        # The choice may be a suggestion, so the search box itself isn't required.
+        self.assertNotIn("required", html)
 
     def test_a_chosen_suggestion_is_checked_not_searched(self):
         html = str(self.suggested(initial={"record": self.record.pk})["record"])
