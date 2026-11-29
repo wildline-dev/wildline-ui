@@ -39,7 +39,13 @@
       <form class="wl-object-form" method="post" action="{{ edit.action }}"{% if edit.multipart %} enctype="multipart/form-data"{% endif %}>
         {% csrf_token %}{% for name, value in edit.hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}{% endif %}
         {% if edit.errors %}<div class="alert alert-danger wl-object-errors">{{ edit.errors|join:" " }}</div>{% endif %}
-        {% include "wildline_ui/cards/_object_form_rows.html" with rows=parts.editing form_id=edit.form|default:"" %}
+        {% include "wildline_ui/cards/_object_form_rows.html" with rows=parts.editing_shown form_id=edit.form|default:"" %}
+        {% if parts.editing_folded %}
+          {# Hidden and empty rows stay folded while editing too (#64), with a "Show all" of their own. #}
+          <input type="checkbox" class="wl-more-toggle wl-visually-hidden" id="{{ card.id }}-more-editing" aria-label="Show all fields">
+          <div class="wl-object-more">{% include "wildline_ui/cards/_object_form_rows.html" with rows=parts.editing_folded form_id=edit.form|default:"" %}</div>
+          <label for="{{ card.id }}-more-editing" class="wl-object-footer" aria-hidden="true"><span class="wl-when-folded">Show all ({{ parts.editing_folded|length }} more)</span><span class="wl-when-open">Show fewer</span></label>
+        {% endif %}
         {% if edit.form %}</div>{% else %}
         <div class="wl-object-buttons">
           <button type="submit" class="btn btn-primary btn-sm">Save</button>
