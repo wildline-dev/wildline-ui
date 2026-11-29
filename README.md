@@ -105,7 +105,9 @@ from wildline_ui.forms import RecordSearchField
 reporting_party = RecordSearchField(ContactDetail.objects.all(), search_url=reverse("contacts:search"))
 ```
 
-It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_ui/js/record-search.js` asks `search_url` for `?q=<text>`, which answers `{"results": [{"id", "label", "detail"}]}`. Render `{{ form.media }}` (or load the script up front on pages that swap the form in). To add header buttons or something under the rows, extend `wildline_ui/cards/object.html` and fill its `actions` and `footer` blocks. `{{ field|object_card_input }}` renders any field's input the same small way.
+It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_ui/js/record-search.js` asks `search_url` for `?q=<text>`, which answers `{"results": [{"id", "label", "detail"}]}`. Render `{{ form.media }}` (or load the script up front on pages that swap the form in). To offer records before anyone types, such as the nearest ones, set the form's copy of the field's `suggestions`: each `{"id", "label", "record", "note"}`, where `record` is the standard record summary (as `related` takes) and `note` is optional, such as "0.4 mi away". They show under the search box as inset boxes, each picked with a radio button (no JavaScript needed), under `suggestions_label` ("Suggested" by default). Picking a search result clears them.
+
+A form outside an Object card, such as an inline form for a new record, gets the card's editing rows (small label above full-width inputs) with `{% include "wildline_ui/cards/_object_form_rows.html" with rows=rows %}`, where each row has `label`, `help` and `inputs` (or `text`). To add header buttons or something under the rows, extend `wildline_ui/cards/object.html` and fill its `actions` and `footer` blocks. `{{ field|object_card_input }}` renders any field's input the same small way.
 
 An empty row can be filled in without the pencil: give it `inline`, from `wildline_ui.cards.inline(action, inputs, hidden=..., attrs=...)`. While the row has no value its inputs show in view mode, outside "Show all" (unless it's hidden), with a Save of their own that posts only them to `action`. `attrs` are more attributes for that form, such as htmx's. Once the row has a value it shows as usual. Since the card's edit form has the same inputs, render these from a form with another `auto_id` so their ids differ. Dispatch uses it for a location picker in an empty Location row.
 
@@ -127,6 +129,24 @@ A card that isn't relevant any more, such as a form whose answers are already on
 ```
 
 It needs no JavaScript: the switch is a checkbox, so a card is folded again each time the page draws it. Its styles are in `cards.css`, which every shared card's assets load.
+
+## One Edit for a page's cards
+
+Some pages want one Edit button for all of their cards instead of a pencil on each one, such as a report page. Put the shared edit switch first in a container around the cards and your page's buttons, and make your Edit button its label:
+
+```django
+<section id="report-pane">
+  {% include "wildline_ui/cards/_edit_scope.html" with id="report-editing" label="Edit report" open=has_errors %}
+  <header>
+    <label for="report-editing" class="btn btn-sm btn-outline-primary wl-scope-button wl-when-viewing" aria-hidden="true">Edit</label>
+    <span class="wl-when-editing"><button type="submit" form="report-edit" class="btn btn-sm btn-primary">Save</button> <a href="...">Cancel</a></span>
+  </header>
+  <form id="report-edit" method="post" action="...">{% csrf_token %}...</form>
+  ...cards...
+</section>
+```
+
+Give each card's `edit` `"scope": True` and it follows the switch, with no pencil of its own. An Object card's rows turn into inputs, a Media card shows Remove and its add tile, and a Backlinks card shows its items' pencils and its add button. Add `"form": "report-edit"` to an Object card's `edit` and its inputs join that form through the `form` attribute. The card then has no `<form>`, Save or Cancel of its own, so one Save posts every card's fields together. Without `form`, a card keeps its own form and Save. Media uploads and removals, and Backlinks items, still save on their own. `wl-when-editing` and `wl-when-viewing` show your own elements, such as Save and Cancel or a custom card's editor, in one mode or the other. Like the pencils, it needs no JavaScript.
 
 ## Backlinks card
 

@@ -9,15 +9,18 @@
   {% object_card_assets %}. To add header buttons or something under the rows, make a template
   that extends this one and fills the actions and footer blocks. With card.collapsed it's folded to
   its header (#39), such as a record that isn't relevant any more: clicking the title opens it.
+  With edit.scope it follows the page's shared edit switch (#52, _edit_scope.html) and has no pencil
+  of its own. With edit.form too (the id of a <form> elsewhere on the page) its inputs belong to that
+  form, so one Save posts every card's fields; the card then has no form, Save or Cancel of its own.
 {% endcomment %}{% with parts=card.rows|object_card_parts edit=card.edit %}
-<section class="card wl-object-card{% if card.collapsed %} wl-collapsed-card{% endif %}" id="{{ card.id }}">
+<section class="card wl-object-card{% if card.collapsed %} wl-collapsed-card{% endif %}{% if edit.scope %} wl-scoped{% endif %}" id="{{ card.id }}">
   <div class="card-body">
     {% if card.collapsed %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card.id title=card.title %}{% endif %}
-    {% if edit %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card.id %}{% endif %}
+    {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card.id %}{% endif %}
     <div class="wl-card-header">
       {% if card.collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card.id title=card.title %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>{% endif %}
       {% block actions %}{% endblock actions %}
-      {% if edit %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
+      {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
     </div>
 
     <div class="wl-object-view">
@@ -32,26 +35,17 @@
     </div>
 
     {% if edit %}
+      {% if edit.form %}<div class="wl-object-form">{% else %}
       <form class="wl-object-form" method="post" action="{{ edit.action }}"{% if edit.multipart %} enctype="multipart/form-data"{% endif %}>
-        {% csrf_token %}{% for name, value in edit.hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        {% csrf_token %}{% for name, value in edit.hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}{% endif %}
         {% if edit.errors %}<div class="alert alert-danger wl-object-errors">{{ edit.errors|join:" " }}</div>{% endif %}
-        <dl class="wl-object-rows">
-          {% for row in parts.editing %}
-            <dt{% if row.help %} title="{{ row.help }}"{% endif %}>{{ row.label }}</dt>
-            <dd>
-              {% for input in row.inputs %}
-                <div class="wl-input">{{ input|object_card_input }}{% for error in input.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}</div>
-              {% empty %}
-                {{ row.text|linebreaksbr }}
-              {% endfor %}
-            </dd>
-          {% endfor %}
-        </dl>
+        {% include "wildline_ui/cards/_object_form_rows.html" with rows=parts.editing form_id=edit.form|default:"" %}
+        {% if edit.form %}</div>{% else %}
         <div class="wl-object-buttons">
           <button type="submit" class="btn btn-primary btn-sm">Save</button>
-          <label for="{{ card.id }}-editing" class="btn btn-outline-secondary btn-sm">Cancel</label>
+          {% if not edit.scope %}<label for="{{ card.id }}-editing" class="btn btn-outline-secondary btn-sm">Cancel</label>{% endif %}
         </div>
-      </form>
+      </form>{% endif %}
     {% endif %}
     {% block footer %}{% endblock footer %}
   </div>

@@ -90,9 +90,10 @@ def object_card_parts(rows):
 
 
 @register.filter
-def object_card_input(bound_field):
-    """A form field's input alone, small, for editing a value in its row of an Object card."""
-    return cards.inline_input(bound_field)
+def object_card_input(bound_field, form_id=""):
+    """A form field's input alone, small, for editing a value in its row of an Object card.
+    With a form id, such as a page-wide edit form's (#52), it belongs to that form."""
+    return cards.inline_input(bound_field, form_id)
 
 
 @register.filter

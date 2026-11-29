@@ -10,15 +10,16 @@
   mode, like the Object card (#43): items' Remove buttons show only then, and with edit.add
   the grid ends with an add tile the size of a thumbnail, outlined like a photo not yet
   uploaded. Choosing files with it uploads them. Without edit, Remove buttons always show.
+  With edit.scope it follows the page's shared edit switch instead of a pencil (#52).
 {% endcomment %}
 {% with card_id=card_id|default:"media" %}
-<section class="card wl-media-card" id="{{ card_id }}">
+<section class="card wl-media-card{% if edit.scope %} wl-scoped{% endif %}" id="{{ card_id }}">
   <div class="card-body">
-    {% if edit %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card_id %}{% endif %}
+    {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card_id %}{% endif %}
     <div class="wl-card-header">
       <h3 class="h5 wl-card-title">{% block title %}{{ title|default:"Media" }}{% endblock title %}</h3>
       {% block actions %}{% endblock actions %}
-      {% if edit %}{% include "wildline_ui/cards/_edit_button.html" with id=card_id %}{% endif %}
+      {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_button.html" with id=card_id %}{% endif %}
     </div>
     {% block editor %}{% endblock editor %}
     {% block content %}

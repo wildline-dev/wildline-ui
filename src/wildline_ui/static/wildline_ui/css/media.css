@@ -19,6 +19,10 @@
 .wl-media-card .wl-edit-toggle:not(:checked) ~ * .wl-remove,
 .wl-media-card .wl-edit-toggle:not(:checked) ~ * .wl-media-add,
 .wl-media-card .wl-edit-toggle:checked ~ .wl-media-grid > .wl-empty { display: none; }
+/* Following the page's shared edit switch (#52) instead of a pencil of its own. */
+.wl-scope-toggle:not(:checked) ~ .wl-scoped.wl-media-card .wl-remove, .wl-scope-toggle:not(:checked) ~ * .wl-scoped.wl-media-card .wl-remove,
+.wl-scope-toggle:not(:checked) ~ .wl-scoped.wl-media-card .wl-media-add, .wl-scope-toggle:not(:checked) ~ * .wl-scoped.wl-media-card .wl-media-add { display: none; }
+.wl-scope-toggle:checked ~ .wl-scoped.wl-media-card .wl-media-grid > .wl-empty, .wl-scope-toggle:checked ~ * .wl-scoped.wl-media-card .wl-media-grid > .wl-empty { display: none; }
 /* The add tile: a thumbnail's size, with a dashed outline and a plus, like a photo not yet uploaded. */
 .wl-media-add { margin: 0; }
 .wl-media-add-tile {

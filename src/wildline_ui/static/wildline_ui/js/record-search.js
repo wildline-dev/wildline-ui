@@ -1,7 +1,8 @@
 // A related record picked by searching (wildline-ui#5): [data-wl-record-search] holds a hidden
 // [data-wl-record-id] input, a search box and a results list. Typing asks the search URL for
 // ?q=<text>, which answers {"results": [{"id", "label", "detail"}]}; choosing a result sets the
-// ID and fires "wl:record-change" with it. Runs on page load and whenever htmx swaps in content.
+// ID and fires "wl:record-change" with it. Suggestions (#57) are radio buttons of the same name:
+// picking one clears the search, and searching clears them. Runs on page load and whenever htmx swaps in content.
 (function () {
   function setUp(root) {
     if (root.dataset.wlReady) return;
@@ -10,6 +11,7 @@
     const box = root.querySelector("[data-wl-record-query]");
     const list = root.querySelector("[data-wl-record-results]");
     const status = root.querySelector("[data-wl-record-status]");
+    const suggestions = root.querySelectorAll("[data-wl-record-suggestion]");
     const chosen = box.value;
     let timer = null;
     let request = 0;
@@ -22,6 +24,7 @@
     }
 
     function choose(result) {
+      suggestions.forEach(function (radio) { radio.checked = false; });
       id.value = result.id;
       box.value = result.label;
       close();
@@ -78,6 +81,22 @@
       box.setAttribute("aria-activedescendant", items[active].id);
     }
 
+    suggestions.forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        if (!radio.checked) return;
+        id.value = "";
+        box.value = "";
+        status.textContent = "";
+        close();
+        root.dispatchEvent(new CustomEvent("wl:record-change", {
+          bubbles: true, detail: { id: radio.value, label: radio.dataset.wlLabel },
+        }));
+      });
+    });
+
+    // A form's reset (such as a Clear button) puts back the values it was drawn with.
+    if (box.form) box.form.addEventListener("reset", function () { status.textContent = ""; close(); });
+
     box.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(search, 250); });
     box.addEventListener("keydown", function (event) {
       if (list.hidden) return;
@@ -94,7 +113,9 @@
     // Leaving the box without choosing puts back the record's name: the ID didn't change.
     box.addEventListener("blur", function () {
       close();
-      if (!status.textContent && box.value !== chosen) box.value = chosen;
+      const suggested = Array.prototype.some.call(suggestions, function (radio) { return radio.checked; });
+      if (suggested) box.value = "";
+      else if (!status.textContent && box.value !== chosen) box.value = chosen;
     });
   }
 

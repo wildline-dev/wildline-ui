@@ -1,0 +1,10 @@
+{% comment %}
+  A page's shared edit switch (#52): one Edit for several cards, such as all of a report's. A hidden
+  checkbox to put first in a container, such as a page's pane; what comes after it in the container
+  follows it. The page's own Edit button is its label (aria-hidden, as the checkbox has the name):
+  <label for="{{ id }}" class="btn ..." aria-hidden="true">Edit</label>. Cards whose edit has
+  scope switch with it and have no pencil of their own; wl-when-editing and wl-when-viewing show
+  the page's own elements, such as its Save and Cancel, in one mode or the other. Include it with id,
+  and optionally label (the checkbox's name, "Edit" by default) and open (start in edit mode, such as
+  after errors). It needs no JavaScript.
+{% endcomment %}<input type="checkbox" class="wl-scope-toggle wl-visually-hidden" id="{{ id }}" aria-label="{{ label|default:"Edit" }}"{% if open %} checked{% endif %}>

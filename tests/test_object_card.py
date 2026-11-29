@@ -1,4 +1,5 @@
 from django import forms
+from django.http import QueryDict
 from django.template import Context, Template
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
@@ -317,6 +318,70 @@ class RecordSearchTests(TestCase):
             )
         )
         self.assertIn('aria-controls="id_record_results"', html)
+
+    def test_form_rows_on_their_own(self):
+        form = self.form()
+        html = render_to_string(
+            "wildline_ui/cards/_object_form_rows.html",
+            {"rows": [{"label": "Record", "inputs": [form["record"]]}, {"label": "Note", "text": "Kept"}]},
+        )
+        self.assertIn('<dl class="wl-object-rows">', html)
+        self.assertIn("<dt>Record</dt>", html)
+        self.assertIn("data-wl-record-search", html)
+        self.assertIn("Kept", html)
+
+    def suggested(self, **kwargs):
+        form = self.form(**kwargs)
+        form.fields["record"].suggestions = [
+            {
+                "id": self.record.pk,
+                "label": "Nearby one",
+                "note": "0.4 mi away",
+                "record": {"title": "Nearby one", "fields": [{"label": "Species", "text": "Gull"}]},
+            }
+        ]
+        form.fields["record"].suggestions_label = "Nearest"
+        return form
+
+    def test_suggestions_show_as_record_summaries(self):
+        html = str(self.suggested()["record"])
+        self.assertIn('role="radiogroup"', html)
+        self.assertIn(">Nearest<", html)
+        self.assertIn(f'type="radio" name="record" value="{self.record.pk}"', html)
+        self.assertIn("Nearby one", html)
+        self.assertIn("Gull", html)  # the record's summary fields
+        self.assertIn("0.4 mi away", html)
+        self.assertNotIn("checked", html)
+        # The choice may be a suggestion, so the search box itself isn't required.
+        self.assertNotIn("required", html)
+
+    def test_a_chosen_suggestion_is_checked_not_searched(self):
+        html = str(self.suggested(initial={"record": self.record.pk})["record"])
+        self.assertIn(" checked", html)
+        self.assertIn('type="hidden" name="record" value=""', html)
+        self.assertNotIn(f'value="{self.record}"', html)
+
+    def test_picking_a_suggestion(self):
+        data = QueryDict(f"record=&record={self.record.pk}")
+        form = self.suggested(data=data)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["record"], self.record)
+
+    def test_suggestions_without_any_chosen(self):
+        self.assertFalse(self.suggested(data=QueryDict("record=")).is_valid())
+
+    def test_suggestions_stay_with_their_form(self):
+        self.suggested()
+        self.assertEqual(self.form().fields["record"].suggestions, [])
+
+    def test_in_a_page_form(self):
+        # Joining a page-wide form (#52): the hidden ID goes with the search box.
+        html = str(
+            self.form(initial={"record": self.record.pk})["record"].field.widget.render(
+                "record", self.record.pk, {"id": "id_record", "form": "page-edit"}
+            )
+        )
+        self.assertEqual(html.count('form="page-edit"'), 2)
 
 
 class BacklinksTests(SimpleTestCase):
