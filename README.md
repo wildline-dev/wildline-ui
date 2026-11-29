@@ -45,7 +45,7 @@ To add header buttons or wrap the picker in your own form, extend `wildline_ui/c
 
 ### Map providers and the Map/Satellite switch
 
-Each map has *layers*, such as "Map" and "Satellite", and shows one at a time. Maps you can pan (the picker) have a small switch in the corner, and the last choice is remembered in the browser. Fixed maps show the default layer. With no settings, Map is OpenStreetMap and Satellite is Esri's World Imagery with place names, and neither needs a key.
+Each map has *layers*, such as "Map" and "Satellite", and shows one at a time. Every map has a small switch in the corner, and the last choice is remembered in the browser. Read-only maps can be panned and zoomed too, with their zoom buttons (not the scroll wheel, which scrolls the page); only a picker's pin can be moved. With no settings, Map is OpenStreetMap and Satellite is Esri's World Imagery with place names, and neither needs a key.
 
 Set `WILDLINE_UI_MAP` to change the layers, which layer shows first, or the starting view. It can be a dict, or the dotted path of a function that returns one, so an app can read it from its database:
 
@@ -66,7 +66,7 @@ The picker has a search box at the top of the map, above the zoom buttons ([leaf
 
 A point can carry a key, such as `(location, "Photo seal.jpg", "photo", "media-12")` or `{"latitude": ..., "key": "media-12"}`. Anything on the page with `data-wl-point="media-12"`, such as a Media card item with `point="media-12"`, is tied to its dot: hovering either highlights both.
 
-A point given as a dict can also be context, with `"fit": False`: it's drawn, but the map's starting view comes from the pin and the other points. Dispatch uses this for nearby open strandings (kind `"stranding"`, orange). With a `"url"`, clicking its dot on a fixed map opens that page. In a picker, choosing the dot still sets the pin.
+A point given as a dict can also be context, with `"fit": False`: it's drawn, but the map's starting view comes from the pin and the other points. Dispatch uses this for nearby open strandings (kind `"stranding"`, orange). With a `"url"`, clicking its dot on a read-only map opens that page. In a picker, choosing the dot still sets the pin.
 
 Your own map scripts can use the same layers: load them after `{% location_map_assets %}`, pass `{% map_options_json %}` in a `data-` attribute, and call `WildlineMap.addLayers(map, options, {toggle: true})`.
 

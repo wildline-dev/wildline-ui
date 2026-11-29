@@ -3,7 +3,7 @@ they can show (#40).
 
 A map shows one of its *layers* at a time, such as "Map" and "Satellite". Each layer is one or
 more tile sources drawn on top of each other, such as satellite imagery with place names over
-it. Maps you can pan have a control to switch layers; fixed maps show the default one.
+it. Every map has a control to switch layers, and can be panned and zoomed (#61).
 
 Set ``WILDLINE_UI_MAP`` in a project's settings to override any of DEFAULTS: a dict, or the
 dotted path of a function that returns one, so the options can come from the database (such as

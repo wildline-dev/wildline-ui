@@ -1,6 +1,7 @@
 // Maps for the location picker and Location card (wildline-ui#3). Load after Leaflet and
 // map-layers.js.
-//   [data-wl-map]         a fixed map: the value's red dot and circle, and the points' dots
+//   [data-wl-map]         a read-only map: the value's red dot and circle, and the points' dots,
+//                         to pan and zoom around, with the Map/Satellite switch (#61)
 //   [data-wl-map-picker]  inside [data-wl-location-picker]: click (or drag the red dot) to set the
 //                         picker's hidden latitude/longitude/accuracy inputs; a dot sets them
 //                         to that point, with its accuracy; the accuracy slider sets a rough
@@ -18,12 +19,11 @@
 
   function setUp(el, interactive) {
     const options = read(el, "wlMapOptions") || {};
-    const map = L.map(el, interactive ? {} : {
-      zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false,
-      boxZoom: false, keyboard: false, touchZoom: false,
-    });
-    // Map, Satellite and the like (#40), from map-layers.js. Maps you can pan can switch.
-    WildlineMap.addLayers(map, options, { toggle: interactive });
+    // Every map can be panned and zoomed, with its zoom buttons and the Map/Satellite switch
+    // (#61). Only a picker's pin moves. A read-only map leaves the scroll wheel to the page.
+    const map = L.map(el, interactive ? {} : { scrollWheelZoom: false });
+    // Map, Satellite and the like (#40), from map-layers.js.
+    WildlineMap.addLayers(map, options, { toggle: true });
     // Maps often start hidden (a collapsed box, a tab); size them once they show.
     if (window.ResizeObserver) new ResizeObserver(function () { map.invalidateSize(); }).observe(el);
     return { map: map, options: options };
