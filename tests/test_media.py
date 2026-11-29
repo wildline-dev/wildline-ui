@@ -84,6 +84,20 @@ class AudioCardTests(SimpleTestCase):
             self.assertIn('<p class="wl-audio-text">Seal on the beach.\nCall back.</p>', html)
         self.assertNotIn("wl-audio-text", render('{% include "wildline_ui/cards/audio.html" %}', items=[AUDIO_ITEM]))
 
+    def test_text_between_player_and_caption(self):
+        # The text sits in its own box under the player, and the caption is the footer (#33).
+        voicemail = item(10, AUDIO, "/files/10", "vm.mp3", text="Seal.", caption="9:10 PM")
+        html = render('{% include "wildline_ui/cards/audio.html" %}', items=[voicemail])
+        self.assertLess(html.index("data-wl-audio"), html.index("wl-audio-text"))
+        self.assertLess(html.index("wl-audio-text"), html.index("9:10 PM"))
+
+    def test_no_remove_button(self):
+        # Recordings in the Audio card are read-only: its remove is ignored (#33).
+        removable = item(11, AUDIO, "/files/11", "vm.mp3", remove=remove("/x/remove/"))
+        html = render('{% include "wildline_ui/cards/audio.html" %}', items=[removable])
+        self.assertNotIn("/x/remove/", html)
+        self.assertNotIn("Remove vm.mp3", html)
+
     def test_empty(self):
         html = render('{% include "wildline_ui/cards/audio.html" %}', items=[])
         self.assertIn("No recordings.", html)
@@ -112,6 +126,11 @@ class MediaCardTests(SimpleTestCase):
         self.assertIn('name="version" value="3"', html)
         self.assertIn("Remove seal.jpg", html)
         self.assertNotIn("Remove beach.mp4", self.html([VIDEO_ITEM]))
+
+    def test_remove_audio(self):
+        # Unlike the Audio card, the Media card keeps Remove for uploaded recordings (#33).
+        removable = item(11, AUDIO, "/files/11", "rec.m4a", remove=remove("/x/remove/"))
+        self.assertIn('action="/x/remove/"', self.html([removable]))
 
     def test_video_and_audio(self):
         html = self.html([VIDEO_ITEM, AUDIO_ITEM], card_id="report-media")

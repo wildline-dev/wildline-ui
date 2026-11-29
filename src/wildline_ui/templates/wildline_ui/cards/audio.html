@@ -1,7 +1,8 @@
 {% comment %}
   The Audio card (#7), such as a report's Voicemail box: a player for each item, with its
-  caption, its text (such as a transcript) and a Remove button, when it has them. Include it
-  with items (dicts, see wildline_ui/media.py), and optionally title, card_id and empty_text. Needs the player's
+  text (such as a transcript) and its caption, when it has them. Recordings here are
+  read-only, so an item's remove is ignored (#33). Include it with items (dicts, see
+  wildline_ui/media.py), and optionally title, card_id and empty_text. Needs the player's
   scripts on the page: {% audio_player_assets %}. Extend it to fill the actions block.
 {% endcomment %}
 <section class="card wl-audio-card"{% if card_id %} id="{{ card_id }}"{% endif %}>

@@ -20,7 +20,7 @@
   function build(box) {
     if (box.dataset.ready || typeof WaveSurfer === "undefined") return;
     box.dataset.ready = "1";
-    const audio = box.querySelector("audio");
+    let audio = box.querySelector("audio");
     const player = box.querySelector(".wl-audio-player");
     const button = player.querySelector(".wl-audio-play");
     const playIcon = button.querySelector('[data-wl-audio-icon="play"]');
@@ -47,7 +47,17 @@
       progressColor: themeColor(box, "--bs-primary", "#0d6efd"),
     };
     if (drawWave) {
+      // wavesurfer fetches the file and plays it from memory. It draws the waveform once it
+      // knows the length: pass it when we have it, and otherwise let the element read it from
+      // the fetched copy (with preload="none" it would wait until play is pressed). A new
+      // element, since the page's own would fetch the file again once preload changes.
+      const fresh = document.createElement("audio");
+      fresh.hidden = true;
+      fresh.preload = "metadata";
+      audio.replaceWith(fresh);
+      audio = fresh;
       options.url = box.dataset.src;
+      if (duration) options.duration = duration;
       options.normalize = true; // phone audio is quiet: scale the loudest part to full height
     } else {
       // A thin band the length of the audio: a progress bar that seeks like the waveform.
