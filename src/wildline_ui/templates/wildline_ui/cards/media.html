@@ -5,13 +5,20 @@
   viewer is #<card_id>-<item.key>) and empty_text. Needs {% media_viewer_assets %} on the
   page. Extend it to fill the actions block (header buttons) and the editor block (such as
   an upload form).
+
+  With edit (see wildline_ui/media.py's edit()), a pencil in the header switches it to edit
+  mode, like the Object card (#43): items' Remove buttons show only then, and with edit.add
+  the grid ends with an add tile the size of a thumbnail, outlined like a photo not yet
+  uploaded. Choosing files with it uploads them. Without edit, Remove buttons always show.
 {% endcomment %}
 {% with card_id=card_id|default:"media" %}
 <section class="card wl-media-card" id="{{ card_id }}">
   <div class="card-body">
+    {% if edit %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card_id %}{% endif %}
     <div class="wl-card-header">
       <h3 class="h5 wl-card-title">{% block title %}{{ title|default:"Media" }}{% endblock title %}</h3>
       {% block actions %}{% endblock actions %}
+      {% if edit %}{% include "wildline_ui/cards/_edit_button.html" with id=card_id %}{% endif %}
     </div>
     {% block editor %}{% endblock editor %}
     {% block content %}
@@ -42,6 +49,7 @@
         {% endif %}{% empty %}
           <p class="wl-empty">{{ empty_text|default:"No photos, videos or recordings." }}</p>
         {% endfor %}
+        {% if edit.add %}{% include "wildline_ui/cards/_media_add.html" with add=edit.add %}{% endif %}
       </div>
     {% endblock content %}
   </div>

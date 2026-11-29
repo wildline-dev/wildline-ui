@@ -1,0 +1,5 @@
+{% comment %}
+  A card's edit switch (#5, #25, #43): a hidden checkbox, first in the card's body, that the
+  header's pencil (_edit_button.html) checks. Edit mode is everything after it with the checkbox
+  checked, so it needs no JavaScript. Include it with id (the card's) and edit.
+{% endcomment %}<input type="checkbox" class="wl-edit-toggle visually-hidden" id="{{ id }}-editing" aria-label="{{ edit.label|default:"Edit" }}"{% if edit.open %} checked{% endif %}>

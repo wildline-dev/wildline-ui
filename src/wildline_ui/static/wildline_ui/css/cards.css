@@ -12,6 +12,11 @@
   min-height: calc(0.875rem * 1.5 + 0.5rem + 2px + 1rem + var(--bs-border-width, 1px));
   border-bottom: var(--bs-border-width, 1px) solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.175));
 }
+/* A card's pencil (#5, #43): a checkbox before the header (_edit_toggle.html) switches the card to
+   edit mode, and the header's pencil is its label, shaded while it's on. */
+.wl-edit-toggle:focus-visible ~ .wl-card-header .wl-edit-button { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
+.wl-edit-toggle:checked ~ .wl-card-header .wl-edit-button { background-color: var(--bs-secondary-bg, #e9ecef); color: var(--bs-body-color, #212529); }
+.wl-edit-button { margin-bottom: 0; }
 .wl-caption, .wl-empty { font-size: 0.875em; color: var(--bs-secondary-color, #6c757d); }
 .wl-empty { margin-bottom: 0; }
 .wl-icon { vertical-align: -0.125em; }

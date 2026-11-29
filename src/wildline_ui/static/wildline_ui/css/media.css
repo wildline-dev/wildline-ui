@@ -13,6 +13,24 @@
 .wl-media-tile .wl-remove { position: absolute; top: 0.25rem; right: 0.25rem; }
 .wl-media-tile .wl-remove-button { background: #fff; border: 1px solid var(--bs-border-color, #dee2e6); }
 .wl-remove-button { color: var(--bs-secondary-color, #6c757d); line-height: 1; padding: 0.25rem 0.4rem; }
+/* Edit mode (#43): with a pencil, Remove buttons and the add tile show only while it's on, and the
+   empty text gives way to the add tile. */
+.wl-media-card .wl-edit-toggle:not(:checked) ~ * .wl-remove,
+.wl-media-card .wl-edit-toggle:not(:checked) ~ * .wl-media-add,
+.wl-media-card .wl-edit-toggle:checked ~ .wl-media-grid > .wl-empty { display: none; }
+/* The add tile: a thumbnail's size, with a dashed outline and a plus, like a photo not yet uploaded. */
+.wl-media-add { margin: 0; }
+.wl-media-add-tile {
+  display: flex; align-items: center; justify-content: center; margin: 0; cursor: pointer;
+  border: 2px dashed var(--bs-border-color, #dee2e6); background: transparent;
+  color: var(--bs-secondary-color, #6c757d);
+}
+.wl-media-add-tile .wl-media-placeholder { font-size: 2rem; }
+.wl-media-add-tile:hover { border-color: var(--bs-secondary-color, #6c757d); background: var(--bs-tertiary-bg, #f8f9fa); }
+.wl-media-add-tile:hover .wl-media-placeholder { color: var(--bs-body-color, #212529); }
+.wl-media-add-tile:focus-within { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
+.wl-media-add.is-uploading .wl-media-add-tile { opacity: 0.6; cursor: progress; pointer-events: none; }
+.wl-media-add-submit { margin-top: 0.25rem; width: 100%; }
 
 /* The full-screen viewer: a native <dialog>, dark, with the photo or video fitted inside. */
 .wl-media-dialog {

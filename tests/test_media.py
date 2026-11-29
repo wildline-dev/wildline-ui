@@ -1,7 +1,7 @@
 from django.template import Context, Template
 from django.test import SimpleTestCase
 
-from wildline_ui.media import AUDIO, PHOTO, VIDEO, item, remove
+from wildline_ui.media import AUDIO, PHOTO, VIDEO, add, edit, item, remove
 
 
 def render(source, **context):
@@ -151,3 +151,52 @@ class MediaCardTests(SimpleTestCase):
         self.assertIn("<button>Add files</button>", html)
         self.assertIn("<form>upload</form>", html)
         self.assertIn('id="media-7"', html)
+
+
+class MediaCardEditTests(SimpleTestCase):
+    """Edit mode (#43): a pencil, Remove buttons only while it's on, and an add tile."""
+
+    def html(self, items, **context):
+        return render('{% include "wildline_ui/cards/media.html" %}', items=items, **context)
+
+    def test_no_edit_no_pencil(self):
+        html = self.html([PHOTO_ITEM])
+        self.assertNotIn("wl-edit-toggle", html)
+        self.assertNotIn("wl-media-add", html)
+        self.assertIn("Remove seal.jpg", html)  # shows all the time, as before
+
+    def test_pencil(self):
+        html = self.html([PHOTO_ITEM], edit=edit("Edit media"), card_id="report-media")
+        self.assertIn('class="wl-edit-toggle visually-hidden" id="report-media-editing"', html)
+        self.assertIn('<label for="report-media-editing"', html)
+        self.assertIn('title="Edit media"', html)
+        self.assertIn("bi-pencil", html)
+        self.assertNotIn(" checked", html)
+        self.assertIn("Remove seal.jpg", html)  # hidden by CSS until editing
+        self.assertNotIn("wl-media-add", html)  # no add without edit.add
+        # The switch comes before the header and grid, which its CSS reaches as siblings.
+        self.assertLess(html.index("wl-edit-toggle"), html.index("wl-card-header"))
+
+    def test_open_and_text(self):
+        html = self.html([], edit=edit(open=True, text="Edit"))
+        self.assertIn(" checked>", html)
+        self.assertIn(">Edit</label>", html)
+        self.assertNotIn("bi-pencil", html)
+
+    def test_add_tile(self):
+        media_edit = edit(add=add("/reports/1/files/add/", accept="image/*", version=3))
+        html = self.html([PHOTO_ITEM], edit=media_edit)
+        self.assertIn('action="/reports/1/files/add/" enctype="multipart/form-data" data-wl-media-add', html)
+        self.assertIn('name="version" value="3"', html)
+        self.assertIn('type="file" class="wl-visually-hidden" name="files" multiple accept="image/*" required', html)
+        self.assertIn("Add files", html)
+        self.assertIn("<noscript>", html)
+        # The last tile in the grid, after the thumbnails.
+        self.assertLess(html.index('id="media-7"'), html.index("data-wl-media-add"))
+
+    def test_add_tile_when_empty(self):
+        html = self.html([], edit=edit(add=add("/up/", name="photo", single=True, label="Add a photo")))
+        self.assertIn("No photos, videos or recordings.", html)  # hidden by CSS while editing
+        self.assertIn('name="photo" required', html)
+        self.assertIn("Add a photo", html)
+
