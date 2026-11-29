@@ -70,6 +70,24 @@ class PointTests(SimpleTestCase):
         self.assertEqual(Point.coerce((1, 2, 3, "x", "nonsense")).kind, "other")
         self.assertIsNone(Point.coerce((None, None)))
 
+    def test_point_keys(self):
+        # A key ties a dot to a thumbnail on the page (#51).
+        here = Location(1, 2)
+        self.assertEqual(
+            Point.coerce((here, "Photo", "photo", "media-4")).key, "media-4"
+        )
+        self.assertEqual(
+            Point.coerce((1, 2, None, "Photo", "photo", "media-4")).key, "media-4"
+        )
+        self.assertEqual(
+            Point.coerce({"latitude": 1, "longitude": 2, "key": "media-4"}).key,
+            "media-4",
+        )
+        self.assertEqual(
+            Point(here, "Photo", "photo", "media-4").to_dict()["key"], "media-4"
+        )
+        self.assertNotIn("key", Point(here).to_dict())
+
     def test_points_skips_unusable(self):
         self.assertEqual(
             points([(1, 2), None, (99, 0), (Location(3, 4, 5), "Caller")]),

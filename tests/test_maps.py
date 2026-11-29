@@ -37,6 +37,30 @@ class MapOptionsTests(SimpleTestCase):
         self.assertNotIn("google_api_key", options)
         self.assertNotIn("google_mutant_script", options)
 
+    def test_search_box_defaults_to_nominatim(self):
+        # The picker's search box (#51), and the plugin it loads.
+        options = map_options()
+        self.assertEqual(options["geocoder"], {"kind": "nominatim"})
+        self.assertIn("geocoder/Control.Geocoder.js", options["geocoder_script"])
+        self.assertIn("geocoder/Control.Geocoder.css", options["geocoder_css"])
+
+    @override_settings(WILDLINE_UI_MAP={"geocoder": maps.google_geocoder("abc")})
+    def test_search_box_with_a_provider_key(self):
+        self.assertEqual(
+            map_options()["geocoder"], {"kind": "google", "api_key": "abc"}
+        )
+
+    @override_settings(WILDLINE_UI_MAP={"geocoder": None})
+    def test_no_search_box(self):
+        options = map_options()
+        self.assertIsNone(options["geocoder"])
+        self.assertNotIn("geocoder_script", options)
+
+    def test_geocoders(self):
+        self.assertEqual(maps.esri_geocoder(), {"kind": "arcgis"})
+        self.assertEqual(maps.esri_geocoder("t"), {"kind": "arcgis", "api_key": "t"})
+        self.assertEqual(maps.mapbox_geocoder("t"), {"kind": "mapbox", "api_key": "t"})
+
     @override_settings(
         WILDLINE_UI_MAP={"tile_url": "https://tiles.example/{z}/{x}/{y}.png"}
     )

@@ -14,6 +14,8 @@ app's models. ``item()`` builds one with the defaults filled in:
 ``error``          what the player says if the audio won't load
 ``text``           a longer text shown under an audio item, such as a transcript (line breaks kept)
 ``remove``         {"action": url, "hidden": {name: value}} for a Remove button, or None
+``point``          the key of its dot on a map on the page (#51), such as where a photo was
+                   taken: hovering the thumbnail highlights the dot, and the other way round
 """
 
 from django.forms import Media
@@ -45,6 +47,7 @@ def item(key, kind, url, name="", **extra):
         "error": "",
         "text": "",
         "remove": None,
+        "point": "",
         **extra,
     }
 

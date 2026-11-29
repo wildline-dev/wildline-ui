@@ -3,7 +3,8 @@
   {% for row in rows %}
     <dt{% if row.help %} title="{{ row.help }}"{% endif %}>{{ row.label }}</dt>
     <dd>
-      {% if not row.text %}<span class="wl-not-answered">Not answered</span>
+      {% if not row.text and row.inline %}{% include "wildline_ui/cards/_inline_editor.html" with inline=row.inline %}
+      {% elif not row.text %}<span class="wl-not-answered">Not answered</span>
       {% elif row.related %}
         {# A related record (a foreign key): an inset box, in the standard layout when it has a title, and an arrow to its page. #}
         <div class="wl-related">

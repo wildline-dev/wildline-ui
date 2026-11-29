@@ -4,13 +4,14 @@
   a Backlinks item's media. Given items (see wildline_ui/media.py), card_id, and optionally
   removable (a Remove button on audio items with a remove; thumbnails show theirs whenever an
   item has one), add (the Media card's add tile) and empty_text. Needs {% media_viewer_assets %}.
+  An item's point ties its thumbnail to a map dot (#51): hovering one highlights the other.
 {% endcomment %}
   {% for item in items %}{% if item.kind == "audio" %}
     {% include "wildline_ui/cards/_audio_item.html" %}
   {% endif %}{% endfor %}
   <div class="wl-media-grid">
     {% for item in items %}{% if item.kind != "audio" %}
-      <div class="wl-media-tile">
+      <div class="wl-media-tile"{% if item.point %} data-wl-point="{{ item.point }}"{% endif %}>
         {# Opens the viewer; without JavaScript it's a link to the original. #}
         <a class="wl-media-thumb" href="{{ item.url }}" data-wl-media-open="#{{ card_id }}-{{ item.key }}" aria-label="Open {{ item.name }}">
           {% if item.thumbnail_url %}<img src="{{ item.thumbnail_url }}" alt="" loading="lazy">
