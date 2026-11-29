@@ -206,7 +206,9 @@ class RelatedRowTests(SimpleTestCase):
         self.assertIn('<div class="wl-backlink-title">Sam</div>', html)
         self.assertIn('<a href="tel:+12015550123" hx-boost="false">(201) 555-0123</a>', html)
         self.assertIn('<div class="wl-backlink-line">Phone</div>', html)
-        self.assertIn('<span class="wl-backlink-label">Pronouns:</span> they/them', html)
+        self.assertIn('<dl class="wl-object-rows">', html)  # the Object card's rows (#53)
+        self.assertIn("<dt>Pronouns</dt>", html)
+        self.assertIn("they/them", html)
         self.assertIn('href="/contacts/4/"', html)
 
 
@@ -285,7 +287,8 @@ class BacklinksTests(SimpleTestCase):
         self.assertIn('aria-label="Open report 26-00001"', html)
         self.assertIn("Closed</span>", html)
         self.assertIn("via phone", html)
-        self.assertIn('<span class="wl-backlink-label">Status:</span> New', html)
+        self.assertIn("<dt>Status</dt>", html)  # label above value, as the Object card (#53)
+        self.assertNotIn("wl-backlink-label", html)
 
     def test_linked_title(self):
         html = self.render(
