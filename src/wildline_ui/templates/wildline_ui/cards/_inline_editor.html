@@ -2,5 +2,5 @@
 <form class="wl-inline-editor" method="post" action="{{ inline.action }}"{% if inline.multipart %} enctype="multipart/form-data"{% endif %}{% for name, value in inline.attrs.items %} {{ name }}="{{ value }}"{% endfor %}>
   {% csrf_token %}{% for name, value in inline.hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
   {% for input in inline.inputs %}{{ input }}{% for error in input.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}{% endfor %}
-  <div class="wl-object-buttons"><button type="submit" class="btn btn-primary btn-sm">{{ inline.save_text|default:"Save" }}</button></div>
+  <div class="wl-object-buttons"><button type="submit" class="btn btn-primary btn-sm">{{ inline.save_text|default:"Save" }}</button>{% for button in inline.buttons %}<button type="button" class="btn btn-outline-secondary btn-sm"{% for name, value in button.attrs.items %} {{ name }}="{{ value }}"{% endfor %}>{{ button.text }}</button>{% endfor %}</div>
 </form>
