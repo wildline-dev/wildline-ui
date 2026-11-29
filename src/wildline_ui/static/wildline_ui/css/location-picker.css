@@ -24,3 +24,7 @@
 .wl-map-swatch-shared { background: var(--wl-point-shared); }
 .wl-map-swatch-other { background: var(--wl-point-other); }
 .wl-map-swatch-location { background: var(--wl-point-location); }
+/* The Map/Satellite switch on maps you can pan (#40): Leaflet's layer control, made small. */
+.wl-map-has-layers .leaflet-control-layers-expanded { padding: 0.15rem 0.5rem; font-size: 0.8125rem; line-height: 1.4; }
+.wl-map-has-layers .leaflet-control-layers-base label { margin: 0; cursor: pointer; }
+.wl-map-has-layers .leaflet-control-layers-selector { top: 0; margin-right: 0.15rem; }
