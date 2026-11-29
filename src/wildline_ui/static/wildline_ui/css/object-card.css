@@ -73,3 +73,13 @@
 .wl-add-toggle:checked ~ .wl-add-button, .wl-add-toggle:not(:checked) ~ .wl-backlinks-add-form { display: none; }
 .wl-backlinks-add-form { display: block; }
 .wl-backlink-media { margin-top: 0.5rem; }
+/* Suggested records under a record search (#57), such as the nearest ones: each a related
+   record's inset box, picked with its radio button; the one picked is outlined. */
+.wl-record-suggestions { display: flex; flex-direction: column; gap: 0.375rem; margin-top: 0.5rem; }
+.wl-record-suggestions-label { font-size: 0.75em; color: var(--bs-secondary-color, #6c757d); }
+.wl-record-suggestion { align-items: flex-start; cursor: pointer; margin-bottom: 0; }
+.wl-record-suggestion > input { flex: none; margin-top: 0.25rem; accent-color: var(--bs-primary, #0d6efd); }
+.wl-record-suggestion:hover { background-color: var(--bs-tertiary-bg, #f8f9fa); }
+.wl-record-suggestion:has(> input:checked) { border-color: var(--bs-primary, #0d6efd); box-shadow: 0 0 0 1px var(--bs-primary, #0d6efd); }
+.wl-record-suggestion:has(> input:focus-visible) { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
+.wl-record-suggestion-note { display: block; }

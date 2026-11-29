@@ -38,18 +38,7 @@
       <form class="wl-object-form" method="post" action="{{ edit.action }}"{% if edit.multipart %} enctype="multipart/form-data"{% endif %}>
         {% csrf_token %}{% for name, value in edit.hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}{% endif %}
         {% if edit.errors %}<div class="alert alert-danger wl-object-errors">{{ edit.errors|join:" " }}</div>{% endif %}
-        <dl class="wl-object-rows">{% with form_id=edit.form|default:"" %}
-          {% for row in parts.editing %}
-            <dt{% if row.help %} title="{{ row.help }}"{% endif %}>{{ row.label }}</dt>
-            <dd>
-              {% for input in row.inputs %}
-                <div class="wl-input">{{ input|object_card_input:form_id }}{% for error in input.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}</div>
-              {% empty %}
-                {{ row.text|linebreaksbr }}
-              {% endfor %}
-            </dd>
-          {% endfor %}
-        {% endwith %}</dl>
+        {% include "wildline_ui/cards/_object_form_rows.html" with rows=parts.editing form_id=edit.form|default:"" %}
         {% if edit.form %}</div>{% else %}
         <div class="wl-object-buttons">
           <button type="submit" class="btn btn-primary btn-sm">Save</button>

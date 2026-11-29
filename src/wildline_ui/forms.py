@@ -152,6 +152,12 @@ class RecordSearchWidget(forms.Widget):
     As you type, ``wildline_ui/js/record-search.js`` asks ``search_url`` for ``?q=<text>`` and
     lists what it answers: JSON ``{"results": [{"id", "label", "detail"}]}``. Choosing one sets
     the ID. Without JavaScript the record stays as it was.
+
+    ``suggestions`` (#57) are records offered under the search box before anyone types, such as
+    the nearest ones: each a dict with ``id``, ``label`` (for the search box), ``record`` (the
+    standard record summary, as a related record's box takes) and an optional ``note`` (such as
+    "0.4 mi away"). Each is picked like a radio button, which needs no JavaScript; picking a search
+    result instead clears it.
     """
 
     template_name = "wildline_ui/widgets/record_search.html"
@@ -160,6 +166,8 @@ class RecordSearchWidget(forms.Widget):
         self.search_url = search_url
         self.placeholder = placeholder
         self.current_label = None  # set by RecordSearchField
+        self.suggestions = []
+        self.suggestions_label = "Suggested"
         super().__init__(attrs)
 
     @property
@@ -168,11 +176,39 @@ class RecordSearchWidget(forms.Widget):
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
-        label = self.current_label(value) if self.current_label and value else ""
-        context["widget"].update(
-            search_url=self.search_url, placeholder=self.placeholder, current=label
+        chosen = (
+            str(value.pk if hasattr(value, "pk") else value)
+            if value not in (None, "")
+            else ""
         )
+        suggestions = [
+            {**suggestion, "checked": str(suggestion["id"]) == chosen}
+            for suggestion in self.suggestions
+        ]
+        # A suggestion that's chosen shows as its checked radio button, not in the search box.
+        suggested = any(suggestion["checked"] for suggestion in suggestions)
+        label = (
+            self.current_label(value)
+            if self.current_label and chosen and not suggested
+            else ""
+        )
+        context["widget"].update(
+            search_url=self.search_url,
+            placeholder=self.placeholder,
+            current=label,
+            suggestions=suggestions,
+            suggestions_label=self.suggestions_label,
+        )
+        if suggested:
+            context["widget"]["value"] = ""
         return context
+
+    def value_from_datadict(self, data, files, name):
+        # The hidden ID and the suggestions' radio buttons share the name: the last one set wins,
+        # which is a checked suggestion (the script clears the other when either is chosen).
+        values = data.getlist(name) if hasattr(data, "getlist") else [data.get(name)]
+        chosen = [value for value in values if value not in (None, "")]
+        return chosen[-1] if chosen else None
 
 
 class RecordSearchField(forms.ModelChoiceField):
@@ -180,7 +216,8 @@ class RecordSearchField(forms.ModelChoiceField):
 
     ``search_url`` answers the widget's searches (see ``RecordSearchWidget``) from the same
     records as ``queryset``, which checks the choice. ``label_from_instance`` names the record
-    in the search box.
+    in the search box. Set ``suggestions`` (see ``RecordSearchWidget``) on a form's copy of the
+    field to offer records before anyone searches, under ``suggestions_label``.
     """
 
     widget = RecordSearchWidget
@@ -191,6 +228,22 @@ class RecordSearchField(forms.ModelChoiceField):
         )
         super().__init__(queryset, **kwargs)
         self.widget.current_label = self._label_for
+
+    @property
+    def suggestions(self):
+        return self.widget.suggestions
+
+    @suggestions.setter
+    def suggestions(self, value):
+        self.widget.suggestions = list(value)
+
+    @property
+    def suggestions_label(self):
+        return self.widget.suggestions_label
+
+    @suggestions_label.setter
+    def suggestions_label(self, value):
+        self.widget.suggestions_label = value
 
     def _label_for(self, value):
         if isinstance(value, self.queryset.model):
