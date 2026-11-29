@@ -29,7 +29,11 @@
 .wl-map-has-layers .leaflet-control-layers-base label { margin: 0; cursor: pointer; }
 .wl-map-has-layers .leaflet-control-layers-selector { top: 0; margin-right: 0.15rem; }
 /* The picker's search box (#51): leaflet-control-geocoder, at the top left above the zoom
-   buttons, as wide as the map allows beside the Map/Satellite switch. */
-.wl-map-has-search .leaflet-control-geocoder { width: min(16rem, calc(100% - 9rem)); min-width: 10rem; clear: both; }
-.wl-map-has-search .leaflet-control-geocoder-form input { width: calc(100% - 26px); font-size: 0.875rem; }
-.wl-map-has-search .leaflet-control-geocoder-alternatives { width: 100%; font-size: 0.8125rem; }
+   buttons, as wide as the map allows beside the Map/Satellite switch: the search icon, then
+   the box, with the places found under them. */
+.wl-map-has-search .leaflet-top.leaflet-left { right: 7.5rem; } /* room for the switch; clicks pass through */
+.wl-map-has-search .leaflet-control-geocoder { display: flex; flex-wrap: wrap; align-items: center; width: min(18rem, calc(100% - 10px)); min-width: 9rem; }
+.wl-map-has-search .leaflet-control-geocoder-form { flex: 1; min-width: 0; }
+.wl-map-has-search .leaflet-control-geocoder-form input { width: 100%; padding: 0 0.35rem 0 0.15rem; font-size: 0.875rem; line-height: 30px; }
+.wl-map-has-search .leaflet-control-geocoder-alternatives, .wl-map-has-search .leaflet-control-geocoder-error { flex-basis: 100%; width: 100%; font-size: 0.8125rem; }
+.wl-map-has-search .leaflet-control-geocoder-error { margin: 0; padding: 0.25rem 0.5rem; }
