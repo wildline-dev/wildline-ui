@@ -28,7 +28,7 @@
       {% if parts.folded %}
         {# "Show all" (#47): a checkbox, so the footer's label stays under the rows it opens. #}
         <input type="checkbox" class="wl-more-toggle wl-visually-hidden" id="{{ card.id }}-more" aria-label="Show all fields">
-        <div class="wl-object-more">{% include "wildline_ui/cards/_object_rows.html" with rows=parts.folded %}</div>
+        <div class="wl-object-more{% if parts.shown|length|divisibleby:2 %}{% else %} wl-rows-after-odd{% endif %}">{% include "wildline_ui/cards/_object_rows.html" with rows=parts.folded %}</div>
         <label for="{{ card.id }}-more" class="wl-object-footer" aria-hidden="true"><span class="wl-when-folded">Show all ({{ parts.folded|length }} more)</span><span class="wl-when-open">Show fewer</span></label>
       {% endif %}
       {% if not parts.shown and not parts.folded %}<p class="wl-object-empty">{{ card.empty_text|default:"Nothing recorded yet." }}</p>{% endif %}
@@ -43,7 +43,7 @@
         {% if parts.editing_folded %}
           {# Hidden and empty rows stay folded while editing too (#64), with a "Show all" of their own. #}
           <input type="checkbox" class="wl-more-toggle wl-visually-hidden" id="{{ card.id }}-more-editing" aria-label="Show all fields">
-          <div class="wl-object-more">{% include "wildline_ui/cards/_object_form_rows.html" with rows=parts.editing_folded form_id=edit.form|default:"" %}</div>
+          <div class="wl-object-more{% if parts.editing_shown|length|divisibleby:2 %}{% else %} wl-rows-after-odd{% endif %}">{% include "wildline_ui/cards/_object_form_rows.html" with rows=parts.editing_folded form_id=edit.form|default:"" %}</div>
           <label for="{{ card.id }}-more-editing" class="wl-object-footer" aria-hidden="true"><span class="wl-when-folded">Show all ({{ parts.editing_folded|length }} more)</span><span class="wl-when-open">Show fewer</span></label>
         {% endif %}
         {% if edit.form %}</div>{% else %}
