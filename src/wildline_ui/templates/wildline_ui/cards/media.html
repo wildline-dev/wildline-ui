@@ -16,10 +16,7 @@
     {% block editor %}{% endblock editor %}
     {% block content %}
       {% for item in items %}{% if item.kind == "audio" %}
-        <div class="wl-audio-item">
-          {% include "wildline_ui/audio_player.html" with src=item.url duration=item.duration label=item.name error=item.error %}
-          <div class="wl-audio-meta"><span class="wl-caption">{{ item.caption|default:item.name }}</span>{% include "wildline_ui/_remove_button.html" %}</div>
-        </div>
+        {% include "wildline_ui/cards/_audio_item.html" %}
       {% endif %}{% endfor %}
       <div class="wl-media-grid">
         {% for item in items %}{% if item.kind != "audio" %}

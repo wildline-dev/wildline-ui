@@ -36,6 +36,7 @@ class ItemTests(SimpleTestCase):
                 "caption": "",
                 "duration": None,
                 "error": "",
+                "text": "",
                 "remove": None,
             },
         )
@@ -75,6 +76,13 @@ class AudioCardTests(SimpleTestCase):
         self.assertIn("Voicemail</h3>", html)
         self.assertIn('data-src="/files/9" data-duration="900"', html)
         self.assertIn("call.m4a", html)
+
+    def test_text(self):
+        voicemail = item(10, AUDIO, "/files/10", "vm.mp3", text="Seal on the beach.\nCall back.")
+        for card in ("audio", "media"):
+            html = render(f'{{% include "wildline_ui/cards/{card}.html" %}}', items=[voicemail])
+            self.assertIn('<p class="wl-audio-text">Seal on the beach.\nCall back.</p>', html)
+        self.assertNotIn("wl-audio-text", render('{% include "wildline_ui/cards/audio.html" %}', items=[AUDIO_ITEM]))
 
     def test_empty(self):
         html = render('{% include "wildline_ui/cards/audio.html" %}', items=[])
