@@ -1,0 +1,9 @@
+{% comment %}
+  A record shown inside another card (#29): the standard layout for an Object card's related
+  record and a Backlinks card's item. Given record, a dict: title (with href, it's a link, such
+  as tel: or mailto:), badge (a small label beside it), lines (muted, under the title; each a
+  string or {"text", "href"}) and fields ({"label", "text"} lines: the view picks them, such as
+  the record's summary fields).
+{% endcomment %}{% if record.title %}<div class="wl-backlink-title">{% if record.href %}<a href="{{ record.href }}" hx-boost="false">{{ record.title }}</a>{% else %}{{ record.title }}{% endif %}{% if record.badge %} <span class="wl-backlink-badge">{{ record.badge }}</span>{% endif %}</div>{% endif %}
+{% for line in record.lines %}<div class="wl-backlink-line">{% if line.href %}<a href="{{ line.href }}" hx-boost="false">{{ line.text }}</a>{% else %}{{ line.text|default:line }}{% endif %}</div>{% endfor %}
+{% for field in record.fields %}<div class="wl-backlink-line"><span class="wl-backlink-label">{{ field.label }}:</span> {{ field.text }}</div>{% endfor %}

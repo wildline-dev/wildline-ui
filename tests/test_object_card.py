@@ -151,6 +151,40 @@ class RelatedRowTests(SimpleTestCase):
         )  # an arrow, named for screen readers
         self.assertIn("<svg", html)
 
+    def test_related_record_summary(self):
+        """With a title, a related record uses the standard record summary (#29)."""
+        html = render_to_string(
+            "wildline_ui/cards/object.html",
+            {
+                "card": {
+                    "id": "r",
+                    "title": "Report",
+                    "rows": [
+                        {
+                            "label": "Reporting party",
+                            "text": "Sam · (201) 555-0123",
+                            "template": "never/used.html",
+                            "related": {
+                                "url": "/contacts/4/",
+                                "label": "Open contact",
+                                "title": "Sam",
+                                "lines": [
+                                    {"text": "(201) 555-0123", "href": "tel:+12015550123"},
+                                    "Phone",
+                                ],
+                                "fields": [{"label": "Pronouns", "text": "they/them"}],
+                            },
+                        }
+                    ],
+                }
+            },
+        )
+        self.assertIn('<div class="wl-backlink-title">Sam</div>', html)
+        self.assertIn('<a href="tel:+12015550123" hx-boost="false">(201) 555-0123</a>', html)
+        self.assertIn('<div class="wl-backlink-line">Phone</div>', html)
+        self.assertIn('<span class="wl-backlink-label">Pronouns:</span> they/them', html)
+        self.assertIn('href="/contacts/4/"', html)
+
 
 class RecordSearchTests(TestCase):
     def setUp(self):
@@ -219,6 +253,12 @@ class BacklinksTests(SimpleTestCase):
         self.assertIn("Closed</span>", html)
         self.assertIn("via phone", html)
         self.assertIn('<span class="wl-backlink-label">Status:</span> New', html)
+
+    def test_linked_title(self):
+        html = self.render(
+            {"id": "d", "title": "Details", "items": [{"title": "sam@example.org", "href": "mailto:sam@example.org"}]}
+        )
+        self.assertIn('<a href="mailto:sam@example.org" hx-boost="false">sam@example.org</a>', html)
 
     def test_empty(self):
         html = self.render(

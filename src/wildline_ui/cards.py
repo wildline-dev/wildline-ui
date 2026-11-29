@@ -28,6 +28,12 @@ renders the card again (with ``edit["open"]`` to keep it in edit mode after erro
                 "related": {               # a related record (a foreign key): an inset box,
                     "url": "/contacts/4/", # with a button to its page
                     "label": "Open contact",
+                    "title": "Sam",        # with a title, its body is the standard record
+                    "href": "",            # summary (#29), as for a Backlinks item: title (a
+                    "lines": [             # link with href), badge, lines and fields. Without,
+                        {"text": "(201) 555-0123", "href": "tel:+12015550123"},  # the row's
+                    ],                     # value shows as usual.
+                    "fields": [{"label": "Pronouns", "text": "they/them"}],
                 },
             },
         ],
@@ -46,7 +52,8 @@ contact made, from a dict the same way (wildline_ui/cards/backlinks.html):
             {
                 "title": "26-00001",
                 "badge": "Closed",                 # a small label beside the title
-                "lines": ["Nov 27 11:40 PM"],      # under the title, muted
+                "href": "",                        # makes the title a link, such as tel:
+                "lines": ["Nov 27 11:40 PM"],      # under the title, muted; or {"text", "href"}
                 "fields": [                        # then "Label: text" lines: the view picks
                     {"label": "Status", "text": "New"},  # them, such as a summary or all
                 ],

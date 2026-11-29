@@ -70,7 +70,7 @@ card = {
 
 Each row takes `label`, `help`, `text` (empty shows "Not answered"), `hidden`, `template` and `value` (a custom display, such as a map, given `row` and `value`), `inputs` (bound form fields) and `edit_only` (a row only the form shows, such as "Add phone"). `edit` takes `action`, `hidden` (extra hidden inputs), `multipart`, `label` (the pencil's name), `open` (show the form, such as after errors), `errors` (messages above the inputs) and `text` (a text button, for apps without Bootstrap Icons). Rows can be dicts or objects; see `wildline_ui/cards.py`.
 
-A row for a related record (a foreign key) takes `related`, `{"url": ..., "label": "Open contact"}`: its value shows in an inset box with an arrow to the record's page (`label` names the arrow for screen readers). To pick another one while editing, give the row a `RecordSearchField`:
+A row for a related record (a foreign key) takes `related`, `{"url": ..., "label": "Open contact"}`: its value shows in an inset box with an arrow to the record's page (`label` names the arrow for screen readers). Give `related` a `title` and its box uses the standard record summary, the same as a Backlinks item: `title` (a link with `href`, such as `tel:`), `badge`, `lines` (each a string or `{"text", "href"}`) and `fields` (`{"label", "text"}`, such as the record's summary fields), so apps need no template of their own. To pick another one while editing, give the row a `RecordSearchField`:
 
 ```python
 from wildline_ui.forms import RecordSearchField
@@ -82,7 +82,7 @@ It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_u
 
 ## Backlinks card
 
-Lists the records that link to the one shown, such as the reports a contact made or a stranding's assessments. Like the Object card, it shows a dict the view builds. Each item is an inset box like a related record's, with an arrow to its page:
+Lists the records that link to the one shown, such as the reports a contact made or a stranding's assessments. Like the Object card, it shows a dict the view builds. Each item is an inset box in the same record summary as a related record's (`title`, `href`, `badge`, `lines`, `fields`), with an arrow to its page:
 
 ```python
 card = {
