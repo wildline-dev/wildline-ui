@@ -1,4 +1,5 @@
-// Maps for the location picker and Location card (wildline-ui#3). Load after Leaflet.
+// Maps for the location picker and Location card (wildline-ui#3). Load after Leaflet and
+// map-layers.js.
 //   [data-wl-map]         a fixed map: the value's red dot and circle, and the points' dots
 //   [data-wl-map-picker]  inside [data-wl-location-picker]: click (or drag the red dot) to set the
 //                         picker's hidden latitude/longitude/accuracy inputs; a dot sets them
@@ -20,11 +21,8 @@
       zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false,
       boxZoom: false, keyboard: false, touchZoom: false,
     });
-    L.tileLayer(options.tile_url || "https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: options.max_zoom || 19,
-      referrerPolicy: options.referrer_policy || "strict-origin-when-cross-origin",
-      attribution: options.attribution || "",
-    }).addTo(map);
+    // Map, Satellite and the like (#40), from map-layers.js. Maps you can pan can switch.
+    WildlineMap.addLayers(map, options, { toggle: interactive });
     // Maps often start hidden (a collapsed box, a tab); size them once they show.
     if (window.ResizeObserver) new ResizeObserver(function () { map.invalidateSize(); }).observe(el);
     return { map: map, options: options };
