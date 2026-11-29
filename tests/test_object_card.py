@@ -3,8 +3,8 @@ from django.template import Context, Template
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 
-from wildline_ui.cards import Row, parts
-from wildline_ui.forms import RecordSearchField
+from wildline_ui.cards import Row, inline, parts
+from wildline_ui.forms import LocationPickerField, RecordSearchField
 
 
 class PlaceForm(forms.Form):
@@ -61,6 +61,57 @@ class PartsTests(SimpleTestCase):
             (row.label, row.text, row.inputs, row.hidden), ("Name", "", [], False)
         )
         self.assertTrue(row.folded)
+
+
+class PinForm(forms.Form):
+    pin = LocationPickerField()
+
+
+class InlineEditorTests(SimpleTestCase):
+    """An empty row's inputs in view mode, with a Save of their own (#51)."""
+
+    def rows(self, text=""):
+        form = PinForm(auto_id="inline_%s")
+        return [
+            {
+                "label": "Pin",
+                "text": text,
+                "inputs": [PinForm()["pin"]],
+                "inline": inline(
+                    "/save/", [form["pin"]], hidden={"field": "pin"}, attrs={"hx-post": "/save/"}
+                ),
+            }
+        ]
+
+    def test_empty_row_with_an_editor_shows(self):
+        split = parts(self.rows())
+        self.assertEqual([r.label for r in split.shown], ["Pin"])
+        self.assertEqual(split.folded, [])
+
+    def test_hidden_row_still_folds(self):
+        rows = self.rows()
+        rows[0]["hidden"] = True
+        self.assertEqual([r.label for r in parts(rows).folded], ["Pin"])
+
+    def test_renders_its_own_form(self):
+        html = render_to_string(
+            "wildline_ui/cards/object.html", {"card": {"id": "c", "rows": self.rows()}}
+        )
+        self.assertIn('class="wl-inline-editor" method="post" action="/save/"', html)
+        self.assertIn('hx-post="/save/"', html)
+        self.assertIn('<input type="hidden" name="field" value="pin">', html)
+        self.assertIn("data-wl-location-picker", html)
+        self.assertIn('id="inline_pin_accuracy_slider"', html)
+        self.assertIn(">Save</button>", html)
+        self.assertNotIn("Not answered", html)
+
+    def test_set_row_shows_its_value(self):
+        html = render_to_string(
+            "wildline_ui/cards/object.html",
+            {"card": {"id": "c", "rows": self.rows("1, 2")}},
+        )
+        self.assertNotIn("wl-inline-editor", html)
+        self.assertIn("1, 2", html)
 
 
 class TemplateTests(SimpleTestCase):

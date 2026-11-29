@@ -28,3 +28,8 @@
 .wl-map-has-layers .leaflet-control-layers-expanded { padding: 0.15rem 0.5rem; font-size: 0.8125rem; line-height: 1.4; }
 .wl-map-has-layers .leaflet-control-layers-base label { margin: 0; cursor: pointer; }
 .wl-map-has-layers .leaflet-control-layers-selector { top: 0; margin-right: 0.15rem; }
+/* The picker's search box (#51): leaflet-control-geocoder, at the top left above the zoom
+   buttons, as wide as the map allows beside the Map/Satellite switch. */
+.wl-map-has-search .leaflet-control-geocoder { width: min(16rem, calc(100% - 9rem)); min-width: 10rem; clear: both; }
+.wl-map-has-search .leaflet-control-geocoder-form input { width: calc(100% - 26px); font-size: 0.875rem; }
+.wl-map-has-search .leaflet-control-geocoder-alternatives { width: 100%; font-size: 0.8125rem; }

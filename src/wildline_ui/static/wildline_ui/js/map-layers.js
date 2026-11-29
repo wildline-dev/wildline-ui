@@ -111,5 +111,15 @@
     return built;
   }
 
-  window.WildlineMap = { addLayers: addLayers };
+  // A stylesheet, once, such as the search box's (#51).
+  function loadCss(href) {
+    if (document.querySelector('link[data-wl-css="' + href + '"]')) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.wlCss = href;
+    document.head.appendChild(link);
+  }
+
+  window.WildlineMap = { addLayers: addLayers, load: load, loadCss: loadCss };
 })();

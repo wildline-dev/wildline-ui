@@ -6,7 +6,8 @@
 //                         to that point, with its accuracy; the accuracy slider sets a rough
 //                         accuracy for a pin placed by hand: the size of its circle
 // Each map reads data-wl-map-options, -value ({latitude, longitude, accuracy_m} or null) and
-// -points ([{latitude, longitude, accuracy_m, label}, ...]). Runs on page load and whenever
+// -points ([{latitude, longitude, accuracy_m, label, kind, key}, ...]). A picker with a geocoder in
+// its options has a search box (#51); a point's key ties its dot to data-wl-point elements. Runs on page load and whenever
 // htmx swaps in new content. A picker fires "wl:location-change" with the new value (or null).
 (function () {
   function read(el, name) {
@@ -35,6 +36,36 @@
     return getComputedStyle(map.getContainer()).getPropertyValue("--wl-point-" + name).trim() || FALLBACK[name];
   }
 
+  // Dots with a key (#51), such as "media-12", and whatever on the page carries
+  // data-wl-point="media-12", such as the photo's thumbnail: hovering either highlights both.
+  const linked = {}; // key: [dot, ...], on every map on the page
+  const NORMAL = { radius: 7, weight: 2, color: "#fff" };
+  const HIGHLIGHTED = { radius: 10, weight: 3, color: "#212529" };
+
+  function others(key) {
+    return document.querySelectorAll('[data-wl-point="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
+  }
+
+  function highlight(key, on) {
+    // Maps swapped out by htmx leave their dots behind: drop those.
+    linked[key] = (linked[key] || []).filter(function (dot) { return dot._map && dot._map.getContainer().isConnected; });
+    linked[key].forEach(function (dot) {
+      dot.setStyle(on ? HIGHLIGHTED : NORMAL);
+      if (on) { dot.bringToFront(); dot.openTooltip(); } else dot.closeTooltip();
+    });
+    others(key).forEach(function (el) { el.classList.toggle("wl-point-highlight", on); });
+  }
+
+  function hovered(event, on) {
+    const el = event.target.closest && event.target.closest("[data-wl-point]");
+    if (!el || (event.relatedTarget && el.contains(event.relatedTarget))) return;
+    highlight(el.dataset.wlPoint, on);
+  }
+  document.addEventListener("mouseover", function (event) { hovered(event, true); });
+  document.addEventListener("mouseout", function (event) { hovered(event, false); });
+  document.addEventListener("focusin", function (event) { hovered(event, true); });
+  document.addEventListener("focusout", function (event) { hovered(event, false); });
+
   function dots(map, points, onChoose) {
     return (points || []).map(function (point) {
       const color = colour(map, point.kind);
@@ -43,11 +74,49 @@
       if (point.accuracy_m) {
         layers.push(L.circle(at, { radius: point.accuracy_m, color: color, weight: 1, fillOpacity: 0.08, interactive: false }));
       }
-      const dot = L.circleMarker(at, { radius: 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.9 });
+      const dot = L.circleMarker(at, Object.assign({}, NORMAL, { fillColor: color, fillOpacity: 0.9 }));
       if (point.label) dot.bindTooltip(onChoose ? "Use " + point.label : point.label);
       if (onChoose) dot.on("click", function (event) { L.DomEvent.stop(event); onChoose(point); });
+      if (point.key) {
+        (linked[point.key] = linked[point.key] || []).push(dot);
+        dot.on("mouseover", function () { highlight(point.key, true); });
+        dot.on("mouseout", function () { highlight(point.key, false); });
+      }
       layers.push(dot);
       return L.featureGroup(layers).addTo(map);
+    });
+  }
+
+  // The picker's search box (#51), at the top of the map above the zoom buttons:
+  // leaflet-control-geocoder with the options' geocoder, loaded the first time a picker needs
+  // it. It searches on Enter only, never while typing. A result moves the map there; the
+  // dispatcher still places the pin.
+  function search(map, options, status) {
+    const settings = options.geocoder;
+    if (!settings || !options.geocoder_script || !window.WildlineMap.load) return;
+    WildlineMap.loadCss(options.geocoder_css);
+    WildlineMap.load(options.geocoder_script, function () {
+      const Geocoder = L.Control.Geocoder;
+      if (!Geocoder || typeof Geocoder[settings.kind] !== "function" || !map.getContainer().isConnected) return;
+      const service = Geocoder[settings.kind](settings.api_key ? { apiKey: settings.api_key } : {});
+      const control = L.Control.geocoder({
+        geocoder: { geocode: function (query, context) { return service.geocode(query, context); } },
+        collapsed: false,
+        defaultMarkGeocode: false,
+        position: "topleft",
+        placeholder: "Search for a place",
+        errorMessage: "No places found.",
+        iconLabel: "Search",
+      });
+      control.on("markgeocode", function (event) {
+        map.fitBounds(event.geocode.bbox, { maxZoom: options.pin_zoom || 15 });
+        if (status) status.textContent = "Showing " + event.geocode.name + ". Click the map to place the pin.";
+      });
+      control.addTo(map);
+      const box = control.getContainer();
+      box.parentNode.insertBefore(box, box.parentNode.firstChild);
+      L.DomEvent.disableScrollPropagation(box);
+      map.getContainer().classList.add("wl-map-has-search");
     });
   }
 
@@ -214,6 +283,7 @@
       set(point);
       if (status && point.label) status.textContent = "Pin placed at " + point.label + ".";
     });
+    search(map, setup.options, status);
     map.on("click", function (event) {
       set({ latitude: event.latlng.lat, longitude: event.latlng.lng, accuracy_m: guess });
     });

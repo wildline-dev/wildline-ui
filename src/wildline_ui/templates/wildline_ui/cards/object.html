@@ -1,7 +1,8 @@
 {% load wildline_ui %}{% comment %}
   The Object card (#5): a record's fields, from a dict the view builds (see wildline_ui/cards.py).
   Include it with card. Rows with a value show; hidden and empty ones fold under "Show all". With
-  card.edit, a pencil turns each row's value into its inputs in place, saved with one Save. It
+  card.edit, a pencil turns each row's value into its inputs in place, saved with one Save. An
+  empty row with inline (wildline_ui.cards.inline) shows its inputs with a Save of their own (#51). It
   needs no JavaScript: the pencil and "Show all" are checkboxes. "Show all" sits in a footer
   under a line across the card (#47). Apps without
   Bootstrap Icons set edit.text (such as "Edit") for a text button. Load its CSS with

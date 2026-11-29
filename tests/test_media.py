@@ -38,6 +38,7 @@ class ItemTests(SimpleTestCase):
                 "error": "",
                 "text": "",
                 "remove": None,
+                "point": "",
             },
         )
 
@@ -119,6 +120,14 @@ class MediaCardTests(SimpleTestCase):
         self.assertIn('<dialog class="wl-media-dialog" id="media-7"', html)
         self.assertIn('data-src="/files/7/preview"', html)  # loaded when it's opened
         self.assertIn('<form method="dialog">', html)
+
+    def test_point_ties_the_tile_to_its_dot(self):
+        # Hovering it highlights the photo's dot on the map, and back (#51).
+        self.assertIn(
+            '<div class="wl-media-tile" data-wl-point="media-7">',
+            self.html([{**PHOTO_ITEM, "point": "media-7"}]),
+        )
+        self.assertIn('<div class="wl-media-tile">', self.html([PHOTO_ITEM]))
 
     def test_remove(self):
         html = self.html([PHOTO_ITEM])

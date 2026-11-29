@@ -88,17 +88,22 @@ LEGEND = {
 class Point:
     """A location to show on a map, with a label, such as where a photo was taken, and a kind
     (photo, shared or other) that sets its colour. In a picker, choosing a point sets the
-    value to its location."""
+    value to its location.
+
+    A key (#51), such as "media-12", ties the dot to things elsewhere on the page that carry
+    ``data-wl-point="media-12"``, such as the photo's thumbnail: hovering one highlights the
+    other."""
 
     location: Location
     label: str = ""
     kind: str = OTHER
+    key: str = ""
 
     @classmethod
     def coerce(cls, value):
-        """A Point from a Point, a Location, a dict (location keys, label and kind), a
-        (location, label[, kind]) tuple, or a location tuple (latitude, longitude[, accuracy_m
-        [, label[, kind]]]). None if it has no usable location."""
+        """A Point from a Point, a Location, a dict (location keys, label, kind and key), a
+        (location, label[, kind[, key]]) tuple, or a location tuple (latitude, longitude
+        [, accuracy_m[, label[, kind[, key]]]]). None if it has no usable location."""
         if isinstance(value, cls):
             return value
         if isinstance(value, Location):
@@ -107,7 +112,12 @@ class Point:
             location = Location.from_data(value)
             if not location:
                 return None
-            return cls(location, value.get("label") or "", _kind(value.get("kind")))
+            return cls(
+                location,
+                value.get("label") or "",
+                _kind(value.get("kind")),
+                str(value.get("key") or ""),
+            )
         if isinstance(value, list | tuple) and value:
             if not isinstance(value[0], int | float | str):
                 location = Location.from_tuple(value[0])
@@ -117,12 +127,15 @@ class Point:
                 rest = list(value[3:])
             if not location:
                 return None
-            label = str(rest[0] or "") if rest else ""
-            return cls(location, label, _kind(rest[1] if len(rest) > 1 else None))
+            rest += [None] * (3 - len(rest))
+            return cls(location, str(rest[0] or ""), _kind(rest[1]), str(rest[2] or ""))
         return None
 
     def to_dict(self):
-        return {**self.location.to_dict(), "label": self.label, "kind": self.kind}
+        found = {**self.location.to_dict(), "label": self.label, "kind": self.kind}
+        if self.key:
+            found["key"] = self.key
+        return found
 
 
 def _kind(value):

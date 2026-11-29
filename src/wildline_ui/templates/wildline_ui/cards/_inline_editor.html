@@ -1,0 +1,6 @@
+{# An empty row's inline editor in the Object card (#51), such as a location picker: its inputs in view mode, with a Save of their own. See wildline_ui.cards.inline(). #}
+<form class="wl-inline-editor" method="post" action="{{ inline.action }}"{% if inline.multipart %} enctype="multipart/form-data"{% endif %}{% for name, value in inline.attrs.items %} {{ name }}="{{ value }}"{% endfor %}>
+  {% csrf_token %}{% for name, value in inline.hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  {% for input in inline.inputs %}{{ input }}{% for error in input.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}{% endfor %}
+  <div class="wl-object-buttons"><button type="submit" class="btn btn-primary btn-sm">{{ inline.save_text|default:"Save" }}</button></div>
+</form>
