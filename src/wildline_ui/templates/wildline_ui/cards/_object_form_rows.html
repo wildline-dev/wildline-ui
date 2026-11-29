@@ -3,7 +3,7 @@
   small and across the full width, or its text when it has none. Its own template (#57) so a form
   outside an Object card, such as an inline form for a new record, looks the same. Given rows (the
   Object card's, with inputs) and form_id (optional: the id of a <form> elsewhere that the inputs
-  belong to, #52).
+  belong to, #52). A row without inputs shows its edit_template, or its value as in view mode (#64).
 {% endcomment %}{% with input_form=form_id|default:"" %}<dl class="wl-object-rows">
   {% for row in rows %}
     <dt{% if row.help %} title="{{ row.help }}"{% endif %}>{{ row.label }}</dt>
@@ -11,7 +11,8 @@
       {% for input in row.inputs %}
         <div class="wl-input">{{ input|object_card_input:input_form }}{% for error in input.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}</div>
       {% empty %}
-        {{ row.text|linebreaksbr }}
+        {# Without inputs (#64): its edit_template, such as media with Remove and an add tile, or its usual display, such as a map. #}
+        {% if row.edit_template %}{% include row.edit_template with row=row value=row.value %}{% elif row.text %}{% include "wildline_ui/cards/_object_value.html" %}{% endif %}
       {% endfor %}
     </dd>
   {% endfor %}

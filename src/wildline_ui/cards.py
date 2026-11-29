@@ -22,6 +22,9 @@ renders the card again (with ``edit["open"]`` to keep it in edit mode after erro
                 "text": "Gull",            # empty: "Not answered"
                 "hidden": False,           # hidden and empty rows fold under "Show all"
                 "template": None,          # a custom display, given row and value
+                "edit_template": None,     # its display while editing, when it has no
+                                           # inputs, such as media with Remove buttons and
+                                           # an add tile (#64); else its usual display
                 "value": None,             # for that template
                 "inputs": [bound_field],   # its inputs while editing; [] keeps it read-only
                 "edit_only": False,        # only while editing, such as "Add phone"
@@ -112,6 +115,7 @@ class Row:
     text: str = ""
     hidden: bool = False
     template: str | None = None
+    edit_template: str | None = None
     value: object = None
     inputs: list = field(default_factory=list)
     related: dict | None = None
@@ -142,12 +146,26 @@ class Row:
         # An empty row with an inline editor shows, so it's clear it needs filling in (#51).
         return self.hidden or (self.empty and not self.inline)
 
+    @property
+    def folded_editing(self):
+        """Whether it stays under "Show all" while editing too (#64): as in view mode, unless
+        it's only for editing, or an input needs filling in (a required one, or one with
+        errors), which mustn't hide."""
+        if self.edit_only or not self.folded:
+            return False
+        return not any(
+            getattr(bound, "errors", None) or getattr(getattr(bound, "field", None), "required", False)
+            for bound in self.inputs
+        )
+
 
 @dataclass
 class Parts:
     shown: list  # rows with a value that aren't hidden
     folded: list  # hidden or empty: under "Show all (N more)"
     editing: list  # rows the form shows: with inputs, or read-only with a value
+    editing_shown: list = field(default_factory=list)  # of those, the ones shown at first
+    editing_folded: list = field(default_factory=list)  # and those under "Show all" (#64)
 
 
 def inline(
@@ -181,10 +199,13 @@ def inline(
 def parts(rows):
     """Split a card's rows for display and editing, keeping their order."""
     rows = [Row.coerce(row) for row in rows or ()]
+    editing = [row for row in rows if row.inputs or not row.empty]
     return Parts(
         shown=[row for row in rows if not row.folded and not row.edit_only],
         folded=[row for row in rows if row.folded and not row.edit_only],
-        editing=[row for row in rows if row.inputs or not row.empty],
+        editing=editing,
+        editing_shown=[row for row in editing if not row.folded_editing],
+        editing_folded=[row for row in editing if row.folded_editing],
     )
 
 

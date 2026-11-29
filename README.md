@@ -111,6 +111,8 @@ It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_u
 
 A form outside an Object card, such as an inline form for a new record, gets the card's editing rows (small label above full-width inputs) with `{% include "wildline_ui/cards/_object_form_rows.html" with rows=rows %}`, where each row has `label`, `help` and `inputs` (or `text`). To add header buttons or something under the rows, extend `wildline_ui/cards/object.html` and fill its `actions` and `footer` blocks. `{{ field|object_card_input }}` renders any field's input the same small way.
 
+While editing, the rows that fold in view mode stay folded under a "Show all" of their own, unless an input is required or has errors. A row with no inputs shows as it does in view mode, such as its map, or with `edit_template` its own display for editing, such as media with Remove buttons and an add tile. Dispatch uses that for a report's Attachments row.
+
 An empty row can be filled in without the pencil: give it `inline`, from `wildline_ui.cards.inline(action, inputs, hidden=..., attrs=...)`. While the row has no value its inputs show in view mode, outside "Show all" (unless it's hidden), with a Save of their own that posts only them to `action`. `attrs` are more attributes for that form, such as htmx's. Once the row has a value it shows as usual. Since the card's edit form has the same inputs, render these from a form with another `auto_id` so their ids differ. Dispatch uses it for a location picker in an empty Location row.
 
 ### Folded cards

@@ -51,6 +51,23 @@ class PartsTests(SimpleTestCase):
             [r.label for r in split.editing],
             ["Species", "Notes", "Band", "ID", "Add tag"],
         )
+        # Hidden and empty rows stay under "Show all" while editing too (#64).
+        self.assertEqual(
+            [r.label for r in split.editing_shown], ["Species", "ID", "Add tag"]
+        )
+        self.assertEqual([r.label for r in split.editing_folded], ["Notes", "Band"])
+
+    def test_inputs_that_need_filling_in_dont_fold(self):
+        # A required input, or one with errors, can't hide under "Show all" (#64).
+        form = PlaceForm(data={"species": ""})
+        form.is_valid()
+        rows = [
+            {"label": "Species", "text": "", "hidden": True, "inputs": [form["species"]]},
+            {"label": "Notes", "text": "", "inputs": [form["notes"]]},
+        ]
+        split = parts(rows)
+        self.assertEqual([r.label for r in split.editing_shown], ["Species"])
+        self.assertEqual([r.label for r in split.editing_folded], ["Notes"])
 
     def test_extra_reaches_the_row(self):
         # More for a custom template, such as a map's dots (#58).
@@ -156,6 +173,45 @@ class TemplateTests(SimpleTestCase):
         self.assertIn('rows="2"', html)  # a textarea is short in its row
         self.assertNotIn(" checked", html)
         self.assertIn(" checked", self.render(card(open=True)))
+
+    def test_edit_form_folds_like_the_view(self):
+        # Editing doesn't open what's folded (#64): its own "Show all" comes after them.
+        html = self.render(card())
+        form = html[html.index('class="wl-object-form"'):]
+        self.assertIn('id="animal-box-more-editing"', form)
+        self.assertIn("Show all (2 more)", form)
+        self.assertLess(form.index('placeholder="Species"'), form.index('class="wl-object-more"'))
+        self.assertLess(form.index('class="wl-object-more"'), form.index("A12"))
+
+    def test_rows_without_inputs_keep_their_display(self):
+        # A row the form can't change shows as in view mode, such as a map (#64), or its
+        # edit_template, such as media with Remove buttons.
+        data = card()
+        data["rows"] = [
+            {"label": "Where", "text": "1, 2", "template": "wl_test/where.html", "value": "W"},
+            {"label": "Files", "text": "2 files", "template": "wl_test/where.html",
+             "edit_template": "wl_test/files_edit.html", "value": "F"},
+        ]
+        from django.template import engines
+        from unittest import mock
+        templates = {
+            "wl_test/where.html": "<i>map {{ value }}</i>",
+            "wl_test/files_edit.html": "<b>remove {{ value }}</b>",
+        }
+        loader = engines["django"].engine
+        original = loader.get_template
+
+        def get_template(name, *args, **kwargs):
+            if name in templates:
+                return loader.from_string(templates[name])
+            return original(name, *args, **kwargs)
+
+        with mock.patch.object(loader, "get_template", get_template):
+            html = self.render(data)
+        form = html[html.index('class="wl-object-form"'):]
+        self.assertIn("<i>map W</i>", form)
+        self.assertIn("<b>remove F</b>", form)
+        self.assertNotIn("2 files", form)
 
     def test_no_edit(self):
         data = card()
