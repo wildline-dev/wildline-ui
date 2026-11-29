@@ -200,3 +200,32 @@ class MediaCardEditTests(SimpleTestCase):
         self.assertIn('name="photo" required', html)
         self.assertIn("Add a photo", html)
 
+
+
+class BacklinkMediaTests(SimpleTestCase):
+    """A Backlinks item's media (#48): the Media card's players and thumbnails, from the same
+    partial, under the item's summary."""
+
+    def card(self, media):
+        return {
+            "id": "report-calls",
+            "title": "Calls",
+            "items": [{"title": "Sam", "url": "/calls/4/", "label": "Open call", "media": media}],
+        }
+
+    def test_audio_and_photo(self):
+        html = render(
+            '{% include "wildline_ui/cards/backlinks.html" %}',
+            card=self.card([AUDIO_ITEM, PHOTO_ITEM]),
+        )
+        self.assertIn('class="wl-backlink-media"', html)
+        self.assertIn('data-wl-audio data-src="/files/9"', html)
+        self.assertIn('data-wl-media-open="#report-calls-7"', html)
+        self.assertIn('id="report-calls-7"', html)
+
+    def test_no_media(self):
+        html = render(
+            '{% include "wildline_ui/cards/backlinks.html" %}', card=self.card([])
+        )
+        self.assertNotIn("wl-backlink-media", html)
+        self.assertNotIn("No photos", html)

@@ -63,3 +63,4 @@
 .wl-add-button { margin-bottom: 0; border-style: dashed; }
 .wl-add-toggle:checked ~ .wl-add-button, .wl-add-toggle:not(:checked) ~ .wl-backlinks-add-form { display: none; }
 .wl-backlinks-add-form { display: block; }
+.wl-backlink-media { margin-top: 0.5rem; }

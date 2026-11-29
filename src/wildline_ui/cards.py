@@ -61,6 +61,9 @@ contact made, from a dict the same way (wildline_ui/cards/backlinks.html):
                 "label": "Open report 26-00001",   # the arrow's name for screen readers
                 "template": None,                  # a custom display, given item and value
                 "value": None,
+                "media": [],                       # its files, under its summary (#48): items
+                                                   # from wildline_ui.media.item(), as players
+                                                   # and thumbnails like the Media card's
                 "edit": None,                      # see below
             },
         ],
