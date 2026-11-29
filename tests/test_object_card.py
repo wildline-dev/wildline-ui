@@ -115,6 +115,27 @@ class TemplateTests(SimpleTestCase):
         self.assertIn("This field is required.", html)
         self.assertIn("Give a name.", html)
 
+    def test_collapsed(self):
+        html = self.render({**card(), "collapsed": True})
+        self.assertIn("wl-collapsed-card", html)
+        # Folded by a checkbox before the header, unchecked; its title is the label for it.
+        self.assertIn(
+            '<input type="checkbox" class="wl-fold-toggle wl-visually-hidden" '
+            'id="animal-box-open" aria-label="Show Animal">',
+            html,
+        )
+        self.assertLess(html.index("wl-fold-toggle"), html.index("wl-card-header"))
+        self.assertIn(
+            '<label for="animal-box-open" class="wl-fold-title"><span class="h5 wl-card-title" '
+            'role="heading" aria-level="3">Animal</span>',
+            html,
+        )
+        self.assertNotIn('id="animal-box-open" aria-label="Show Animal" checked', html)
+        # Its rows and pencil are still there, for when it's opened.
+        self.assertIn("Show all (2 more)", html)
+        self.assertIn('aria-label="Edit animal"', html)
+        self.assertNotIn("wl-fold-toggle", self.render(card()))
+
     def test_empty_card(self):
         html = self.render({"id": "e", "title": "E", "rows": []})
         self.assertIn("Nothing recorded yet.", html)

@@ -20,3 +20,18 @@
   margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important;
   white-space: nowrap !important; border: 0 !important;
 }
+/* A folded card (#39): only its header shows until it's clicked. The whole header row is the
+   switch's label: the title, an optional note (such as a count) and a chevron at the right that
+   points down while folded and up once open. The switch is a checkbox before the header (checked
+   is open), so it needs no JavaScript. Header buttons show once it's open. */
+.wl-fold-title { display: flex; flex: 1 1 auto; align-items: center; gap: 0.5rem; min-width: 0; margin: 0; cursor: pointer; }
+.wl-fold-note { font-size: 0.875rem; color: var(--bs-secondary-color, #6c757d); }
+.wl-fold-chevron { flex: none; transition: transform 0.15s; }
+.wl-fold-toggle:checked ~ .wl-card-header .wl-fold-chevron { transform: rotate(180deg); }
+.wl-fold-toggle:focus-visible ~ .wl-card-header .wl-fold-title { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; border-radius: 0.125rem; }
+.wl-fold-toggle:not(:checked) ~ :not(.wl-card-header),
+.wl-fold-toggle:not(:checked) ~ .wl-card-header > :not(.wl-fold-title) { display: none !important; }
+.wl-fold-toggle:not(:checked) ~ .wl-card-header { margin-bottom: 0; }
+.wl-ruled-cards .card-body > .wl-fold-toggle:not(:checked) ~ .wl-card-header {
+  margin-bottom: calc(-1 * var(--bs-card-spacer-y, 1rem)); border-bottom: 0;
+}
