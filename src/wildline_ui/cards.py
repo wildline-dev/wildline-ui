@@ -25,6 +25,7 @@ renders the card again (with ``edit["open"]`` to keep it in edit mode after erro
                 "value": None,             # for that template
                 "inputs": [bound_field],   # its inputs while editing; [] keeps it read-only
                 "edit_only": False,        # only while editing, such as "Add phone"
+                "extra": None,             # more for its template, such as a map's points
                 "inline": None,            # while empty, its inputs in view mode with their
                                            # own Save (#51), such as a location picker; see
                                            # inline() below
@@ -116,6 +117,7 @@ class Row:
     related: dict | None = None
     edit_only: bool = False
     inline: dict | None = None
+    extra: dict | None = None
 
     @classmethod
     def coerce(cls, row):
