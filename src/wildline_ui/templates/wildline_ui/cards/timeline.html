@@ -6,7 +6,8 @@
   Each item is a step on a line down the card's left, its dot showing its status. An item with a
   template opens in place (a <details>, so it needs no JavaScript), such as a form to do the task
   right there; an item with a url has an arrow to the page where it's done instead, for pages
-  where bandwidth matters. To add header buttons, extend it and fill the actions block.
+  where bandwidth matters. To add header buttons, extend it and fill the actions block; the footer block goes under
+  the list, such as a form to add a task.
 {% endcomment %}{% load wildline_ui %}
 <section class="card wl-timeline-card" id="{{ card.id }}">
   <div class="card-body">
@@ -37,5 +38,6 @@
     {% else %}
       <p class="wl-object-empty">{{ card.empty_text|default:"Nothing to do yet." }}</p>
     {% endif %}
+    {% block footer %}{% endblock footer %}
   </div>
 </section>

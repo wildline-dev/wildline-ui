@@ -202,7 +202,7 @@ card = {
 }
 ```
 
-An item with a `template` opens in place, such as a form to do the task right there. It's a `<details>`, so it needs no JavaScript; `open` opens it, such as after errors. An item with a `url` shows an arrow to the page where it's done instead, for pages where every byte counts. `status_label` replaces the status's own word ("Done", "To do", "Waiting", "Skipped"). To add header buttons, extend the template and fill its `actions` block.
+An item with a `template` opens in place, such as a form to do the task right there. It's a `<details>`, so it needs no JavaScript; `open` opens it, such as after errors. An item with a `url` shows an arrow to the page where it's done instead, for pages where every byte counts. `status_label` replaces the status's own word ("Done", "To do", "Waiting", "Skipped"). To add header buttons, extend the template and fill its `actions` block; its `footer` block goes under the list, such as a form to add a task.
 
 ## Media and Audio cards
 
