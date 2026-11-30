@@ -6,7 +6,11 @@
   Each item is a step on a line down the card's left, its dot showing its status. An item with a
   template opens in place (a <details>, so it needs no JavaScript), such as a form to do the task
   right there; an item with a url has an arrow to the page where it's done instead, for pages
-  where bandwidth matters. To add header buttons, extend it and fill the actions block; the footer block goes under
+  where bandwidth matters.
+
+  With card.cards, each item is its own collapsible card on the line (#73): its title and status
+  as the header, and its lines, body and template inside. It starts open while it's to do or
+  waiting, and folded to its title once it's done or skipped, unless item.open says otherwise. To add header buttons, extend it and fill the actions block; the footer block goes under
   the list, such as a form to add a task.
 {% endcomment %}{% load wildline_ui %}
 <section class="card wl-timeline-card" id="{{ card.id }}">
@@ -17,11 +21,24 @@
       {% block actions %}{% endblock actions %}
     </div>
     {% if card.items %}
-      <ol class="wl-timeline">
+      <ol class="wl-timeline{% if card.cards %} wl-timeline-cards{% endif %}">
         {% for item in card.items|timeline_items %}
           <li class="wl-timeline-item wl-timeline-{{ item.status }}"{% if item.id %} id="{{ item.id }}"{% endif %}>
             <span class="wl-timeline-dot" aria-hidden="true"></span>
-            {% if item.template %}
+            {% if card.cards %}
+              {% if item.has_panel %}
+                <details class="wl-timeline-details wl-timeline-task"{% if item.expanded %} open{% endif %}>
+                  <summary class="wl-timeline-summary">{% include "wildline_ui/cards/_timeline_title.html" %}</summary>
+                  <div class="wl-timeline-task-body">
+                    {% for line in item.lines %}<span class="wl-timeline-line">{% if line.href %}<a href="{{ line.href }}" hx-boost="false">{{ line.text }}</a>{% else %}{{ line.text|default:line }}{% endif %}</span>{% endfor %}
+                    {% if item.body %}<span class="wl-timeline-body">{{ item.body|linebreaksbr }}</span>{% endif %}
+                    {% if item.template %}<div class="wl-timeline-task-panel">{% include item.template with item=item value=item.value %}</div>{% endif %}
+                  </div>
+                </details>
+              {% else %}
+                <div class="wl-timeline-task wl-timeline-row"><div class="wl-timeline-head">{% include "wildline_ui/cards/_timeline_title.html" %}</div>{% if item.url %}{% include "wildline_ui/cards/_open_arrow.html" with url=item.url label=item.label %}{% endif %}</div>
+              {% endif %}
+            {% elif item.template %}
               <details class="wl-timeline-details"{% if item.open %} open{% endif %}>
                 <summary class="wl-timeline-summary">{% include "wildline_ui/cards/_timeline_head.html" %}</summary>
                 <div class="wl-timeline-panel">{% include item.template with item=item value=item.value %}</div>

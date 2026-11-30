@@ -1,0 +1,4 @@
+{% comment %}
+  A Timeline item's title and status, with its badge (#73), given item: a card's header.
+{% endcomment %}<span class="wl-timeline-title">{{ item.title }}</span>
+<span class="wl-timeline-status">{{ item.status_label }}</span>{% if item.badge %} <span class="wl-backlink-badge">{{ item.badge }}</span>{% endif %}
