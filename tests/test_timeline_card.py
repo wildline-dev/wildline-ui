@@ -1,0 +1,106 @@
+from django.template import Context, Template
+from django.template.loader import render_to_string
+from django.test import SimpleTestCase
+
+from wildline_ui.cards import TimelineItem, timeline_items
+
+
+def card(*items, **extra):
+    return {"id": "report-tasks", "title": "Tasks", "items": list(items), **extra}
+
+
+class TimelineItemTests(SimpleTestCase):
+    def test_status_word_filled_in(self):
+        items = timeline_items(
+            [{"title": "Call", "status": "future"}, {"title": "Text"}]
+        )
+        self.assertEqual([i.status_label for i in items], ["Waiting", "To do"])
+
+    def test_own_status_word_kept(self):
+        item = TimelineItem.coerce(
+            {"title": "Call", "status": "done", "status_label": "Called"}
+        )
+        self.assertEqual(item.status_label, "Called")
+
+    def test_unknown_status_refused(self):
+        with self.assertRaises(ValueError):
+            TimelineItem(status="later")
+
+    def test_objects_coerced_like_dicts(self):
+        class Task:
+            title = "Send the form"
+            status = "skipped"
+            lines = ("Skipped by Sam",)
+
+        item = TimelineItem.coerce(Task())
+        self.assertEqual(
+            (item.title, item.status_label, item.lines),
+            ("Send the form", "Skipped", ["Skipped by Sam"]),
+        )
+
+
+class TimelineCardTests(SimpleTestCase):
+    def render(self, card_):
+        return render_to_string("wildline_ui/cards/timeline.html", {"card": card_})
+
+    def test_items_in_order_with_status_classes(self):
+        html = self.render(
+            card(
+                {
+                    "title": "Take the report",
+                    "status": "done",
+                    "lines": ["Done by Sam"],
+                },
+                {"title": "Call the reporting party", "status": "todo"},
+                {
+                    "title": "Pick up",
+                    "status": "future",
+                    "lines": ["Waiting on: Call the reporting party"],
+                },
+            )
+        )
+        self.assertLess(
+            html.index("Take the report"), html.index("Call the reporting party")
+        )
+        self.assertIn("wl-timeline-done", html)
+        self.assertIn("wl-timeline-future", html)
+        self.assertIn("Waiting on: Call the reporting party", html)
+        self.assertNotIn("<details", html)
+
+    def test_item_with_template_opens_in_place(self):
+        html = self.render(
+            card(
+                {
+                    "title": "Confirm",
+                    "status": "todo",
+                    "template": "wildline_ui/icons/plus.html",
+                    "open": True,
+                }
+            )
+        )
+        self.assertIn('<details class="wl-timeline-details" open>', html)
+        self.assertIn("wl-timeline-panel", html)
+
+    def test_item_with_url_links_out(self):
+        html = self.render(
+            card(
+                {
+                    "title": "Send photos",
+                    "url": "/ABC123/2",
+                    "label": "Open Send photos",
+                }
+            )
+        )
+        self.assertIn('href="/ABC123/2"', html)
+        self.assertIn('aria-label="Open Send photos"', html)
+
+    def test_empty_and_note(self):
+        html = self.render(card(empty_text="No tasks.", note="0 of 0 done"))
+        self.assertIn("No tasks.", html)
+        self.assertIn("0 of 0 done", html)
+
+    def test_assets(self):
+        html = Template("{% load wildline_ui %}{% timeline_card_assets %}").render(
+            Context()
+        )
+        self.assertIn("timeline.css", html)

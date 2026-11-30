@@ -251,3 +251,89 @@ def inline_input(bound_field, form_id=""):
     if form_id:
         attrs["form"] = form_id
     return bound_field.as_widget(attrs=attrs)
+
+
+# The Timeline card (#71): a record's task list, in wildline_ui/cards/timeline.html.
+#
+#     card = {
+#         "id": "report-tasks",
+#         "title": "Tasks",
+#         "note": "2 of 5 done",               # beside the title
+#         "empty_text": "No tasks.",
+#         "items": [
+#             {
+#                 "id": "task-12",             # the item's element id
+#                 "status": "todo",            # done, todo, future or skipped
+#                 "status_label": "",          # instead of its status's own word
+#                 "title": "Call the reporting party",
+#                 "badge": "Public",           # a small label beside the title
+#                 "lines": ["Done Nov 29, 3:10 PM by Sam"],  # muted, under it; or {"text", "href"}
+#                 "body": "",                  # plain text under the lines
+#                 "template": None,            # opens in place: given item and value, such as
+#                 "value": None,               # a form to do it there
+#                 "open": False,               # open it, such as after errors
+#                 "url": "",                   # or an arrow to the page where it's done
+#                 "label": "",                 # the arrow's name for screen readers
+#             },
+#         ],
+#     }
+#
+# Items show in the order given: the view sorts them (done by when, then to do, then future).
+
+TIMELINE_MEDIA = Media(
+    css={
+        "all": [
+            "wildline_ui/css/cards.css",
+            "wildline_ui/css/object-card.css",
+            "wildline_ui/css/timeline.css",
+        ]
+    }
+)
+
+TIMELINE_STATUSES = {
+    "done": "Done",
+    "todo": "To do",
+    "future": "Waiting",
+    "skipped": "Skipped",
+}
+
+
+@dataclass
+class TimelineItem:
+    status: str = "todo"
+    title: str = ""
+    id: str = ""
+    status_label: str = ""
+    badge: str = ""
+    lines: list = field(default_factory=list)
+    body: str = ""
+    template: str | None = None
+    value: object = None
+    open: bool = False
+    url: str = ""
+    label: str = ""
+
+    def __post_init__(self):
+        if self.status not in TIMELINE_STATUSES:
+            raise ValueError(f"A timeline item's status is one of {', '.join(TIMELINE_STATUSES)}.")
+        if not self.status_label:
+            self.status_label = TIMELINE_STATUSES[self.status]
+
+    @classmethod
+    def coerce(cls, item):
+        if isinstance(item, cls):
+            return item
+        get = (
+            item.get
+            if isinstance(item, dict)
+            else lambda name, default: getattr(item, name, default)
+        )
+        values = {f.name: get(f.name, None) for f in fields(cls)}
+        values = {name: value for name, value in values.items() if value is not None}
+        values["lines"] = list(values.get("lines") or ())
+        return cls(**values)
+
+
+def timeline_items(items):
+    """A Timeline card's items as TimelineItems, with each status's word filled in."""
+    return [TimelineItem.coerce(item) for item in items or ()]
