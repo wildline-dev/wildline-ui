@@ -44,18 +44,31 @@ def card(**edit):
 class PartsTests(SimpleTestCase):
     def test_split_keeps_order(self):
         split = parts(card()["rows"])
-        self.assertEqual([r.label for r in split.shown], ["Species", "ID"])
-        self.assertEqual([r.label for r in split.folded], ["Notes", "Band"])
+        # Empty rows show with the rest; only hidden ones fold under "Show all" (#68).
+        self.assertEqual([r.label for r in split.shown], ["Species", "Notes", "ID"])
+        self.assertEqual([r.label for r in split.folded], ["Band"])
         # Editing: every row with inputs, and read-only rows with a value.
         self.assertEqual(
             [r.label for r in split.editing],
             ["Species", "Notes", "Band", "ID", "Add tag"],
         )
-        # Hidden and empty rows stay under "Show all" while editing too (#64).
+        # Hidden rows stay under "Show all" while editing too (#64); empty ones show (#68).
         self.assertEqual(
-            [r.label for r in split.editing_shown], ["Species", "ID", "Add tag"]
+            [r.label for r in split.editing_shown], ["Species", "Notes", "ID", "Add tag"]
         )
-        self.assertEqual([r.label for r in split.editing_folded], ["Notes", "Band"])
+        self.assertEqual([r.label for r in split.editing_folded], ["Band"])
+
+    def test_empty_read_only_row_shows_while_editing(self):
+        # It shows in view mode, so it stays while editing, unless it's hidden (#68).
+        split = parts(
+            [
+                {"label": "Created by", "text": ""},
+                {"label": "Fax", "text": "", "hidden": True},
+            ]
+        )
+        self.assertEqual([r.label for r in split.shown], ["Created by"])
+        self.assertEqual([r.label for r in split.editing], ["Created by"])
+        self.assertEqual([r.label for r in split.editing_shown], ["Created by"])
 
     def test_inputs_that_need_filling_in_dont_fold(self):
         # A required input, or one with errors, can't hide under "Show all" (#64).
@@ -65,6 +78,7 @@ class PartsTests(SimpleTestCase):
             {"label": "Species", "text": "", "hidden": True, "inputs": [form["species"]]},
             {"label": "Notes", "text": "", "inputs": [form["notes"]]},
         ]
+        rows[1]["hidden"] = True
         split = parts(rows)
         self.assertEqual([r.label for r in split.editing_shown], ["Species"])
         self.assertEqual([r.label for r in split.editing_folded], ["Notes"])
@@ -73,7 +87,7 @@ class PartsTests(SimpleTestCase):
         # Such as media with no files yet: its add tile shows while editing (#64).
         split = parts([{"label": "Files", "text": "", "edit_template": "files.html"}])
         self.assertEqual([r.label for r in split.editing], ["Files"])
-        self.assertEqual([r.label for r in split.editing_folded], ["Files"])
+        self.assertEqual([r.label for r in split.editing_shown], ["Files"])
 
     def test_extra_reaches_the_row(self):
         # More for a custom template, such as a map's dots (#58).
@@ -88,7 +102,8 @@ class PartsTests(SimpleTestCase):
         self.assertEqual(
             (row.label, row.text, row.inputs, row.hidden), ("Name", "", [], False)
         )
-        self.assertTrue(row.folded)
+        self.assertTrue(row.empty)
+        self.assertFalse(row.folded)
 
 
 class PinForm(forms.Form):
@@ -160,20 +175,39 @@ class TemplateTests(SimpleTestCase):
         html = self.render(card())
         self.assertIn('<h3 class="h5 wl-card-title">Animal</h3>', html)
         self.assertIn('<dt title="What kind">Species</dt>', html)
-        self.assertIn("Show all (2 more)", html)
+        self.assertIn("Show all (1 more)", html)
         # The footer's label comes after the folded rows, so it stays at the bottom (#47).
         self.assertLess(
-            html.index('class="wl-object-more"'), html.index('class="wl-object-footer"')
+            html.index('class="wl-object-more'), html.index('class="wl-object-footer"')
         )
         self.assertIn('class="wl-more-toggle', html)
         self.assertIn("Not answered", html)
         self.assertNotIn("<script", html)
+
+    def test_empty_rows_show_before_show_all(self):
+        # Notes is empty, not hidden: "Not answered" in the main rows, not under "Show all" (#68).
+        html = self.render(card())
+        view = html[html.index('class="wl-object-view"'):html.index('class="wl-object-form"')]
+        self.assertLess(view.index("Not answered"), view.index('class="wl-object-more'))
+
+    def test_empty_read_only_row_while_editing(self):
+        data = card()
+        data["rows"] = [{"label": "Created by", "text": ""}]
+        html = self.render(data)
+        form = html[html.index('class="wl-object-form"'):]
+        self.assertIn("Created by", form)
+        self.assertIn("Not answered", form)
 
     def test_rows_under_show_all_carry_on_the_stripes(self):
         # Striped rows (#67): the folded rows after an odd number of shown ones are marked, so
         # every other row stays shaded across "Show all".
         data = card()
         data["edit"] = None
+        data["rows"] = [
+            {"label": "Species", "text": "Gull"},
+            {"label": "Notes", "text": ""},  # empty rows count: they show (#68)
+            {"label": "Band", "text": "A12", "hidden": True},
+        ]
         self.assertNotIn("wl-rows-after-odd", self.render(data))
         data["rows"] = [
             {"label": "Species", "text": "Gull"},
@@ -197,7 +231,7 @@ class TemplateTests(SimpleTestCase):
         html = self.render(card())
         form = html[html.index('class="wl-object-form"'):]
         self.assertIn('id="animal-box-more-editing"', form)
-        self.assertIn("Show all (2 more)", form)
+        self.assertIn("Show all (1 more)", form)
         self.assertLess(form.index('placeholder="Species"'), form.index('class="wl-object-more'))
         self.assertLess(form.index('class="wl-object-more'), form.index("A12"))
 
@@ -277,7 +311,7 @@ class TemplateTests(SimpleTestCase):
         )
         self.assertNotIn('id="animal-box-open" aria-label="Show Animal" checked', html)
         # Its rows and pencil are still there, for when it's opened.
-        self.assertIn("Show all (2 more)", html)
+        self.assertIn("Show all (1 more)", html)
         self.assertIn('aria-label="Edit animal"', html)
         self.assertNotIn("wl-fold-toggle", self.render(card()))
 
