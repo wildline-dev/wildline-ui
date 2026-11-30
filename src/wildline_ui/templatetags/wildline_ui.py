@@ -8,7 +8,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from .. import cards
-from ..cards import OBJECT_CARD_MEDIA
+from ..cards import OBJECT_CARD_MEDIA, TIMELINE_MEDIA
 from ..location import Location
 from ..location import legend as location_legend
 from ..location import points as location_points
@@ -94,6 +94,18 @@ def object_card_input(bound_field, form_id=""):
     """A form field's input alone, small, for editing a value in its row of an Object card.
     With a form id, such as a page-wide edit form's (#52), it belongs to that form."""
     return cards.inline_input(bound_field, form_id)
+
+
+@register.filter
+def timeline_items(items):
+    """A Timeline card's items (#71), as wildline_ui.cards.TimelineItem."""
+    return cards.timeline_items(items)
+
+
+@register.simple_tag
+def timeline_card_assets():
+    """The Timeline card's stylesheets (#71)."""
+    return TIMELINE_MEDIA.render()
 
 
 @register.filter

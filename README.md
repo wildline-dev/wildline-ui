@@ -179,6 +179,31 @@ An item's `media`, a list of Media card items (see below), shows under its summa
 
 Records with no page of their own, such as a contact's phone numbers, can be changed on the card instead. The card's `edit` puts a pencil in the header, which shows a pencil on each item with an `edit` and a full-width button for the card's `add` ("Add record"). Each opens its form in place with all its fields, and saving collapses it again. They are dicts like the Object card's `edit`, with the bound fields in `inputs` (an item's can add `remove`, a Remove button); the view saves each form. No JavaScript is needed: the pencils and the add button are checkboxes.
 
+## Timeline card
+
+For a record's task list: each task is a step on a line down the card, its dot showing whether it's done, to do, waiting on another task, or skipped. The view builds the dict and sorts the items; see `wildline_ui/cards.py` for every key:
+
+```django
+{% load wildline_ui %}
+{% timeline_card_assets %}
+{% include "wildline_ui/cards/timeline.html" with card=card %}
+```
+
+```python
+card = {
+    "id": "report-tasks",
+    "title": "Tasks",
+    "note": "1 of 3 done",
+    "items": [
+        {"status": "done", "title": "Take the report", "lines": ["Done Nov 29, 3:10 PM by Sam"]},
+        {"status": "todo", "title": "Text the reporting party", "template": "tasks/_text.html", "value": form},
+        {"status": "future", "title": "Pick up the seal", "lines": ["Waiting on: Text the reporting party"]},
+    ],
+}
+```
+
+An item with a `template` opens in place, such as a form to do the task right there. It's a `<details>`, so it needs no JavaScript; `open` opens it, such as after errors. An item with a `url` shows an arrow to the page where it's done instead, for pages where every byte counts. `status_label` replaces the status's own word ("Done", "To do", "Waiting", "Skipped"). To add header buttons, extend the template and fill its `actions` block; its `footer` block goes under the list, such as a form to add a task.
+
 ## Media and Audio cards
 
 For a record's photos, videos and recordings. The cards take a list of item dicts that the view builds (see `wildline_ui/media.py`):

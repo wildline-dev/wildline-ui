@@ -1,0 +1,43 @@
+{% comment %}
+  The Timeline card (#71): a record's task list, done tasks first, then what's to do, then what's
+  waiting on something else. Include it with card, a dict the view builds (see
+  wildline_ui/cards.py). Load its CSS with {% timeline_card_assets %}.
+
+  Each item is a step on a line down the card's left, its dot showing its status. An item with a
+  template opens in place (a <details>, so it needs no JavaScript), such as a form to do the task
+  right there; an item with a url has an arrow to the page where it's done instead, for pages
+  where bandwidth matters. To add header buttons, extend it and fill the actions block; the footer block goes under
+  the list, such as a form to add a task.
+{% endcomment %}{% load wildline_ui %}
+<section class="card wl-timeline-card" id="{{ card.id }}">
+  <div class="card-body">
+    <div class="wl-card-header">
+      <h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
+      {% if card.note %}<span class="wl-timeline-note">{{ card.note }}</span>{% endif %}
+      {% block actions %}{% endblock actions %}
+    </div>
+    {% if card.items %}
+      <ol class="wl-timeline">
+        {% for item in card.items|timeline_items %}
+          <li class="wl-timeline-item wl-timeline-{{ item.status }}"{% if item.id %} id="{{ item.id }}"{% endif %}>
+            <span class="wl-timeline-dot" aria-hidden="true"></span>
+            {% if item.template %}
+              <details class="wl-timeline-details"{% if item.open %} open{% endif %}>
+                <summary class="wl-timeline-summary">{% include "wildline_ui/cards/_timeline_head.html" %}</summary>
+                <div class="wl-timeline-panel">{% include item.template with item=item value=item.value %}</div>
+              </details>
+            {% else %}
+              <div class="wl-timeline-row">
+                <div class="wl-timeline-head">{% include "wildline_ui/cards/_timeline_head.html" %}</div>
+                {% if item.url %}{% include "wildline_ui/cards/_open_arrow.html" with url=item.url label=item.label %}{% endif %}
+              </div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="wl-object-empty">{{ card.empty_text|default:"Nothing to do yet." }}</p>
+    {% endif %}
+    {% block footer %}{% endblock footer %}
+  </div>
+</section>
