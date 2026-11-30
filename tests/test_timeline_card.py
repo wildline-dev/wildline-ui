@@ -99,6 +99,41 @@ class TimelineCardTests(SimpleTestCase):
         self.assertIn("No tasks.", html)
         self.assertIn("0 of 0 done", html)
 
+    def test_cards_style_folds_finished_items(self):
+        """#73: each item is its own card, folded to its title once it's done or skipped."""
+        html = self.render(
+            card(
+                {
+                    "title": "Take the report",
+                    "status": "done",
+                    "lines": ["Done by Sam"],
+                },
+                {
+                    "title": "Call",
+                    "status": "todo",
+                    "template": "wildline_ui/icons/plus.html",
+                },
+                {"title": "Pick up", "status": "future", "lines": ["Waiting on: Call"]},
+                {"title": "Old", "status": "skipped"},
+                cards=True,
+            )
+        )
+        self.assertIn('class="wl-timeline wl-timeline-cards"', html)
+        done, todo, future = html.split(
+            '<details class="wl-timeline-details wl-timeline-task"'
+        )[1:]
+        self.assertTrue(done.startswith(">"))  # folded
+        self.assertIn("Done by Sam", done)
+        self.assertTrue(todo.startswith(" open>") and "wl-timeline-task-panel" in todo)
+        self.assertTrue(future.startswith(" open>"))
+        # Nothing under its title: a plain card, nothing to open.
+        self.assertIn('<div class="wl-timeline-task wl-timeline-row">', html)
+
+    def test_cards_style_open_overrides(self):
+        item = TimelineItem(status="done", title="Call", lines=["x"], open=True)
+        self.assertTrue(item.expanded)
+        self.assertFalse(TimelineItem(status="todo", open=False).expanded)
+
     def test_assets(self):
         html = Template("{% load wildline_ui %}{% timeline_card_assets %}").render(
             Context()

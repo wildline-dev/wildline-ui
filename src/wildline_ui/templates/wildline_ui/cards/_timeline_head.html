@@ -1,6 +1,4 @@
 {% comment %}
   A Timeline item's title, status and lines (#71), given item.
-{% endcomment %}<span class="wl-timeline-title">{{ item.title }}</span>
-<span class="wl-timeline-status">{{ item.status_label }}</span>{% if item.badge %} <span class="wl-backlink-badge">{{ item.badge }}</span>{% endif %}
-{% for line in item.lines %}<span class="wl-timeline-line">{% if line.href %}<a href="{{ line.href }}" hx-boost="false">{{ line.text }}</a>{% else %}{{ line.text|default:line }}{% endif %}</span>{% endfor %}
+{% endcomment %}{% include "wildline_ui/cards/_timeline_title.html" %}{% for line in item.lines %}<span class="wl-timeline-line">{% if line.href %}<a href="{{ line.href }}" hx-boost="false">{{ line.text }}</a>{% else %}{{ line.text|default:line }}{% endif %}</span>{% endfor %}
 {% if item.body %}<span class="wl-timeline-body">{{ item.body|linebreaksbr }}</span>{% endif %}

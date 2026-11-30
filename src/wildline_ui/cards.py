@@ -309,9 +309,22 @@ class TimelineItem:
     body: str = ""
     template: str | None = None
     value: object = None
-    open: bool = False
+    # Whether it starts open. Left None, a card (the cards style, #73) is open while it's to do
+    # or waiting, and folded to its title once it's done or skipped.
+    open: bool | None = None
     url: str = ""
     label: str = ""
+
+    @property
+    def expanded(self):
+        if self.open is not None:
+            return self.open
+        return self.status in ("todo", "future")
+
+    @property
+    def has_panel(self):
+        """Whether there's anything under its title, for the cards style."""
+        return bool(self.lines or self.body or self.template)
 
     def __post_init__(self):
         if self.status not in TIMELINE_STATUSES:

@@ -41,3 +41,18 @@
 .wl-timeline-details[open] > .wl-timeline-summary::after { transform: rotate(225deg); top: 0.65rem; }
 .wl-timeline-summary:focus-visible { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; border-radius: 0.125rem; }
 .wl-timeline-panel { margin-top: 0.5rem; padding: 0.75rem; border-radius: var(--bs-border-radius, 0.375rem); background-color: var(--bs-tertiary-bg, #f8f9fa); }
+/* The cards style (#73): each item is a bordered card on the line, its header the summary. A
+   folded one is just its title. */
+.wl-timeline-cards .wl-timeline-dot { top: 0.65rem; }
+.wl-timeline-cards .wl-timeline-item:not(:last-child)::before { top: 1.55rem; }
+.wl-timeline-task {
+  border: 1px solid var(--bs-border-color, #dee2e6); border-radius: var(--bs-border-radius, 0.375rem);
+  background: var(--bs-body-bg, #fff); padding: 0.5rem 0.75rem;
+}
+.wl-timeline-todo > .wl-timeline-task { border-color: var(--bs-primary-border-subtle, #9ec5fe); }
+.wl-timeline-done > .wl-timeline-task, .wl-timeline-skipped > .wl-timeline-task { background: var(--bs-tertiary-bg, #f8f9fa); }
+.wl-timeline-task[open] > .wl-timeline-summary { padding-bottom: 0.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--bs-border-color, #dee2e6); }
+.wl-timeline-task .wl-timeline-summary::after { top: 0.4rem; }
+.wl-timeline-task[open] > .wl-timeline-summary::after { top: 0.6rem; }
+.wl-timeline-task-panel { margin-top: 0.5rem; }
+.wl-timeline-task-body > .wl-timeline-task-panel:first-child { margin-top: 0; }
