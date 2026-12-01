@@ -324,6 +324,10 @@ class TimelineItem:
     # The cards style's colour (#79): a Bootstrap colour name (primary, success, danger,
     # secondary, warning, info) for its dot, border and header, such as who it's for.
     tone: str = ""
+    # When it happened, for the cards style (#79): short, beside its dot ("7:34am", or
+    # "Dec 1\n7:34am" on two lines), and in full for a tooltip and screen readers.
+    when: str = ""
+    when_label: str = ""
 
     @property
     def expanded(self):

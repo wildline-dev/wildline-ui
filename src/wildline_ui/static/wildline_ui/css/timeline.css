@@ -75,3 +75,28 @@
 [class*="wl-tone-"] > .wl-task-card .wl-card-header { border-bottom-color: var(--wl-tone-border); }
 [class*="wl-tone-"] > .wl-task-card .wl-card-footer { border-top-color: var(--wl-tone-border); }
 [class*="wl-tone-"] > .wl-task-card .wl-fold-note { color: var(--wl-tone-text); }
+/* When it happened (#79). On a card wide enough, a short stamp under each dot, in a wider gutter,
+   masking the line behind it. On a narrower one there's no room: the dot is the label of a
+   checkbox, and tapping it shows the full time in a tooltip beside it. */
+.wl-timeline-cards { container-type: inline-size; }
+.wl-timeline-when { display: none; }
+.wl-timeline-tip {
+  display: none; position: absolute; z-index: 5; left: 1.6rem; top: 0.6rem; padding: 0.25rem 0.5rem;
+  font-size: 0.75rem; white-space: nowrap; border-radius: var(--bs-border-radius, 0.375rem);
+  background: var(--bs-emphasis-color, #212529); color: var(--bs-body-bg, #fff); box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+}
+label.wl-timeline-dot { cursor: pointer; margin: 0; }
+.wl-when-toggle:checked ~ .wl-timeline-tip { display: block; }
+.wl-when-toggle:focus-visible ~ .wl-timeline-dot { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
+@container (min-width: 32rem) {
+  .wl-timeline-cards > .wl-timeline-item { padding-left: 3.75rem; }
+  .wl-timeline-cards > .wl-timeline-item > .wl-timeline-dot { left: 1.0625rem; }
+  .wl-timeline-cards > .wl-timeline-item:not(:last-child)::before { left: 1.5625rem; }
+  .wl-timeline-when {
+    display: block; position: absolute; left: 0; width: 3.25rem; top: 2.2rem; padding: 0.125rem 0;
+    text-align: center; font-size: 0.6875rem; line-height: 1.25; color: var(--bs-secondary-color, #6c757d);
+    background: var(--bs-body-bg, #fff);
+  }
+  label.wl-timeline-dot { cursor: default; }
+  .wl-when-toggle:checked ~ .wl-timeline-tip { display: none; }
+}

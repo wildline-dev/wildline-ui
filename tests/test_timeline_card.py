@@ -173,6 +173,30 @@ class TimelineCardTests(SimpleTestCase):
         with self.assertRaises(ValueError):
             TimelineItem(tone="green")
 
+    def test_cards_style_when(self):
+        """#79: when it happened, beside its dot, and in a tooltip from tapping the dot."""
+        html = self.render(
+            card(
+                {
+                    "id": "task-1",
+                    "title": "Call",
+                    "status": "done",
+                    "when": "Dec 1\n7:34am",
+                    "when_label": "Completed December 1, 2026 at 7:34am",
+                },
+                {"title": "Later", "status": "future"},
+                cards=True,
+            )
+        )
+        self.assertIn('<label for="task-1-when" class="wl-timeline-dot"', html)
+        self.assertIn('<span class="wl-timeline-when" aria-hidden="true">Dec 1<br>7:34am</span>', html)
+        self.assertIn(
+            '<span class="wl-timeline-tip" aria-hidden="true">Completed December 1, 2026 at 7:34am</span>',
+            html,
+        )
+        # Nothing has happened to a waiting one yet: a plain dot.
+        self.assertEqual(html.count('<span class="wl-timeline-dot" aria-hidden="true">'), 1)
+
     def test_footer_alone_makes_a_panel(self):
         self.assertTrue(TimelineItem(status="done", footer="Done").has_panel)
         self.assertFalse(TimelineItem(status="done").has_panel)

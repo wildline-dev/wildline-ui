@@ -14,7 +14,9 @@
   at its foot. It folds with the same chevron as a folded card (#39): open while it's to do or
   waiting, folded to its header once it's done or skipped, unless item.open says otherwise.
   item.tone, a Bootstrap colour such as "success", colours its dot, border and header (#79), such
-  as for who it's for.
+  as for who it's for. item.when, a short time such as "7:34am" or "Dec 1\n7:34am", shows beside
+  the dot when the card is wide enough; on a narrower one, tapping the dot shows item.when_label
+  (such as "Completed December 1, 2026 at 7:34am") in a tooltip (#79).
 
   To add header buttons, extend it and fill the actions block; the footer block goes under the
   list, such as a form to add a task.
@@ -37,7 +39,15 @@
       <ol class="wl-timeline wl-timeline-cards wl-ruled-cards">
         {% for item in card.items|timeline_items %}{% with n=forloop.counter|stringformat:"d" %}{% with auto_id=card.id|add:"-item-"|add:n %}{% with fold_id=item.id|default:auto_id %}
           <li class="wl-timeline-item wl-timeline-{{ item.status }}{% if item.tone %} wl-tone-{{ item.tone }}{% endif %}">
-          <span class="wl-timeline-dot" aria-hidden="true"></span>
+          {% if item.when %}
+            {# When it happened (#79): beside the dot on a wide card; on a narrow one, tapping the dot shows it (a checkbox, so no JavaScript). #}
+            <input type="checkbox" class="wl-when-toggle wl-visually-hidden" id="{{ fold_id }}-when" aria-label="When: {{ item.when_label|default:item.when }}">
+            <label for="{{ fold_id }}-when" class="wl-timeline-dot" title="{{ item.when_label|default:item.when }}" aria-hidden="true"></label>
+            <span class="wl-timeline-when" aria-hidden="true">{{ item.when|linebreaksbr }}</span>
+            <span class="wl-timeline-tip" aria-hidden="true">{{ item.when_label|default:item.when }}</span>
+          {% else %}
+            <span class="wl-timeline-dot" aria-hidden="true"></span>
+          {% endif %}
           <section class="card wl-task-card wl-task-{{ item.status }}"{% if item.id %} id="{{ item.id }}"{% endif %}>
             <div class="card-body">
               {% if item.has_panel %}
