@@ -299,6 +299,9 @@ TIMELINE_STATUSES = {
 }
 
 
+TIMELINE_TONES = ("primary", "success", "danger", "secondary", "warning", "info")
+
+
 @dataclass
 class TimelineItem:
     status: str = "todo"
@@ -318,6 +321,13 @@ class TimelineItem:
     # The cards style's footer (#75): text under a line at the card's foot, such as who did it
     # and when.
     footer: str = ""
+    # The cards style's colour (#79): a Bootstrap colour name (primary, success, danger,
+    # secondary, warning, info) for its dot, border and header, such as who it's for.
+    tone: str = ""
+    # When it happened, for the cards style (#79): short, beside its dot ("7:34am", or
+    # "Dec 1\n7:34am" on two lines), and in full for a tooltip and screen readers.
+    when: str = ""
+    when_label: str = ""
 
     @property
     def expanded(self):
@@ -333,6 +343,8 @@ class TimelineItem:
     def __post_init__(self):
         if self.status not in TIMELINE_STATUSES:
             raise ValueError(f"A timeline item's status is one of {', '.join(TIMELINE_STATUSES)}.")
+        if self.tone and self.tone not in TIMELINE_TONES:
+            raise ValueError(f"A timeline item's tone is one of {', '.join(TIMELINE_TONES)}.")
         if not self.status_label:
             self.status_label = TIMELINE_STATUSES[self.status]
 

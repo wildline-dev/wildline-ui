@@ -140,9 +140,9 @@ class TimelineCardTests(SimpleTestCase):
                 cards=True,
             )
         )
-        self.assertNotIn("<ol", html)
-        self.assertNotIn("wl-timeline-dot", html)
-        self.assertIn('class="wl-task-cards wl-ruled-cards"', html)
+        # On the line, each beside its dot (#79).
+        self.assertIn('class="wl-timeline wl-timeline-cards wl-ruled-cards"', html)
+        self.assertEqual(html.count('class="wl-timeline-dot"'), 4)
         self.assertEqual(html.count('class="card wl-task-card'), 4)
         done, todo, future = html.split('class="wl-fold-toggle wl-visually-hidden"')[1:]
         # Folded once it's done; its footer under a line.
@@ -163,6 +163,39 @@ class TimelineCardTests(SimpleTestCase):
         self.assertIn(
             '<span class="h5 wl-card-title" role="heading" aria-level="4">Old</span>', html
         )
+
+    def test_cards_style_tone(self):
+        """#79: a tone colours the item's dot, border and header."""
+        html = self.render(
+            card({"title": "Send photos", "tone": "success", "footer": "x"}, cards=True)
+        )
+        self.assertIn('class="wl-timeline-item wl-timeline-todo wl-tone-success"', html)
+        with self.assertRaises(ValueError):
+            TimelineItem(tone="green")
+
+    def test_cards_style_when(self):
+        """#79: when it happened, beside its dot, and in a tooltip from tapping the dot."""
+        html = self.render(
+            card(
+                {
+                    "id": "task-1",
+                    "title": "Call",
+                    "status": "done",
+                    "when": "Dec 1\n7:34am",
+                    "when_label": "Completed December 1, 2026 at 7:34am",
+                },
+                {"title": "Later", "status": "future"},
+                cards=True,
+            )
+        )
+        self.assertIn('<label for="task-1-when" class="wl-timeline-dot"', html)
+        self.assertIn('<span class="wl-timeline-when" aria-hidden="true">Dec 1<br>7:34am</span>', html)
+        self.assertIn(
+            '<span class="wl-timeline-tip" aria-hidden="true">Completed December 1, 2026 at 7:34am</span>',
+            html,
+        )
+        # Nothing has happened to a waiting one yet: a plain dot.
+        self.assertEqual(html.count('<span class="wl-timeline-dot" aria-hidden="true">'), 1)
 
     def test_footer_alone_makes_a_panel(self):
         self.assertTrue(TimelineItem(status="done", footer="Done").has_panel)
