@@ -315,6 +315,9 @@ class TimelineItem:
     open: bool | None = None
     url: str = ""
     label: str = ""
+    # The cards style's footer (#75): text under a line at the card's foot, such as who did it
+    # and when.
+    footer: str = ""
 
     @property
     def expanded(self):
@@ -325,7 +328,7 @@ class TimelineItem:
     @property
     def has_panel(self):
         """Whether there's anything under its title, for the cards style."""
-        return bool(self.lines or self.body or self.template)
+        return bool(self.lines or self.body or self.template or self.footer)
 
     def __post_init__(self):
         if self.status not in TIMELINE_STATUSES:
