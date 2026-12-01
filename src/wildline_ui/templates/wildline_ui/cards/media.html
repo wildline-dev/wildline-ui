@@ -11,13 +11,17 @@
   the grid ends with an add tile the size of a thumbnail, outlined like a photo not yet
   uploaded. Choosing files with it uploads them. Without edit, Remove buttons always show.
   With edit.scope it follows the page's shared edit switch instead of a pencil (#52).
+
+  With collapsed it's folded to its header (#39, #83), its count beside the chevron: clicking
+  the title opens it.
 {% endcomment %}
 {% with card_id=card_id|default:"media" %}
-<section class="card wl-media-card{% if edit.scope %} wl-scoped{% endif %}" id="{{ card_id }}">
+<section class="card wl-media-card{% if collapsed %} wl-collapsed-card{% endif %}{% if edit.scope %} wl-scoped{% endif %}" id="{{ card_id }}">
   <div class="card-body">
+    {% if collapsed %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card_id title=title|default:"Media" %}{% endif %}
     {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card_id %}{% endif %}
     <div class="wl-card-header">
-      <h3 class="h5 wl-card-title">{% block title %}{{ title|default:"Media" }}{% endblock title %}</h3>
+      {% if collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card_id title=title|default:"Media" note=items|length|default:"" %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ title|default:"Media" }}{% endblock title %}</h3>{% endif %}
       {% block actions %}{% endblock actions %}
       {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_button.html" with id=card_id %}{% endif %}
     </div>

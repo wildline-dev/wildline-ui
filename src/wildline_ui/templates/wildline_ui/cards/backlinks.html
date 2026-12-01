@@ -15,13 +15,17 @@
   An item's media (wildline-ui#48), such as a call's recording, shows under its summary as in
   the Media card: recordings as players, photos and videos as thumbnails that open full screen.
   The page then needs {% media_viewer_assets %} too.
+
+  With card.collapsed it's folded to its header (#39, #83), its count beside the chevron, as
+  the Object card is: clicking the title opens it.
 {% endcomment %}{% load wildline_ui %}{% with edit=card.edit add=card.add %}
-<section class="card wl-backlinks-card{% if edit.scope %} wl-scoped{% endif %}" id="{{ card.id }}">
+<section class="card wl-backlinks-card{% if card.collapsed %} wl-collapsed-card{% endif %}{% if edit.scope %} wl-scoped{% endif %}" id="{{ card.id }}">
   <div class="card-body">
+    {% if card.collapsed %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card.id title=card.title %}{% endif %}
     {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card.id %}{% endif %}
     <div class="wl-card-header">
-      <h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
-      {% if card.items %}<span class="wl-backlinks-count">{{ card.items|length }}</span>{% endif %}
+      {% if card.collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card.id title=card.title note=card.items|length|default:"" %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
+      {% if card.items %}<span class="wl-backlinks-count">{{ card.items|length }}</span>{% endif %}{% endif %}
       {% block actions %}{% endblock actions %}
       {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
     </div>

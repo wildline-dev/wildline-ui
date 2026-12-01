@@ -44,16 +44,20 @@
 .wl-fold-chevron { flex: none; transition: transform 0.15s; }
 .wl-fold-toggle:checked ~ .wl-card-header .wl-fold-chevron { transform: rotate(180deg); }
 .wl-fold-toggle:focus-visible ~ .wl-card-header .wl-fold-title { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; border-radius: 0.125rem; }
-.wl-fold-toggle:not(:checked) ~ :not(.wl-card-header),
-.wl-fold-toggle:not(:checked) ~ .wl-card-header > :not(.wl-fold-title) { display: none !important; }
-.wl-fold-toggle:not(:checked) ~ .wl-card-header { margin-bottom: 0; }
-.wl-ruled-cards .card-body > .wl-fold-toggle:not(:checked) ~ .wl-card-header {
+/* While the page's shared edit switch is on (#52), a folded card (.wl-collapsed-card) shows open,
+   without its chevron, so its inputs can be seen and filled in (#83). :where() keeps these rules'
+   specificity as it was, so the ruled style's folded header below still wins. */
+.wl-fold-toggle:not(:checked):not(:where(.wl-scope-toggle:checked ~ .wl-collapsed-card *, .wl-scope-toggle:checked ~ * .wl-collapsed-card *)) ~ :not(.wl-card-header),
+.wl-fold-toggle:not(:checked):not(:where(.wl-scope-toggle:checked ~ .wl-collapsed-card *, .wl-scope-toggle:checked ~ * .wl-collapsed-card *)) ~ .wl-card-header > :not(.wl-fold-title) { display: none !important; }
+.wl-fold-toggle:not(:checked):not(:where(.wl-scope-toggle:checked ~ .wl-collapsed-card *, .wl-scope-toggle:checked ~ * .wl-collapsed-card *)) ~ .wl-card-header { margin-bottom: 0; }
+.wl-scope-toggle:checked ~ .wl-collapsed-card .wl-fold-chevron, .wl-scope-toggle:checked ~ * .wl-collapsed-card .wl-fold-chevron { display: none; }
+.wl-ruled-cards .card-body > .wl-fold-toggle:not(:checked):not(:where(.wl-scope-toggle:checked ~ .wl-collapsed-card *, .wl-scope-toggle:checked ~ * .wl-collapsed-card *)) ~ .wl-card-header {
   margin-bottom: calc(-1 * var(--bs-card-spacer-y, 1rem)); border-bottom: 0;
 }
 /* Something tied to a map's dot (#51), such as a photo's thumbnail, while either is hovered. */
 .wl-point-highlight { outline: 3px solid #212529; outline-offset: 2px; border-radius: var(--bs-border-radius, 0.375rem); }
 /* A folded ruled header (#75) rounds all its corners, as it's the whole card. */
-.wl-ruled-cards .card-body > .wl-fold-toggle:not(:checked) ~ .wl-card-header { border-radius: var(--bs-card-inner-border-radius, calc(0.375rem - 1px)); }
+.wl-ruled-cards .card-body > .wl-fold-toggle:not(:checked):not(:where(.wl-scope-toggle:checked ~ .wl-collapsed-card *, .wl-scope-toggle:checked ~ * .wl-collapsed-card *)) ~ .wl-card-header { border-radius: var(--bs-card-inner-border-radius, calc(0.375rem - 1px)); }
 /* A small grey tag beside a card's title (#75), such as who does a task: "Public". */
 .wl-card-badge {
   flex: none; font-size: 0.6875rem; font-weight: 500; line-height: 1; padding: 0.2em 0.45em; letter-spacing: 0.02em;

@@ -2,13 +2,15 @@
   The Location card (#3). Include it with location (a Location or None), and optionally
   points (location tuples to show), legend (the legend's words, such as
   {"location": "Report location"}), title, empty_text and field (a LocationPickerField's
-  bound field, to show the picker). To add header buttons or wrap the picker in your own form, make a
+  bound field, to show the picker). With collapsed (and card_id, which it needs then) it's folded
+  to its header (#39, #83): clicking the title opens it, and its map sizes itself as it shows. To add header buttons or wrap the picker in your own form, make a
   template that extends this one and fills the actions and editor blocks.
 {% endcomment %}
-<section class="card wl-location-card">
+<section class="card wl-location-card{% if collapsed %} wl-collapsed-card{% endif %}"{% if card_id %} id="{{ card_id }}"{% endif %}>
   <div class="card-body">
+    {% if collapsed %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card_id title=title|default:"Location" %}{% endif %}
     <div class="wl-card-header">
-      <h3 class="h5 wl-card-title">{% block title %}{{ title|default:"Location" }}{% endblock title %}</h3>
+      {% if collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card_id title=title|default:"Location" %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ title|default:"Location" }}{% endblock title %}</h3>{% endif %}
       {% block actions %}{% endblock actions %}
     </div>
     {% block display %}
