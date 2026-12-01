@@ -12,14 +12,19 @@
   as the header, and its lines, body and template inside. It starts open while it's to do or
   waiting, and folded to its title once it's done or skipped, unless item.open says otherwise. To add header buttons, extend it and fill the actions block; the footer block goes under
   the list, such as a form to add a task.
+
+  A card with no title or note has no header (#76), just its timeline, such as the public site's
+  task list, whose page already says what it is.
 {% endcomment %}{% load wildline_ui %}
 <section class="card wl-timeline-card" id="{{ card.id }}">
   <div class="card-body">
-    <div class="wl-card-header">
-      <h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
-      {% if card.note %}<span class="wl-timeline-note">{{ card.note }}</span>{% endif %}
-      {% block actions %}{% endblock actions %}
-    </div>
+    {% if card.title or card.note %}
+      <div class="wl-card-header">
+        <h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
+        {% if card.note %}<span class="wl-timeline-note">{{ card.note }}</span>{% endif %}
+        {% block actions %}{% endblock actions %}
+      </div>
+    {% endif %}
     {% if card.items %}
       <ol class="wl-timeline{% if card.cards %} wl-timeline-cards{% endif %}">
         {% for item in card.items|timeline_items %}

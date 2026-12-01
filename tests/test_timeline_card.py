@@ -67,6 +67,17 @@ class TimelineCardTests(SimpleTestCase):
         self.assertIn("Waiting on: Call the reporting party", html)
         self.assertNotIn("<details", html)
 
+    def test_header_by_default(self):
+        html = self.render(card({"title": "Call", "status": "todo"}))
+        self.assertIn("wl-card-header", html)
+        self.assertIn(">Tasks</h3>", html)
+
+    def test_no_title_no_header(self):
+        html = self.render(card({"title": "Call", "status": "todo"}, title=""))
+        self.assertNotIn("wl-card-header", html)
+        self.assertNotIn("<h3", html)
+        self.assertIn("wl-timeline-todo", html)
+
     def test_item_with_template_opens_in_place(self):
         html = self.render(
             card(

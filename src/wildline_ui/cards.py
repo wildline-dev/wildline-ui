@@ -257,7 +257,7 @@ def inline_input(bound_field, form_id=""):
 #
 #     card = {
 #         "id": "report-tasks",
-#         "title": "Tasks",
+#         "title": "Tasks",                    # with no title or note, no header (#76)
 #         "note": "2 of 5 done",               # beside the title
 #         "empty_text": "No tasks.",
 #         "items": [
