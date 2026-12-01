@@ -13,8 +13,8 @@
   waiting, and folded to its title once it's done or skipped, unless item.open says otherwise. To add header buttons, extend it and fill the actions block; the footer block goes under
   the list, such as a form to add a task.
 
-  A card with no title or note has no header (#76), just its timeline, such as the public site's
-  task list, whose page already says what it is.
+  A card with no title or note has no header (#76), just its timeline, such as on a page whose
+  own heading already says what it is. card.intro is plain text above the timeline.
 {% endcomment %}{% load wildline_ui %}
 <section class="card wl-timeline-card" id="{{ card.id }}">
   <div class="card-body">
@@ -25,6 +25,7 @@
         {% block actions %}{% endblock actions %}
       </div>
     {% endif %}
+    {% if card.intro %}<p class="wl-timeline-intro">{{ card.intro|linebreaksbr }}</p>{% endif %}
     {% if card.items %}
       <ol class="wl-timeline{% if card.cards %} wl-timeline-cards{% endif %}">
         {% for item in card.items|timeline_items %}

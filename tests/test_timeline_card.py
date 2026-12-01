@@ -78,6 +78,14 @@ class TimelineCardTests(SimpleTestCase):
         self.assertNotIn("<h3", html)
         self.assertIn("wl-timeline-todo", html)
 
+    def test_intro_above_the_timeline(self):
+        html = self.render(
+            card({"title": "Call", "status": "todo"}, intro="We'll be in touch.\nThanks!")
+        )
+        self.assertIn("We&#x27;ll be in touch.<br>Thanks!", html)
+        self.assertLess(html.index("wl-timeline-intro"), html.index("wl-timeline-todo"))
+        self.assertNotIn("wl-timeline-intro", self.render(card({"title": "Call"})))
+
     def test_item_with_template_opens_in_place(self):
         html = self.render(
             card(
