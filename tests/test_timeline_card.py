@@ -207,9 +207,9 @@ class TimelineCardTests(SimpleTestCase):
             '<li class="wl-timeline-item wl-timeline-tail"><span class="wl-timeline-dot" aria-hidden="true"></span><b>Add</b></li>',
             html,
         )
-        # With no items yet: the empty text, then the tail on its own.
+        # With no items yet: the tail on its own, without the empty text (#83).
         html = template.render(Context({"card": card(cards=True, tail=True, empty_text="None.")}))
-        self.assertIn("None.", html)
+        self.assertNotIn("None.", html)
         self.assertIn("<b>Add</b>", html)
         # Without card.tail, no last step.
         self.assertNotIn("wl-timeline-tail", self.render(card({"title": "Call"}, cards=True)))

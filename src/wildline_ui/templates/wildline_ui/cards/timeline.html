@@ -20,7 +20,8 @@
 
   To add header buttons, extend it and fill the actions block; the footer block goes under the
   list. In the cards style, with card.tail, the tail block is a last step on the line with a dot of
-  its own (#79), such as a button to add another item.
+  its own (#79), such as a button to add another item. With no items yet it shows alone, without
+  the empty text (#83).
 
   A card with no title or note has no header (#76), just its timeline, such as on a page whose
   own heading already says what it is. card.intro is plain text above the timeline.
@@ -40,7 +41,7 @@
     {% endif %}
     {% if card.intro %}<p class="wl-timeline-intro">{{ card.intro|linebreaksbr }}</p>{% endif %}
     {% if card.cards and card.items or card.cards and card.tail %}
-      {% if not card.items %}<p class="wl-object-empty">{{ card.empty_text|default:"Nothing to do yet." }}</p>{% endif %}
+      {# With no items, the tail alone is the empty state (#83): no empty text above it. #}
       {# The cards style (#73, #75, #79): each item a card of its own on the line, beside its dot. #}
       <ol class="wl-timeline wl-timeline-cards wl-ruled-cards">
         {% for item in card.items|timeline_items %}{% with n=forloop.counter|stringformat:"d" %}{% with auto_id=card.id|add:"-item-"|add:n %}{% with fold_id=item.id|default:auto_id %}
