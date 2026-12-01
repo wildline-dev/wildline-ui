@@ -45,12 +45,12 @@
    or dots. Its header is ruled like any card's (.wl-ruled-cards), a little smaller, with its badge
    right after the title and its status by the chevron at the right; it folds like a folded card
    (#39). Lines, body and template are its body, and its footer is under a line at its foot. */
-.wl-task-cards { display: flex; flex-direction: column; gap: 0.5rem; }
+.wl-task-cards { display: flex; flex-direction: column; gap: 0.875rem; }
 .wl-task-card { --bs-card-spacer-y: 0.75rem; --bs-card-spacer-x: 0.75rem; }
 .wl-task-card > .card-body { padding: var(--bs-card-spacer-y) var(--bs-card-spacer-x); }
-.wl-task-cards.wl-ruled-cards .wl-task-card > .card-body > .wl-card-header { min-height: 0; padding-top: 0.5rem; padding-bottom: 0.5rem; }
-.wl-task-card .wl-card-title { font-size: 0.9375rem; font-weight: 500; margin-right: 0; min-width: 0; overflow-wrap: anywhere; }
-.wl-task-card .wl-fold-note { margin-left: auto; font-size: 0.75rem; white-space: nowrap; }
+.wl-task-cards.wl-ruled-cards .wl-task-card > .card-body > .wl-card-header { min-height: 0; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.wl-task-card .wl-card-title { font-size: 1.0625rem; font-weight: 500; margin-right: 0; min-width: 0; overflow-wrap: anywhere; }
+.wl-task-card .wl-fold-note { margin-left: auto; font-size: 0.8125rem; white-space: nowrap; }
 .wl-task-skipped .wl-card-title { text-decoration: line-through; color: var(--bs-secondary-color, #6c757d); }
 .wl-task-future .wl-card-title { color: var(--bs-secondary-color, #6c757d); }
 .wl-task-todo { border-color: var(--bs-primary-border-subtle, #9ec5fe); }
