@@ -24,13 +24,17 @@
 
   A card with no title or note has no header (#76), just its timeline, such as on a page whose
   own heading already says what it is. card.intro is plain text above the timeline.
+
+  With card.collapsed the whole card is folded to its header (#39, #83), its note beside the
+  chevron: clicking the title opens it.
 {% endcomment %}{% load wildline_ui %}
-<section class="card wl-timeline-card" id="{{ card.id }}">
+<section class="card wl-timeline-card{% if card.collapsed %} wl-collapsed-card{% endif %}" id="{{ card.id }}">
   <div class="card-body">
-    {% if card.title or card.note %}
+    {% if card.collapsed %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card.id title=card.title %}{% endif %}
+    {% if card.title or card.note or card.collapsed %}
       <div class="wl-card-header">
-        <h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
-        {% if card.note %}<span class="wl-timeline-note">{{ card.note }}</span>{% endif %}
+        {% if card.collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card.id title=card.title note=card.note %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
+        {% if card.note %}<span class="wl-timeline-note">{{ card.note }}</span>{% endif %}{% endif %}
         {% block actions %}{% endblock actions %}
       </div>
     {% endif %}

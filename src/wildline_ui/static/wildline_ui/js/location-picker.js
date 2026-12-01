@@ -24,8 +24,15 @@
     const map = L.map(el, interactive ? {} : { scrollWheelZoom: false });
     // Map, Satellite and the like (#40), from map-layers.js.
     WildlineMap.addLayers(map, options, { toggle: true });
-    // Maps often start hidden (a collapsed box, a tab); size them once they show.
-    if (window.ResizeObserver) new ResizeObserver(function () { map.invalidateSize(); }).observe(el);
+    // Maps often start hidden (a collapsed box, a folded card, a tab); size them once they show,
+    // and fit them then if they were fitted while hidden (#83): fitBounds can't pick a zoom for a
+    // map with no size.
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      if (!el.offsetWidth || !el.offsetHeight) return;
+      map.invalidateSize();
+      const pending = map._wlPendingFit;
+      if (pending) { map._wlPendingFit = null; pending(); }
+    }).observe(el);
     return { map: map, options: options };
   }
 
@@ -126,6 +133,9 @@
   function around(point) { return latLng(point).toBounds((point.accuracy_m || 0) * 2); }
 
   function fit(map, options, value, points) {
+    const el = map.getContainer();
+    // Hidden, such as in a folded card (#83): fit again the first time it shows.
+    map._wlPendingFit = el.offsetWidth && el.offsetHeight ? null : function () { fit(map, options, value, points); };
     // Context points, such as nearby open strandings (#58), don't set the view.
     points = (points || []).filter(function (point) { return point.fit !== false; });
     // The whole accuracy circle, or close in on a pin without one.
