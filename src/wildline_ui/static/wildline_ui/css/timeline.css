@@ -50,7 +50,7 @@
 .wl-task-card > .card-body { padding: var(--bs-card-spacer-y) var(--bs-card-spacer-x); }
 .wl-task-cards.wl-ruled-cards .wl-task-card > .card-body > .wl-card-header { min-height: 0; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 .wl-task-card .wl-card-title { font-size: 0.9375rem; font-weight: 500; margin-right: 0; min-width: 0; overflow-wrap: anywhere; }
-.wl-task-card .wl-fold-note { margin-left: auto; font-size: 0.75rem; }
+.wl-task-card .wl-fold-note { margin-left: auto; font-size: 0.75rem; white-space: nowrap; }
 .wl-task-skipped .wl-card-title { text-decoration: line-through; color: var(--bs-secondary-color, #6c757d); }
 .wl-task-future .wl-card-title { color: var(--bs-secondary-color, #6c757d); }
 .wl-task-todo { border-color: var(--bs-primary-border-subtle, #9ec5fe); }
