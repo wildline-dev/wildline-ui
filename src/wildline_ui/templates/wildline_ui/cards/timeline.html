@@ -19,7 +19,8 @@
   (such as "Completed December 1, 2026 at 7:34am") in a tooltip (#79).
 
   To add header buttons, extend it and fill the actions block; the footer block goes under the
-  list, such as a form to add a task.
+  list. In the cards style, with card.tail, the tail block is a last step on the line with a dot of
+  its own (#79), such as a button to add another item.
 
   A card with no title or note has no header (#76), just its timeline, such as on a page whose
   own heading already says what it is. card.intro is plain text above the timeline.
@@ -34,7 +35,8 @@
       </div>
     {% endif %}
     {% if card.intro %}<p class="wl-timeline-intro">{{ card.intro|linebreaksbr }}</p>{% endif %}
-    {% if card.items and card.cards %}
+    {% if card.cards and card.items or card.cards and card.tail %}
+      {% if not card.items %}<p class="wl-object-empty">{{ card.empty_text|default:"Nothing to do yet." }}</p>{% endif %}
       {# The cards style (#73, #75, #79): each item a card of its own on the line, beside its dot. #}
       <ol class="wl-timeline wl-timeline-cards wl-ruled-cards">
         {% for item in card.items|timeline_items %}{% with n=forloop.counter|stringformat:"d" %}{% with auto_id=card.id|add:"-item-"|add:n %}{% with fold_id=item.id|default:auto_id %}
@@ -67,6 +69,10 @@
           </section>
           </li>
         {% endwith %}{% endwith %}{% endwith %}{% endfor %}
+        {% if card.tail %}
+          {# A last step on the line (#79), such as a button to add another: fill the tail block. #}
+          <li class="wl-timeline-item wl-timeline-tail"><span class="wl-timeline-dot" aria-hidden="true"></span>{% block tail %}{% endblock tail %}</li>
+        {% endif %}
       </ol>
     {% elif card.items %}
       <ol class="wl-timeline">

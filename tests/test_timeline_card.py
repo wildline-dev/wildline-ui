@@ -197,6 +197,23 @@ class TimelineCardTests(SimpleTestCase):
         # Nothing has happened to a waiting one yet: a plain dot.
         self.assertEqual(html.count('<span class="wl-timeline-dot" aria-hidden="true">'), 1)
 
+    def test_cards_style_tail(self):
+        """#79: a last step on the line, with a dot of its own, filled by the tail block."""
+        template = Template(
+            '{% extends "wildline_ui/cards/timeline.html" %}{% block tail %}<b>Add</b>{% endblock %}'
+        )
+        html = template.render(Context({"card": card({"title": "Call"}, cards=True, tail=True)}))
+        self.assertIn(
+            '<li class="wl-timeline-item wl-timeline-tail"><span class="wl-timeline-dot" aria-hidden="true"></span><b>Add</b></li>',
+            html,
+        )
+        # With no items yet: the empty text, then the tail on its own.
+        html = template.render(Context({"card": card(cards=True, tail=True, empty_text="None.")}))
+        self.assertIn("None.", html)
+        self.assertIn("<b>Add</b>", html)
+        # Without card.tail, no last step.
+        self.assertNotIn("wl-timeline-tail", self.render(card({"title": "Call"}, cards=True)))
+
     def test_footer_alone_makes_a_panel(self):
         self.assertTrue(TimelineItem(status="done", footer="Done").has_panel)
         self.assertFalse(TimelineItem(status="done").has_panel)

@@ -208,6 +208,8 @@ Leave out `title` and `note` for a card with no header, just its timeline (#76),
 
 With `"cards": True`, each item is a card of its own beside its dot on the timeline's line (#73, #75, #79). Its ruled header has its title, its `badge` (a small grey tag, such as "Public") and its status; its lines, body and template are its body; and its `footer`, such as "Completed by Sam on December 1, 2026 at 7:34am", sits under a line at its foot. It folds with the same chevron as a folded card (#39): open while it's to do or waiting, folded to its header once it's done or skipped; `open` overrides that either way. An item with nothing under its title is just a header, with nothing to open. An item's `tone`, a Bootstrap colour (`primary`, `success`, `danger`, `secondary`, `warning` or `info`), colours its dot, its card's border and its header's tint, such as for who a task is for.
 
+With `"tail": True` too, the template's `tail` block is a last step on the line with a grey dashed ring of its own (#79), like a waiting item's, such as a button to add another item; extend the template to fill it.
+
 Two pieces are shared by any card: `.wl-card-badge`, a small grey tag beside a title (`_fold_title.html` takes `badge`, and `level` for its heading level), and `.wl-card-footer`, muted text under a line at a card's foot.
 
 ## Media and Audio cards
