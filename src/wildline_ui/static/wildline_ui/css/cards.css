@@ -68,3 +68,5 @@
   border-top: var(--bs-border-width, 1px) solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.175));
   font-size: 0.8125em; color: var(--bs-secondary-color, #6c757d);
 }
+/* A footer straight under a ruled header, with no body between them, shares the header's line. */
+.wl-ruled-cards .card-body > .wl-card-header + .wl-card-footer { margin-top: -0.75rem; border-top: 0; }
