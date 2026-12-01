@@ -99,6 +99,6 @@ label.wl-timeline-dot { cursor: pointer; margin: 0; }
   label.wl-timeline-dot { cursor: default; }
   .wl-when-toggle:checked ~ .wl-timeline-tip { display: none; }
 }
-/* The cards style's last step (#79), such as a button to add another: a plain grey dotted ring,
+/* The cards style's last step (#79), such as a button to add another: a plain grey dashed ring like a waiting step's,
    joined to the line, its content as wide as the cards above it. */
-.wl-timeline-tail > .wl-timeline-dot { border-style: dotted; border-color: var(--bs-secondary-color, #6c757d); }
+.wl-timeline-tail > .wl-timeline-dot { border-style: dashed; border-color: var(--bs-secondary-color, #6c757d); }
