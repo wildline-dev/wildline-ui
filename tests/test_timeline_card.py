@@ -99,18 +99,21 @@ class TimelineCardTests(SimpleTestCase):
         self.assertIn("No tasks.", html)
         self.assertIn("0 of 0 done", html)
 
-    def test_cards_style_folds_finished_items(self):
-        """#73: each item is its own card, folded to its title once it's done or skipped."""
+    def test_cards_style_nested_cards(self):
+        """#73, #75: each item is a card of its own, with no list, folded once it's done or
+        skipped with the folded cards' chevron."""
         html = self.render(
             card(
                 {
+                    "id": "task-1",
                     "title": "Take the report",
                     "status": "done",
-                    "lines": ["Done by Sam"],
+                    "footer": "Completed by Sam on December 1, 2026 at 7:34am",
                 },
                 {
                     "title": "Call",
                     "status": "todo",
+                    "badge": "Public",
                     "template": "wildline_ui/icons/plus.html",
                 },
                 {"title": "Pick up", "status": "future", "lines": ["Waiting on: Call"]},
@@ -118,16 +121,33 @@ class TimelineCardTests(SimpleTestCase):
                 cards=True,
             )
         )
-        self.assertIn('class="wl-timeline wl-timeline-cards"', html)
-        done, todo, future = html.split(
-            '<details class="wl-timeline-details wl-timeline-task"'
-        )[1:]
-        self.assertTrue(done.startswith(">"))  # folded
-        self.assertIn("Done by Sam", done)
-        self.assertTrue(todo.startswith(" open>") and "wl-timeline-task-panel" in todo)
-        self.assertTrue(future.startswith(" open>"))
-        # Nothing under its title: a plain card, nothing to open.
-        self.assertIn('<div class="wl-timeline-task wl-timeline-row">', html)
+        self.assertNotIn("<ol", html)
+        self.assertNotIn("wl-timeline-dot", html)
+        self.assertIn('class="wl-task-cards wl-ruled-cards"', html)
+        self.assertEqual(html.count('class="card wl-task-card'), 4)
+        done, todo, future = html.split('class="wl-fold-toggle wl-visually-hidden"')[1:]
+        # Folded once it's done; its footer under a line.
+        self.assertIn('id="task-1-open"', done)
+        self.assertNotIn("checked", done.split(">")[0])
+        self.assertIn(
+            '<div class="wl-card-footer">Completed by Sam on December 1, 2026 at 7:34am</div>',
+            done,
+        )
+        self.assertIn("wl-fold-chevron", done)
+        # Open while to do or waiting; an item without an id gets one from the card's.
+        self.assertIn('id="report-tasks-item-2-open"', todo)
+        self.assertIn("checked", todo.split(">")[0])
+        self.assertIn('<span class="wl-card-badge">Public</span>', todo)
+        self.assertIn('aria-level="4"', todo)
+        self.assertIn("checked", future.split(">")[0])
+        # Nothing under its title: just the header, nothing to open.
+        self.assertIn(
+            '<span class="h5 wl-card-title" role="heading" aria-level="4">Old</span>', html
+        )
+
+    def test_footer_alone_makes_a_panel(self):
+        self.assertTrue(TimelineItem(status="done", footer="Done").has_panel)
+        self.assertFalse(TimelineItem(status="done").has_panel)
 
     def test_cards_style_open_overrides(self):
         item = TimelineItem(status="done", title="Call", lines=["x"], open=True)

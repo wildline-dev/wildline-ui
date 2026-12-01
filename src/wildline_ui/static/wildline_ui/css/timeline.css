@@ -41,18 +41,18 @@
 .wl-timeline-details[open] > .wl-timeline-summary::after { transform: rotate(225deg); top: 0.65rem; }
 .wl-timeline-summary:focus-visible { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; border-radius: 0.125rem; }
 .wl-timeline-panel { margin-top: 0.5rem; padding: 0.75rem; border-radius: var(--bs-border-radius, 0.375rem); background-color: var(--bs-tertiary-bg, #f8f9fa); }
-/* The cards style (#73): each item is a bordered card on the line, its header the summary. A
-   folded one is just its title. */
-.wl-timeline-cards .wl-timeline-dot { top: 0.65rem; }
-.wl-timeline-cards .wl-timeline-item:not(:last-child)::before { top: 1.55rem; }
-.wl-timeline-task {
-  border: 1px solid var(--bs-border-color, #dee2e6); border-radius: var(--bs-border-radius, 0.375rem);
-  background: var(--bs-body-bg, #fff); padding: 0.5rem 0.75rem;
-}
-.wl-timeline-todo > .wl-timeline-task { border-color: var(--bs-primary-border-subtle, #9ec5fe); }
-.wl-timeline-done > .wl-timeline-task, .wl-timeline-skipped > .wl-timeline-task { background: var(--bs-tertiary-bg, #f8f9fa); }
-.wl-timeline-task[open] > .wl-timeline-summary { padding-bottom: 0.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--bs-border-color, #dee2e6); }
-.wl-timeline-task .wl-timeline-summary::after { top: 0.4rem; }
-.wl-timeline-task[open] > .wl-timeline-summary::after { top: 0.6rem; }
-.wl-timeline-task-panel { margin-top: 0.5rem; }
-.wl-timeline-task-body > .wl-timeline-task-panel:first-child { margin-top: 0; }
+/* The cards style (#73, #75): each item a card of its own, stacked in the Timeline card with no line
+   or dots. Its header is ruled like any card's (.wl-ruled-cards), a little smaller, with its badge
+   right after the title and its status by the chevron at the right; it folds like a folded card
+   (#39). Lines, body and template are its body, and its footer is under a line at its foot. */
+.wl-task-cards { display: flex; flex-direction: column; gap: 0.875rem; }
+.wl-task-card { --bs-card-spacer-y: 0.75rem; --bs-card-spacer-x: 0.75rem; }
+.wl-task-card > .card-body { padding: var(--bs-card-spacer-y) var(--bs-card-spacer-x); }
+.wl-task-cards.wl-ruled-cards .wl-task-card > .card-body > .wl-card-header { min-height: 0; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.wl-task-card .wl-card-title { font-size: 1.0625rem; font-weight: 500; margin-right: 0; min-width: 0; overflow-wrap: anywhere; }
+.wl-task-card .wl-fold-note { margin-left: auto; font-size: 0.8125rem; white-space: nowrap; }
+.wl-task-skipped .wl-card-title { text-decoration: line-through; color: var(--bs-secondary-color, #6c757d); }
+.wl-task-future .wl-card-title { color: var(--bs-secondary-color, #6c757d); }
+.wl-task-todo .wl-fold-note { color: var(--bs-primary-text-emphasis, #052c65); }
+.wl-task-done .wl-fold-note { color: var(--bs-success-text-emphasis, #0a3622); }
+.wl-task-card-lines + .wl-task-card-panel { margin-top: 0.5rem; }
