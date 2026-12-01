@@ -75,9 +75,9 @@
 [class*="wl-tone-"] > .wl-task-card .wl-card-header { border-bottom-color: var(--wl-tone-border); }
 [class*="wl-tone-"] > .wl-task-card .wl-card-footer { border-top-color: var(--wl-tone-border); }
 [class*="wl-tone-"] > .wl-task-card .wl-fold-note { color: var(--wl-tone-text); }
-/* When it happened (#79). On a card wide enough, a short stamp under each dot, in a wider gutter,
-   masking the line behind it. On a narrower one there's no room: the dot is the label of a
-   checkbox, and tapping it shows the full time in a tooltip beside it. */
+/* When it happened (#79). On a card wide enough, a short stamp to the left of each dot, in a
+   wider gutter. On a narrower one there's no room: the dot is the label of a checkbox, and tapping
+   it shows the full time in a tooltip beside it. */
 .wl-timeline-cards { container-type: inline-size; }
 .wl-timeline-when { display: none; }
 .wl-timeline-tip {
@@ -88,14 +88,13 @@
 label.wl-timeline-dot { cursor: pointer; margin: 0; }
 .wl-when-toggle:checked ~ .wl-timeline-tip { display: block; }
 .wl-when-toggle:focus-visible ~ .wl-timeline-dot { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
-@container (min-width: 32rem) {
-  .wl-timeline-cards > .wl-timeline-item { padding-left: 3.75rem; }
-  .wl-timeline-cards > .wl-timeline-item > .wl-timeline-dot { left: 1.0625rem; }
-  .wl-timeline-cards > .wl-timeline-item:not(:last-child)::before { left: 1.5625rem; }
+@container (min-width: 36rem) {
+  .wl-timeline-cards > .wl-timeline-item { padding-left: 4.875rem; }
+  .wl-timeline-cards > .wl-timeline-item > .wl-timeline-dot { left: 3.25rem; }
+  .wl-timeline-cards > .wl-timeline-item:not(:last-child)::before { left: 3.75rem; }
   .wl-timeline-when {
-    display: block; position: absolute; left: 0; width: 3.25rem; top: 2.2rem; padding: 0.125rem 0;
-    text-align: center; font-size: 0.6875rem; line-height: 1.25; color: var(--bs-secondary-color, #6c757d);
-    background: var(--bs-body-bg, #fff);
+    display: block; position: absolute; left: 0; width: 2.875rem; top: 0.95rem;
+    text-align: right; font-size: 0.6875rem; line-height: 1.2; color: var(--bs-secondary-color, #6c757d);
   }
   label.wl-timeline-dot { cursor: default; }
   .wl-when-toggle:checked ~ .wl-timeline-tip { display: none; }
