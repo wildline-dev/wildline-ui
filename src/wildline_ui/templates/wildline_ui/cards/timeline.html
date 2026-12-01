@@ -16,14 +16,20 @@
 
   To add header buttons, extend it and fill the actions block; the footer block goes under the
   list, such as a form to add a task.
+
+  A card with no title or note has no header (#76), just its timeline, such as on a page whose
+  own heading already says what it is. card.intro is plain text above the timeline.
 {% endcomment %}{% load wildline_ui %}
 <section class="card wl-timeline-card" id="{{ card.id }}">
   <div class="card-body">
-    <div class="wl-card-header">
-      <h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
-      {% if card.note %}<span class="wl-timeline-note">{{ card.note }}</span>{% endif %}
-      {% block actions %}{% endblock actions %}
-    </div>
+    {% if card.title or card.note %}
+      <div class="wl-card-header">
+        <h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
+        {% if card.note %}<span class="wl-timeline-note">{{ card.note }}</span>{% endif %}
+        {% block actions %}{% endblock actions %}
+      </div>
+    {% endif %}
+    {% if card.intro %}<p class="wl-timeline-intro">{{ card.intro|linebreaksbr }}</p>{% endif %}
     {% if card.items and card.cards %}
       {# The cards style (#73, #75): each item a card of its own, stacked in this one. #}
       <div class="wl-task-cards wl-ruled-cards">

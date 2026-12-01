@@ -29,6 +29,7 @@
 .wl-timeline-done .wl-timeline-status { background-color: var(--bs-success-bg-subtle, #d1e7dd); color: var(--bs-success-text-emphasis, #0a3622); }
 .wl-timeline-line, .wl-timeline-body { display: block; font-size: 0.875em; color: var(--bs-secondary-color, #6c757d); }
 .wl-timeline-body { color: inherit; margin-top: 0.125rem; }
+.wl-timeline-intro { margin-bottom: 0.75rem; }
 .wl-timeline-note { font-size: 0.875rem; color: var(--bs-secondary-color, #6c757d); }
 /* An item that opens: its whole head is the summary, with a chevron at the right. */
 .wl-timeline-summary { display: block; list-style: none; cursor: pointer; padding-right: 1.5rem; position: relative; }

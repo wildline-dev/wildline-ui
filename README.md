@@ -204,6 +204,8 @@ card = {
 
 An item with a `template` opens in place, such as a form to do the task right there. It's a `<details>`, so it needs no JavaScript; `open` opens it, such as after errors. An item with a `url` shows an arrow to the page where it's done instead, for pages where every byte counts. `status_label` replaces the status's own word ("Done", "To do", "Waiting", "Skipped"). To add header buttons, extend the template and fill its `actions` block; its `footer` block goes under the list, such as a form to add a task.
 
+Leave out `title` and `note` for a card with no header, just its timeline (#76), such as on a page whose own heading already says what it is. `intro` is plain text above the timeline, with or without a header.
+
 With `"cards": True`, each item is a card of its own stacked inside the Timeline card, with no line or dots (#73, #75). Its ruled header has its title, its `badge` (a small grey tag, such as "Public") and its status; its lines, body and template are its body; and its `footer`, such as "Completed by Sam on December 1, 2026 at 7:34am", sits under a line at its foot. It folds with the same chevron as a folded card (#39): open while it's to do or waiting, folded to its header once it's done or skipped; `open` overrides that either way. An item with nothing under its title is just a header, with nothing to open.
 
 Two pieces are shared by any card: `.wl-card-badge`, a small grey tag beside a title (`_fold_title.html` takes `badge`, and `level` for its heading level), and `.wl-card-footer`, muted text under a line at a card's foot.
