@@ -9,14 +9,15 @@
   where bandwidth matters.
 
   With card.cards, each item is a card of its own beside its dot on the line (#73, #75, #79): a
-  ruled header with its title, item.badge (a small grey tag) and status, and its
+  ruled header with its title and item.badge (a small grey tag), and its
   lines, body and template in its body, and item.footer (such as who did it and when) under a line
   at its foot. It folds with the same chevron as a folded card (#39): open while it's to do or
   waiting, folded to its header once it's done or skipped, unless item.open says otherwise.
   item.tone, a Bootstrap colour such as "success", colours its dot, border and header (#79), such
   as for who it's for. item.when, a short time such as "7:34am" or "Dec 1\n7:34am", shows beside
   the dot when the card is wide enough; on a narrower one, tapping the dot shows item.when_label
-  (such as "Completed December 1, 2026 at 7:34am") in a tooltip (#79).
+  (such as "Completed December 1, 2026 at 7:34am") in a tooltip (#79). Its dot alone shows its
+  status (#85): item.status_label is only for screen readers in this style.
 
   To add header buttons, extend it and fill the actions block; the footer block goes under the
   list. In the cards style, with card.tail, the tail block is a last step on the line with a dot of
@@ -59,7 +60,7 @@
             <div class="card-body">
               {% if item.has_panel %}
                 <input type="checkbox" class="wl-fold-toggle wl-visually-hidden" id="{{ fold_id }}-open" aria-label="Show {{ item.title }}"{% if item.expanded %} checked{% endif %}>
-                <div class="wl-card-header">{% include "wildline_ui/cards/_fold_title.html" with id=fold_id title=item.title badge=item.badge note=item.status_label level=4 %}</div>
+                <div class="wl-card-header">{% include "wildline_ui/cards/_fold_title.html" with id=fold_id title=item.title badge=item.badge level=4 status=item.status_label %}</div>
                 {% if item.lines or item.body %}<div class="wl-task-card-lines">
                   {% for line in item.lines %}<span class="wl-timeline-line">{% if line.href %}<a href="{{ line.href }}" hx-boost="false">{{ line.text }}</a>{% else %}{{ line.text|default:line }}{% endif %}</span>{% endfor %}
                   {% if item.body %}<span class="wl-timeline-body">{{ item.body|linebreaksbr }}</span>{% endif %}
@@ -68,7 +69,7 @@
                 {% if item.footer %}<div class="wl-card-footer">{{ item.footer }}</div>{% endif %}
               {% else %}
                 {# Nothing under its title: just the header, nothing to open. #}
-                <div class="wl-card-header"><span class="h5 wl-card-title" role="heading" aria-level="4">{{ item.title }}</span>{% if item.badge %}<span class="wl-card-badge">{{ item.badge }}</span>{% endif %}<span class="wl-fold-note">{{ item.status_label }}</span>{% if item.url %}{% include "wildline_ui/cards/_open_arrow.html" with url=item.url label=item.label %}{% endif %}</div>
+                <div class="wl-card-header"><span class="h5 wl-card-title" role="heading" aria-level="4">{{ item.title }}</span>{% if item.badge %}<span class="wl-card-badge">{{ item.badge }}</span>{% endif %}<span class="wl-visually-hidden">{{ item.status_label }}</span>{% if item.url %}{% include "wildline_ui/cards/_open_arrow.html" with url=item.url label=item.label %}{% endif %}</div>
               {% endif %}
             </div>
           </section>
