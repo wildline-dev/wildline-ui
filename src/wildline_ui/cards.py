@@ -261,6 +261,7 @@ def inline_input(bound_field, form_id=""):
 #         "note": "2 of 5 done",               # beside the title
 #         "intro": "",                         # plain text above the timeline (#76)
 #         "empty_text": "No tasks.",
+#         "large": False,                     # big boxes, each with a url one tap target (#87)
 #         "items": [
 #             {
 #                 "id": "task-12",             # the item's element id
@@ -287,6 +288,8 @@ TIMELINE_MEDIA = Media(
             "wildline_ui/css/cards.css",
             "wildline_ui/css/object-card.css",
             "wildline_ui/css/timeline.css",
+            # The cards style (#73), in a file of its own (#87).
+            "wildline_ui/css/timeline-cards.css",
         ]
     }
 )

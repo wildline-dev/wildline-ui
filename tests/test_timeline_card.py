@@ -242,3 +242,17 @@ class TimelineCardTests(SimpleTestCase):
             Context()
         )
         self.assertIn("timeline.css", html)
+        # The cards style's own file (#87).
+        self.assertIn("timeline-cards.css", html)
+
+    def test_large_style(self):
+        items = (
+            {"title": "Report taken", "status": "done"},
+            {"title": "Send photos", "url": "/ABC123/2", "label": "Open Send photos"},
+        )
+        html = self.render(card(*items, large=True))
+        self.assertIn('<ol class="wl-timeline wl-timeline-large">', html)
+        # Its url is still the one link, whose stretched area covers the box (#87).
+        self.assertEqual(html.count('href="/ABC123/2"'), 1)
+        self.assertIn('aria-label="Open Send photos"', html)
+        self.assertNotIn("wl-timeline-large", self.render(card(*items)))
