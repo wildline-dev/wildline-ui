@@ -29,6 +29,10 @@
 
   With card.collapsed the whole card is folded to its header (#39, #83), its note beside the
   chevron: clicking the title opens it.
+
+  With card.large, the plain style's items are big boxes with large text (#87), for pages anyone
+  might use, such as the public site's task list: an item with a url is one tap target over its
+  whole box.
 {% endcomment %}{% load wildline_ui %}
 <section class="card wl-timeline-card{% if card.collapsed %} wl-collapsed-card{% endif %}" id="{{ card.id }}">
   <div class="card-body">
@@ -81,7 +85,7 @@
         {% endif %}
       </ol>
     {% elif card.items %}
-      <ol class="wl-timeline">
+      <ol class="wl-timeline{% if card.large %} wl-timeline-large{% endif %}">
         {% for item in card.items|timeline_items %}
           <li class="wl-timeline-item wl-timeline-{{ item.status }}"{% if item.id %} id="{{ item.id }}"{% endif %}>
             <span class="wl-timeline-dot" aria-hidden="true"></span>
