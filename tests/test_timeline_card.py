@@ -214,6 +214,20 @@ class TimelineCardTests(SimpleTestCase):
         # Without card.tail, no last step.
         self.assertNotIn("wl-timeline-tail", self.render(card({"title": "Call"}, cards=True)))
 
+    def test_cards_style_status_only_for_screen_readers(self):
+        """#85: in the cards style the dot shows an item's status, so its header has no status
+        word, only one for screen readers (the dot is aria-hidden)."""
+        html = self.render(
+            card(
+                {"title": "Call", "status": "todo", "lines": ["x"]},
+                {"title": "Old", "status": "done", "status_label": "Logged"},
+                cards=True,
+            )
+        )
+        self.assertNotIn("wl-fold-note", html)
+        self.assertIn('<span class="wl-visually-hidden">To do</span>', html)
+        self.assertIn('<span class="wl-visually-hidden">Logged</span>', html)
+
     def test_footer_alone_makes_a_panel(self):
         self.assertTrue(TimelineItem(status="done", footer="Done").has_panel)
         self.assertFalse(TimelineItem(status="done").has_panel)
