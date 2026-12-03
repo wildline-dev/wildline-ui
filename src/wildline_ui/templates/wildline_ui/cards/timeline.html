@@ -57,8 +57,10 @@
       <ol class="wl-timeline wl-timeline-cards wl-ruled-cards">
         {% for item in card.items|timeline_runs:card.id %}{% with n=forloop.counter|stringformat:"d" %}{% with auto_id=card.id|add:"-item-"|add:n %}
           {% if item.gap %}
-            {# A run of hidden items (#114): a gap on the line, "N more", that opens them in place (a <details>, so no JavaScript). Under a shown item, a gap of its attached items sits on its tree line. #}
+            {# A run of hidden items (#114): a break in the line, "N more", that opens them in place (a <details>, so no JavaScript). Under a shown item, a gap of its attached items sits on its tree line. #}
             <li class="wl-timeline-item wl-timeline-gap{% if item.attached %} wl-timeline-attached{% endif %}">
+              {# Like a broken axis on a graph: two slanted marks cut the line where the cards are left out. #}
+              <span class="wl-gap-break" aria-hidden="true"></span>
               <details class="wl-gap" id="{{ item.id }}" data-timeline-gap>
                 <summary class="wl-gap-button">{{ item.count }} more</summary>
                 <ol class="wl-timeline wl-timeline-cards wl-ruled-cards wl-gap-items">

@@ -86,7 +86,17 @@ label.wl-timeline-dot { cursor: pointer; margin: 0; }
    shown item, hangs on that item's tree line like an attached card. */
 .wl-timeline-cards > .wl-timeline-gap { padding-left: 0; }
 .wl-timeline-cards > .wl-timeline-item:has(+ .wl-timeline-gap:not(.wl-timeline-attached):not(:has(> .wl-gap[open])))::before { bottom: 0; }
-.wl-timeline-cards > .wl-timeline-gap:not(.wl-timeline-attached):not(:last-child)::before { top: 0; border-left-style: dashed; }
+.wl-timeline-cards > .wl-timeline-gap:not(.wl-timeline-attached):not(:last-child)::before { top: 0; }
+/* The break (#114): like a broken axis on a graph, two slanted marks across the line where the
+   items are left out, with the line cut between them. A box with only its top and bottom borders,
+   tilted, whose background masks the line. Gone once the gap's opened. */
+.wl-gap-break {
+  position: absolute; z-index: 1; left: calc(0.5rem + 1px - 0.6rem); top: 0.55rem; width: 1.2rem; height: 0.55rem;
+  border-top: 2px solid var(--bs-secondary-color, #6c757d); border-bottom: 2px solid var(--bs-secondary-color, #6c757d);
+  background: var(--bs-body-bg, #fff); transform: rotate(-25deg); pointer-events: none;
+}
+.wl-timeline-gap.wl-timeline-attached > .wl-gap-break { left: calc(1.75rem - 0.5rem); top: 0.35rem; width: 1rem; height: 0.45rem; }
+.wl-timeline-gap:has(> .wl-gap[open]) > .wl-gap-break { display: none; }
 .wl-timeline-cards > .wl-timeline-gap:has(> .wl-gap[open])::before { content: none; }
 .wl-timeline-cards > .wl-timeline-gap:has(> .wl-gap[open]) { padding-bottom: 0; }
 .wl-gap-button {
@@ -125,6 +135,8 @@ label.wl-timeline-dot { cursor: pointer; margin: 0; }
 .wl-gap-items > .wl-timeline-attached:first-child { margin-top: 0; }
 @container (min-width: 36rem) {
   .wl-gap-button { margin-left: 5.25rem; }
+  .wl-gap-break { left: calc(4.125rem + 1px - 0.6rem); }
+  .wl-timeline-gap.wl-timeline-attached > .wl-gap-break { left: calc(5.25rem - 0.5rem); }
   .wl-timeline-gap.wl-timeline-attached .wl-gap-button { margin-left: 6.5rem; }
   .wl-timeline-gap:not(:last-child) .wl-gap-items > .wl-timeline-item:last-child::before { left: 4.125rem; }
 }
