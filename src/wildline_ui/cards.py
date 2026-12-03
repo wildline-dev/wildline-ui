@@ -331,6 +331,9 @@ class TimelineItem:
     # "Dec 1\n7:34am" on two lines), and in full for a tooltip and screen readers.
     when: str = ""
     when_label: str = ""
+    # The cards style (#99): hung under the item before it, sharing its dot and time, such as a
+    # card that item sent.
+    attached: bool = False
 
     @property
     def expanded(self):
