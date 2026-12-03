@@ -225,6 +225,9 @@ DEFAULTS = {
     "center": [39.5, -98.35],  # the continental US, until there's a pin
     "zoom": 4,
     "pin_zoom": 15,
+    # How close a map fitted to its points, or to a pin's accuracy circle, may zoom (#101): two
+    # steps closer than a pin on its own, so a tight cluster of dots comes apart.
+    "fit_zoom": 17,
     # The picker's search box (#51): a geocoder above, or None for no search box.
     "geocoder": nominatim_geocoder(),
 }

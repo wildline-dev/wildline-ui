@@ -313,6 +313,7 @@ class LocationCardTests(SimpleTestCase):
         html = render("{% location_map location %}", location=(1, 2))
         self.assertIn("tiles.example", html)
         self.assertIn("&quot;pin_zoom&quot;: 15", html)
+        self.assertIn("&quot;fit_zoom&quot;: 17", html)
 
     def test_map_assets(self):
         html = render("{% location_map_assets %}")

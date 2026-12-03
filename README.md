@@ -56,6 +56,8 @@ WILDLINE_UI_MAP = {"layers": maps.mapbox_layers(token), "default_layer": maps.SA
 WILDLINE_UI_MAP = "myapp.maps.map_options"  # a function returning such a dict
 ```
 
+A map starts on its pin, closed in to `"pin_zoom"` (15), or fitted to its points and the pin's accuracy circle, as close as `"fit_zoom"` (17, two steps closer, so a tight cluster of dots comes apart).
+
 `wildline_ui.maps` builds layers for `openstreetmap_layers()`, `esri_layers()` (keyless), `google_layers()` (also set `"google_api_key"`; it needs the Maps JavaScript API), `mapbox_layers(token)`, `maptiler_layers(key)`, `arcgis_layers(key)` and `custom_layers(map_url, satellite_url, attribution)`. Google maps load [GoogleMutant](https://gitlab.com/IvanSanchez/Leaflet.GridLayer.GoogleMutant) and Google's script only on pages whose map uses Google, which keeps them within Google's terms. A key in these options reaches the browser, as every tile key must, so restrict it to your site's address. The older `{"tile_url": ..., "attribution": ...}` settings still work and give a single layer.
 
 ### Search box

@@ -58,11 +58,12 @@ label.wl-timeline-dot { cursor: pointer; margin: 0; }
 .wl-when-toggle:checked ~ .wl-timeline-tip { display: block; }
 .wl-when-toggle:focus-visible ~ .wl-timeline-dot { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
 @container (min-width: 36rem) {
-  .wl-timeline-cards > .wl-timeline-item { padding-left: 4.875rem; }
-  .wl-timeline-cards > .wl-timeline-item > .wl-timeline-dot { left: 3.25rem; }
-  .wl-timeline-cards > .wl-timeline-item:not(:last-child)::before { left: 3.75rem; }
+  .wl-timeline-cards > .wl-timeline-item { padding-left: 5.25rem; }
+  .wl-timeline-cards > .wl-timeline-item > .wl-timeline-dot { left: 3.625rem; }
+  .wl-timeline-cards > .wl-timeline-item:not(:last-child)::before { left: 4.125rem; }
+  /* One line, such as "10:59pm" (#101). */
   .wl-timeline-when {
-    display: block; position: absolute; left: 0; width: 2.875rem; top: 0.95rem;
+    display: block; position: absolute; left: 0; width: 3.25rem; top: 0.95rem; white-space: nowrap;
     text-align: right; font-size: 0.6875rem; line-height: 1.2; color: var(--bs-secondary-color, #6c757d);
   }
   label.wl-timeline-dot { cursor: default; }
