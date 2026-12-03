@@ -10,7 +10,7 @@
 //                         accuracy for a pin placed by hand: the size of its circle
 // Each map reads data-wl-map-options, -value ({latitude, longitude, accuracy_m} or null) and
 // -points ([{latitude, longitude, accuracy_m, label, kind, key}, ...]). A picker with a geocoder in
-// its options has a search box (#51); a point's key ties its dot to data-wl-point elements. Runs on page load and whenever
+// its options has a search box (#51) and every picker a full-screen button (#118); a point's key ties its dot to data-wl-point elements. Runs on page load and whenever
 // htmx swaps in new content. A picker fires "wl:location-change" with the new value (or null).
 (function () {
   function read(el, name) {
@@ -49,7 +49,10 @@
   // data-wl-point="media-12", such as the photo's thumbnail: hovering either highlights both.
   const linked = {}; // key: [dot, ...], on every map on the page
   const NORMAL = { radius: 7, weight: 2, color: "#fff" };
+  // Photos are small points with no border (#118): there can be many, close together.
+  const SMALL = { radius: 4, weight: 0, color: "#fff" };
   const HIGHLIGHTED = { radius: 10, weight: 3, color: "#212529" };
+  function normal(kind) { return kind === "photo" ? SMALL : NORMAL; }
 
   function others(key) {
     return document.querySelectorAll('[data-wl-point="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
@@ -59,7 +62,7 @@
     // Maps swapped out by htmx leave their dots behind: drop those.
     linked[key] = (linked[key] || []).filter(function (dot) { return dot._map && dot._map.getContainer().isConnected; });
     linked[key].forEach(function (dot) {
-      dot.setStyle(on ? HIGHLIGHTED : NORMAL);
+      dot.setStyle(on ? HIGHLIGHTED : dot._wlNormal || NORMAL);
       if (on) { dot.bringToFront(); dot.openTooltip(); } else dot.closeTooltip();
     });
     others(key).forEach(function (el) { el.classList.toggle("wl-point-highlight", on); });
@@ -83,7 +86,8 @@
       if (point.accuracy_m) {
         layers.push(L.circle(at, { radius: point.accuracy_m, color: color, weight: 1, fillOpacity: 0.08, interactive: false }));
       }
-      const dot = L.circleMarker(at, Object.assign({}, NORMAL, { fillColor: color, fillOpacity: 0.9 }));
+      const dot = L.circleMarker(at, Object.assign({}, normal(point.kind), { fillColor: color, fillOpacity: 0.9 }));
+      dot._wlNormal = normal(point.kind);
       if (point.label) dot.bindTooltip(onChoose ? "Use " + point.label : point.label);
       if (onChoose) dot.on("click", function (event) { L.DomEvent.stop(event); onChoose(point); });
       else dot.on("click", function (event) {
@@ -103,7 +107,7 @@
     });
   }
 
-  // The picker's search box (#51), at the top of the map above the zoom buttons:
+  // The picker's search box (#51), across the top of the map above the zoom buttons (#118):
   // leaflet-control-geocoder with the options' geocoder, loaded the first time a picker needs
   // it. It searches on Enter only, never while typing. A result moves the map there; the
   // dispatcher still places the pin.
@@ -126,13 +130,29 @@
       });
       control.on("markgeocode", function (event) {
         map.fitBounds(event.geocode.bbox, { maxZoom: options.pin_zoom || 15 });
-        if (status) status.textContent = "Showing " + event.geocode.name + ".";
+        if (status) status("Showing " + event.geocode.name + ".");
       });
       control.addTo(map);
       const box = control.getContainer();
       box.parentNode.insertBefore(box, box.parentNode.firstChild);
       L.DomEvent.disableScrollPropagation(box);
       map.getContainer().classList.add("wl-map-has-search");
+    });
+  }
+
+  // The picker's full-screen button (#118), under the zoom buttons: leaflet.fullscreen, loaded
+  // the first time a picker needs it. Where the browser has no Fullscreen API, such as on an
+  // iPhone, it fills the window instead.
+  function fullScreen(map, options) {
+    if (!options.fullscreen_script || !window.WildlineMap.load) return;
+    WildlineMap.loadCss(options.fullscreen_css);
+    WildlineMap.load(options.fullscreen_script, function () {
+      if (!L.Control.FullScreen || !map.getContainer().isConnected) return;
+      new L.Control.FullScreen({
+        position: "topleft",
+        title: "Full screen",
+        titleCancel: "Exit full screen",
+      }).addTo(map);
     });
   }
 
@@ -206,7 +226,14 @@
     ["latitude", "longitude", "accuracy_m"].forEach(function (key) {
       inputs[key] = box.querySelector('[data-wl-input="' + key + '"]');
     });
-    const status = box.querySelector("[data-wl-location-status]");
+    // What the picker did, such as "Pin placed.", for screen readers only (#118); what the
+    // dispatcher must act on, such as a failed "Use my location", shows too.
+    const statusEl = box.querySelector("[data-wl-location-status]");
+    function status(text, visible) {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.classList.toggle("visually-hidden", !visible);
+    }
     const slider = box.querySelector("[data-wl-accuracy-slider]");
     const sliderText = box.querySelector("[data-wl-accuracy-text]");
     // The slider runs 0 (not set) to 1000, on a log scale from the smallest accuracy to the largest.
@@ -265,7 +292,7 @@
       inputs.longitude.value = value ? value.longitude.toFixed(6) : "";
       inputs.accuracy_m.value = value && value.accuracy_m != null ? Math.round(value.accuracy_m) : "";
       draw(value);
-      if (status) status.textContent = value ? "Pin placed." : "Pin cleared.";
+      status(value ? "Pin placed." : "Pin cleared.");
       Object.values(inputs).forEach(function (input) { input.dispatchEvent(new Event("change", { bubbles: true })); });
       box.dispatchEvent(new CustomEvent("wl:location-change", { bubbles: true, detail: value }));
     }
@@ -304,9 +331,10 @@
     dots(map, points, function (point) {
       guess = null;
       set(point);
-      if (status && point.label) status.textContent = "Pin placed at " + point.label + ".";
+      if (point.label) status("Pin placed at " + point.label + ".");
     });
     search(map, setup.options, status);
+    fullScreen(map, setup.options);
     map.on("click", function (event) {
       set({ latitude: event.latlng.lat, longitude: event.latlng.lng, accuracy_m: guess });
     });
@@ -315,15 +343,16 @@
       button.addEventListener("click", function () { guess = null; set(null); });
     });
     box.querySelector("[data-wl-location-locate]")?.addEventListener("click", function () {
-      if (!navigator.geolocation) { status.textContent = "This device can't share its location."; return; }
-      status.textContent = "Finding your location…";
+      if (!navigator.geolocation) { status("This device can't share its location.", true); return; }
+      status("Finding your location…", true);
       navigator.geolocation.getCurrentPosition(function (position) {
         const here = { latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy_m: position.coords.accuracy };
         guess = null;
         set(here);
+        status("Pin placed at your location.");
         map.setView(latLng(here), setup.options.pin_zoom || 15);
       }, function () {
-        status.textContent = "Couldn't get your location. Place the pin on the map instead.";
+        status("Couldn't get your location. Place the pin on the map instead.", true);
       }, { enableHighAccuracy: true, timeout: 15000 });
     });
   }

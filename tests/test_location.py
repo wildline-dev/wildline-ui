@@ -202,6 +202,11 @@ class LocationPickerFieldTests(SimpleTestCase):
         self.assertIn('data-wl-accuracy-min="10"', html)
         self.assertIn('data-wl-accuracy-max="10000"', html)
 
+    def test_status_is_for_screen_readers_only(self):
+        # "Pin placed." and the like are read out, not shown (#118).
+        html = str(PickerForm()["location"])
+        self.assertIn('class="wl-map-status visually-hidden" data-wl-location-status aria-live="polite"', html)
+
     def test_clear_pin_button(self):
         html = str(PickerForm()["location"])
         self.assertIn(">Clear pin</button>", html)

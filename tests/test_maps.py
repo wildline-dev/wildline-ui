@@ -44,6 +44,12 @@ class MapOptionsTests(SimpleTestCase):
         self.assertIn("geocoder/Control.Geocoder.js", options["geocoder_script"])
         self.assertIn("geocoder/Control.Geocoder.css", options["geocoder_css"])
 
+    def test_full_screen_button_plugin(self):
+        # The picker's full-screen button (#118) loads leaflet.fullscreen.
+        options = map_options()
+        self.assertIn("fullscreen/Control.FullScreen.umd.js", options["fullscreen_script"])
+        self.assertIn("fullscreen/Control.FullScreen.css", options["fullscreen_css"])
+
     @override_settings(WILDLINE_UI_MAP={"geocoder": maps.google_geocoder("abc")})
     def test_search_box_with_a_provider_key(self):
         self.assertEqual(
