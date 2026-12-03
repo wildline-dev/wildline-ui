@@ -71,3 +71,16 @@
   background: var(--bs-tertiary-bg, #f8f9fa); border-radius: var(--bs-border-radius, 0.375rem);
 }
 .wl-audio-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+
+/* Choosing media (#93): each tile is a checkbox's label, with a tick in its corner; unticked
+   tiles fade. */
+.wl-media-select .wl-media-thumb { position: relative; cursor: pointer; margin: 0; }
+.wl-media-check-mark {
+  position: absolute; top: 0.25rem; right: 0.25rem; width: 1.5rem; height: 1.5rem;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: #fff; border: 1px solid var(--bs-border-color, #dee2e6); color: transparent;
+}
+.wl-media-check:checked + .wl-media-thumb { border-color: var(--bs-primary, #0d6efd); box-shadow: 0 0 0 1px var(--bs-primary, #0d6efd); }
+.wl-media-check:checked + .wl-media-thumb .wl-media-check-mark { background: var(--bs-primary, #0d6efd); border-color: var(--bs-primary, #0d6efd); color: #fff; }
+.wl-media-check:not(:checked) + .wl-media-thumb img, .wl-media-check:not(:checked) + .wl-media-thumb .wl-media-placeholder { opacity: 0.45; }
+.wl-media-check:focus-visible + .wl-media-thumb { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }

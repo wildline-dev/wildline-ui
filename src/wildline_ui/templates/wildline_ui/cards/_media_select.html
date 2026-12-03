@@ -1,0 +1,26 @@
+{% comment %}
+  A grid of photo and video thumbnails to choose from (#93), such as the photos an assessment is
+  based on: each tile is a checkbox named name with its item's key as the value, ticked to start
+  with, or, given selected (a list of keys as text), only those. Unticked tiles fade. Audio items
+  are left out. Given items (see wildline_ui/media.py), name, and optionally id (a prefix for the
+  checkboxes' ids, "media-select" by default), selected and empty_text. An item's point ties its
+  tile to a map dot (#51): hovering one highlights the other. Needs {% media_viewer_assets %} for
+  its styles. No JavaScript: the tile is the checkbox's label.
+{% endcomment %}
+{% with prefix=id|default:"media-select" %}
+<div class="wl-media-grid wl-media-select" role="group"{% if label %} aria-label="{{ label }}"{% endif %}>
+  {% for item in items %}{% if item.kind != "audio" %}
+    <div class="wl-media-tile"{% if item.point %} data-wl-point="{{ item.point }}"{% endif %}>
+      <input type="checkbox" class="wl-media-check wl-visually-hidden" id="{{ prefix }}-{{ item.key }}" name="{{ name }}" value="{{ item.key }}"{% if selected is None or selected == "" or item.key|stringformat:"s" in selected %} checked{% endif %}>
+      <label class="wl-media-thumb" for="{{ prefix }}-{{ item.key }}" title="{{ item.caption|default:item.name }}">
+        {% if item.thumbnail_url %}<img src="{{ item.thumbnail_url }}" alt="" loading="lazy">
+        {% else %}<span class="wl-media-placeholder">{% include "wildline_ui/icons/play-circle.html" %}</span>{% endif %}
+        <span class="wl-media-check-mark">{% include "wildline_ui/icons/check.html" %}</span>
+        <span class="wl-visually-hidden">{{ item.name|default:item.kind }}</span>
+      </label>
+    </div>
+  {% endif %}{% empty %}
+    <p class="wl-empty">{{ empty_text|default:"No photos or videos." }}</p>
+  {% endfor %}
+</div>
+{% endwith %}

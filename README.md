@@ -68,6 +68,8 @@ A point can carry a key, such as `(location, "Photo seal.jpg", "photo", "media-1
 
 A point given as a dict can also be context, with `"fit": False`: it's drawn, but the map's starting view comes from the pin and the other points. Dispatch uses this for nearby open strandings (kind `"stranding"`, orange). With a `"url"`, clicking its dot on a read-only map opens that page. In a picker, choosing the dot still sets the pin.
 
+To choose a record from its dot instead, mark the page's element for it with `data-wl-point-select` beside its `data-wl-point`, such as a radio's label: clicking the dot on a read-only map clicks that element. A dot with no such element still opens its `"url"`.
+
 Your own map scripts can use the same layers: load them after `{% location_map_assets %}`, pass `{% map_options_json %}` in a `data-` attribute, and call `WildlineMap.addLayers(map, options, {toggle: true})`.
 
 ## Card headers
@@ -111,7 +113,7 @@ from wildline_ui.forms import RecordSearchField
 reporting_party = RecordSearchField(ContactDetail.objects.all(), search_url=reverse("contacts:search"))
 ```
 
-It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_ui/js/record-search.js` asks `search_url` for `?q=<text>`, which answers `{"results": [{"id", "label", "detail"}]}`. Render `{{ form.media }}` (or load the script up front on pages that swap the form in). To offer records before anyone types, such as the nearest ones, set the form's copy of the field's `suggestions`: each `{"id", "label", "record", "note"}`, where `record` is the standard record summary (as `related` takes) and `note` is optional, such as "0.4 mi away". They show under the search box as inset boxes, each picked with a radio button (no JavaScript needed), under `suggestions_label` ("Suggested" by default). Picking a search result clears them.
+It's a `ModelChoiceField` whose widget is a search box: as you type, `wildline_ui/js/record-search.js` asks `search_url` for `?q=<text>`, which answers `{"results": [{"id", "label", "detail"}]}`. Render `{{ form.media }}` (or load the script up front on pages that swap the form in). To offer records before anyone types, such as the nearest ones, set the form's copy of the field's `suggestions`: each `{"id", "label", "record", "note"}`, where `record` is the standard record summary (as `related` takes) and `note` is optional, such as "0.4 mi away". They show under the search box as inset boxes, each picked with a radio button (no JavaScript needed), under `suggestions_label` ("Suggested" by default). Picking a search result clears them. A suggestion can also have an `"image"`, a thumbnail's URL shown beside it, and a `"point"`, a map point's key: hovering either highlights the other, and clicking the dot picks it (#93).
 
 A form outside an Object card, such as an inline form for a new record, gets the card's editing rows (small label above full-width inputs) with `{% include "wildline_ui/cards/_object_form_rows.html" with rows=rows %}`, where each row has `label`, `help` and `inputs` (or `text`). To add header buttons or something under the rows, extend `wildline_ui/cards/object.html` and fill its `actions` and `footer` blocks. `{{ field|object_card_input }}` renders any field's input the same small way.
 
@@ -252,6 +254,12 @@ items = [
 
   ```django
   {% include "wildline_ui/cards/media.html" with items=items edit=media_edit %}
+  ```
+
+- **Choosing media** (#93): `_media_select.html` shows photos and videos as a grid of thumbnails that are checkboxes, inside your own form, such as the photos an assessment is based on. Each posts its item's key under `name`. They all start ticked, or with `selected` (keys as text) only those; unticked ones fade. Audio items are left out, and `point` ties a tile to its map dot as on the Media card. It needs no JavaScript:
+
+  ```django
+  {% include "wildline_ui/cards/_media_select.html" with items=items name="media" id="assess-media" label="Photos" %}
   ```
 
 Load the scripts with `{% media_viewer_assets %}` (the Media card) or `{% audio_player_assets %}` (players only). Neither needs Bootstrap's JavaScript; icons are inline SVG.
