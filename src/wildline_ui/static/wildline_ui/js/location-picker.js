@@ -126,7 +126,7 @@
       });
       control.on("markgeocode", function (event) {
         map.fitBounds(event.geocode.bbox, { maxZoom: options.pin_zoom || 15 });
-        if (status) status.textContent = "Showing " + event.geocode.name + ". Click the map to place the pin.";
+        if (status) status.textContent = "Showing " + event.geocode.name + ".";
       });
       control.addTo(map);
       const box = control.getContainer();
