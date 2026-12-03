@@ -35,6 +35,14 @@
 /* The arrow to the related record's page, at the right, middle. */
 .wl-related-open { flex: none; display: inline-flex; padding: 0.25rem; border-radius: var(--bs-border-radius, 0.375rem); color: var(--bs-secondary-color, #6c757d); }
 .wl-related-open:hover, .wl-related-open:focus-visible { color: var(--bs-body-color, #212529); background-color: var(--bs-secondary-bg, #e9ecef); }
+/* A related record with fields (#113), such as a voicemail's recording and transcript: an even
+   inset on every side, and its arrow in the top right corner, level with the first line, rather
+   than a column of its own down the right. */
+.wl-related:has(> .wl-related-open):has(> .wl-related-body > .wl-object-rows) { position: relative; align-items: flex-start; padding: 0.75rem; }
+.wl-related:has(> .wl-related-open):has(> .wl-related-body > .wl-object-rows) > .wl-related-open { position: absolute; top: 0.4rem; right: 0.5rem; }
+/* Only the first line keeps clear of the arrow; what's under it runs the box's full width. */
+.wl-related:has(> .wl-related-open):has(> .wl-related-body > .wl-object-rows) > .wl-related-body > :first-child:not(.wl-object-rows),
+.wl-related:has(> .wl-related-open):has(> .wl-related-body > .wl-object-rows) > .wl-related-body > .wl-object-rows:first-child > dt:first-child { padding-right: 1.75rem; }
 /* Searching for another record while editing. */
 .wl-record-search { position: relative; }
 .wl-record-results { position: absolute; z-index: 1000; left: 0; right: 0; margin: 0.125rem 0 0; padding: 0.25rem 0; list-style: none; max-height: 16rem; overflow-y: auto; background-color: var(--bs-body-bg, #fff); border: var(--bs-border-width, 1px) solid var(--bs-border-color, #dee2e6); border-radius: var(--bs-border-radius, 0.375rem); box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15); }
