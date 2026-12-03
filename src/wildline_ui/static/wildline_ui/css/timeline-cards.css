@@ -6,7 +6,8 @@
    the title and its status by the chevron at the right; it folds like a folded card (#39). Lines,
    body and template are its body, and its footer is under a line at its foot. The dot sits level
    with the header: filled once done, a ring while to do, dashed while waiting, a dash if skipped. */
-.wl-timeline-cards > .wl-timeline-item { padding-bottom: 0.875rem; }
+/* The gap between cards (#107). */
+.wl-timeline-cards > .wl-timeline-item { padding-bottom: 1.25rem; }
 .wl-timeline-cards > .wl-timeline-item:last-child { padding-bottom: 0; }
 .wl-timeline-cards > .wl-timeline-item > .wl-timeline-dot { top: 0.95rem; }
 .wl-timeline-cards > .wl-timeline-item:not(:last-child)::before { top: 2.1rem; bottom: -0.95rem; }
@@ -22,7 +23,7 @@
 .wl-task-card-lines + .wl-task-card-panel { margin-top: 0.5rem; }
 /* An attached item (#99): its card hangs under the item before it, which it shares a dot and
    time with, tucked up close and indented, with an elbow from the line down to it. */
-.wl-timeline-cards > .wl-timeline-attached { margin-top: -0.375rem; }
+.wl-timeline-cards > .wl-timeline-attached { margin-top: -0.75rem; }
 .wl-timeline-cards > .wl-timeline-attached:not(:last-child)::before { top: 0; }
 .wl-timeline-attached > .wl-task-card { margin-left: 1.25rem; }
 .wl-timeline-attached > .wl-task-card::before {
