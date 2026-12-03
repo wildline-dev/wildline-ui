@@ -14,16 +14,19 @@
   form, so one Save posts every card's fields; the card then has no form, Save or Cancel of its own.
   With edit.fixed it stays in edit mode, such as a card that is a task's body (#89): no pencil or
   Cancel. edit.save_text is Save's label, and edit.buttons more buttons beside it (_buttons.html).
+  With card.naked it's naked (#95): no border, padding or header, and so no buttons of its own.
 {% endcomment %}{% with parts=card.rows|object_card_parts edit=card.edit %}
-<section class="card wl-object-card{% if card.collapsed %} wl-collapsed-card{% endif %}{% if edit.scope %} wl-scoped{% endif %}" id="{{ card.id }}">
+<section class="card wl-object-card{% if card.naked %} wl-naked-card{% elif card.collapsed %} wl-collapsed-card{% endif %}{% if edit.scope %} wl-scoped{% endif %}"{% if card.naked %} aria-label="{{ card.title }}"{% endif %} id="{{ card.id }}">
   <div class="card-body">
-    {% if card.collapsed %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card.id title=card.title %}{% endif %}
+    {% if card.collapsed and not card.naked %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card.id title=card.title %}{% endif %}
     {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card.id %}{% endif %}
+    {% if not card.naked %}
     <div class="wl-card-header">
       {% if card.collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card.id title=card.title %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>{% endif %}
       {% block actions %}{% endblock actions %}
       {% if edit and not edit.scope and not edit.fixed %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
     </div>
+    {% endif %}
 
     <div class="wl-object-view">
       {% if parts.shown %}{% include "wildline_ui/cards/_object_rows.html" with rows=parts.shown %}{% endif %}

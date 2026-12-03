@@ -74,3 +74,8 @@
 }
 /* A footer straight under a ruled header, with no body between them, shares the header's line. */
 .wl-ruled-cards .card-body > .wl-card-header + .wl-card-footer { margin-top: -0.75rem; border-top: 0; }
+/* A naked card (#95): no border, background, padding or header, so its content fills its container,
+   such as a map or photos edge to edge. Its footers keep their text but lose the line across the card. */
+.card.wl-naked-card { --bs-card-spacer-x: 0; --bs-card-spacer-y: 0; border: 0; border-radius: 0; background-color: transparent; box-shadow: none; }
+.wl-naked-card > .card-body { padding: 0; }
+.wl-naked-card .wl-card-footer, .wl-naked-card .wl-object-footer { margin-left: 0; margin-right: 0; margin-bottom: 0; padding-left: 0; padding-right: 0; border-top: 0; }

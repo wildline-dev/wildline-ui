@@ -140,6 +140,10 @@ A card that isn't relevant any more, such as a form whose answers are already on
 
 It needs no JavaScript: the switch is a checkbox, so a card is folded again each time the page draws it. Its styles are in `cards.css`, which every shared card's assets load.
 
+### Naked cards
+
+A card can show naked (#95): no border, background, padding or header, so its content fills its container, such as a map or photos running edge to edge. Give the Object or Backlinks card `"naked": True`, or include the Location, Media or Audio card `with naked=True`. With the header go its title, its buttons (the `actions` block) and its pencil, so a naked card has no controls of its own: it shows its values, an `edit` with `scope` still switches with the page's shared edit switch, and `edit.fixed` still shows its form. Naked wins over `collapsed`, as a folded card needs its title to open. The title stays as the card's `aria-label`. Footers such as "Show all" stay, without the line across the card. Its styles are in `cards.css`.
+
 ## One Edit for a page's cards
 
 Some pages want one Edit button for all of their cards instead of a pencil on each one, such as a report page. Put the shared edit switch first in a container around the cards and your page's buttons, and make your Edit button its label:
