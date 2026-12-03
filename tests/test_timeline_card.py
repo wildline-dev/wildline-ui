@@ -309,6 +309,37 @@ class TimelineCardTests(SimpleTestCase):
         self.assertEqual(TimelineItem().dot, "")
 
 
+    def test_large_style_inline_answer_items_and_caps(self):
+        # A form as a timeline (#120): a question's content in its box, with no <details>, its dot
+        # checked once answered, and the line meeting boxes above and below it.
+        items = (
+            {"title": "About seals", "status": "done", "tone": "secondary", "dot": "filled", "body": "Seals rest."},
+            {
+                "title": "What kind of animal?",
+                "tone": "success",
+                "inline": True,
+                "answer": True,
+                "template": "wildline_ui/cards/_timeline_title.html",
+            },
+        )
+        html = self.render(card(*items, large=True, capped=True))
+        self.assertIn('<ol class="wl-timeline wl-timeline-large wl-timeline-capped">', html)
+        self.assertIn('<div class="wl-timeline-row wl-timeline-inline"><span class="wl-timeline-title">What kind of animal?</span>', html)
+        self.assertIn("wl-tone-success wl-timeline-answer", html)
+        self.assertNotIn("<details", html)
+        self.assertEqual(html.count("wl-timeline-answer"), 1)
+        self.assertFalse(TimelineItem().inline)
+        self.assertFalse(TimelineItem().answer)
+
+    def test_answers_script(self):
+        # Optional (#120): linked, or inlined for the public site.
+        linked = Template("{% load wildline_ui %}{% timeline_answers_assets %}").render(Context())
+        self.assertIn("timeline-answers.js", linked)
+        inlined = Template("{% load wildline_ui %}{% timeline_answers_assets inline=True %}").render(Context())
+        self.assertIn("wl-answered", inlined)
+        self.assertTrue(inlined.startswith("<script>"))
+
+
 class TimelineGapTests(SimpleTestCase):
     """#114: runs of hidden items in the cards style are one "N more" gap on the line."""
 

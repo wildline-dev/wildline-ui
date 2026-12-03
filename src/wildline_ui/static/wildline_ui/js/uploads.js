@@ -9,9 +9,10 @@
     const status = box.querySelector("[data-wl-share-status]");
     if (!navigator.geolocation) return;
     button.hidden = false;
-    // Sharing it sends the form (#90): its own submit buttons aren't needed while this shows.
+    // Sharing it sends the form (#90): its own submit button isn't needed while this shows. A
+    // named one stays, such as the public site's decline button (#120), which means something else.
     const form = "wlSubmit" in box.dataset ? box.closest("form") : null;
-    if (form) form.querySelectorAll('[type="submit"]').forEach(function (b) { b.hidden = true; });
+    if (form) form.querySelectorAll('[type="submit"]:not([name])').forEach(function (b) { b.hidden = true; });
     const input = function (key) { return box.querySelector('[data-wl-input="' + key + '"]'); };
     if (!input("latitude").value) status.textContent = "";
     button.addEventListener("click", function () {
@@ -23,6 +24,8 @@
         input("accuracy_m").value = accuracy;
         status.textContent = "Location shared (within about " + accuracy + " m).";
         box.classList.remove("is-invalid");
+        // Hidden inputs set by script fire no event: tell the page, such as the answered dot (#120).
+        input("latitude").dispatchEvent(new Event("change", { bubbles: true }));
         box.parentNode.querySelectorAll(".invalid-feedback").forEach(function (e) { e.remove(); });
         if (form) {
           status.textContent = "Location shared. Sending…";
@@ -115,7 +118,8 @@
             const kept = new DataTransfer();
             Array.from(input.files).forEach(function (f, i) { if (i !== index) kept.items.add(f); });
             input.files = kept.files;
-            show();
+            // Tells the page it changed, such as the answered dot (#120); show() runs on it.
+            input.dispatchEvent(new Event("change", { bubbles: true }));
           });
           row.appendChild(remove);
         }

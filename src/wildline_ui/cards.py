@@ -262,6 +262,7 @@ def inline_input(bound_field, form_id=""):
 #         "intro": "",                         # plain text above the timeline (#76)
 #         "empty_text": "No tasks.",
 #         "large": False,                     # big boxes, each with a url one tap target (#87)
+#         "capped": False,                    # the line meets boxes above and below (#120)
 #         "items": [
 #             {
 #                 "id": "task-12",             # the item's element id
@@ -276,6 +277,8 @@ def inline_input(bound_field, form_id=""):
 #                 "open": False,               # open it, such as after errors
 #                 "url": "",                   # or an arrow to the page where it's done
 #                 "label": "",                 # the arrow's name for screen readers
+#                 "inline": False,             # large style: template inside its box (#120)
+#                 "answer": False,             # large style: checked once answered (#120)
 #             },
 #         ],
 #     }
@@ -293,6 +296,11 @@ TIMELINE_MEDIA = Media(
         ]
     }
 )
+
+# The answered dot's script (#120): marks an answer item once anything in it has a value,
+# where CSS can't see it (dates, files, a shared location). Optional: without it, CSS alone checks
+# the dot for typed text and chosen buttons.
+TIMELINE_ANSWERS_MEDIA = Media(js=["wildline_ui/js/timeline-answers.js"])
 
 TIMELINE_STATUSES = {
     "done": "Done",
@@ -341,6 +349,11 @@ class TimelineItem:
     # next to it, opened by clicking the gap. An attached item goes with the item it hangs under,
     # whatever its own hidden says.
     hidden: bool = False
+    # The large style (#120): its template inside its box, with nothing to open, such as a form's
+    # question, which draws its own header.
+    inline: bool = False
+    # The large style (#120): its dot turns to a check once something in it is answered.
+    answer: bool = False
 
     @property
     def expanded(self):
