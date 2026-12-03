@@ -14,17 +14,20 @@
 
   With collapsed it's folded to its header (#39, #83), its count beside the chevron: clicking
   the title opens it.
+  With naked it's naked (#95): no border, padding or header, and so no buttons of its own.
 {% endcomment %}
 {% with card_id=card_id|default:"media" %}
-<section class="card wl-media-card{% if collapsed %} wl-collapsed-card{% endif %}{% if edit.scope %} wl-scoped{% endif %}" id="{{ card_id }}">
+<section class="card wl-media-card{% if naked %} wl-naked-card{% elif collapsed %} wl-collapsed-card{% endif %}{% if edit.scope %} wl-scoped{% endif %}"{% if naked %} aria-label="{{ title|default:"Media" }}"{% endif %} id="{{ card_id }}">
   <div class="card-body">
-    {% if collapsed %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card_id title=title|default:"Media" %}{% endif %}
+    {% if collapsed and not naked %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card_id title=title|default:"Media" %}{% endif %}
     {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_toggle.html" with id=card_id %}{% endif %}
+    {% if not naked %}
     <div class="wl-card-header">
       {% if collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card_id title=title|default:"Media" note=items|length|default:"" %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ title|default:"Media" }}{% endblock title %}</h3>{% endif %}
       {% block actions %}{% endblock actions %}
       {% if edit and not edit.scope and not edit.fixed %}{% include "wildline_ui/cards/_edit_button.html" with id=card_id %}{% endif %}
     </div>
+    {% endif %}
     {% block editor %}{% endblock editor %}
     {% block content %}
       {% include "wildline_ui/cards/_media_items.html" with removable=True add=edit.add %}
