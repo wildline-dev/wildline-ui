@@ -95,6 +95,15 @@ class LocationUploaderTests(SimpleTestCase):
         form.fields["location"].widget.invalid = True
         self.assertIn("is-invalid", str(form["location"]))
 
+    def test_submit_on_share(self):
+        # Sharing sends the form (#90): marked for the script, which hides its submit buttons.
+        self.assertNotIn("data-wl-submit", str(ShareForm()["location"]))
+
+        class SendForm(forms.Form):
+            location = LocationUploaderField(submit=True)
+
+        self.assertIn("data-wl-location-uploader data-wl-submit", str(SendForm()["location"]))
+
     def test_media(self):
         self.assertEqual(str(ShareForm().media), str(UPLOADER_MEDIA))
 
