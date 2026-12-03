@@ -73,3 +73,16 @@ class NakedCardTests(SimpleTestCase):
         html = render_to_string("wildline_ui/cards/audio.html", context)
         self.assert_naked(html, "Recordings")
         self.assertIn('data-src="/files/9"', html)
+
+    def test_timeline(self):
+        """#97: just its timeline and tail; its tasks' own cards keep their headers."""
+        card = {"id": "tasks", "title": "Timeline", "note": "1 to do", "naked": True,
+                "collapsed": True, "cards": True,
+                "items": [{"title": "Confirm location", "status": "todo"}]}
+        html = render_to_string("wildline_ui/cards/timeline.html", {"card": card})
+        self.assertIn("wl-naked-card", html)
+        self.assertIn('aria-label="Timeline"', html)
+        self.assertNotIn("wl-timeline-note", html)
+        self.assertNotIn("Timeline</h3>", html)
+        self.assertNotIn('id="tasks-open"', html)
+        self.assertIn("Confirm location", html)

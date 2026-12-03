@@ -28,22 +28,23 @@
   own heading already says what it is. card.intro is plain text above the timeline.
 
   With card.collapsed the whole card is folded to its header (#39, #83), its note beside the
-  chevron: clicking the title opens it.
+  chevron: clicking the title opens it. With card.naked it's naked (#95, #97): no border, padding or
+  header, just its timeline and tail; naked wins over collapsed.
 
   With card.large, the plain style's items are big boxes with large text (#87), for pages anyone
   might use, such as the public site's task list: an item with a url is one tap target over its
   whole box.
 {% endcomment %}{% load wildline_ui %}
-<section class="card wl-timeline-card{% if card.collapsed %} wl-collapsed-card{% endif %}" id="{{ card.id }}">
+<section class="card wl-timeline-card{% if card.naked %} wl-naked-card{% elif card.collapsed %} wl-collapsed-card{% endif %}"{% if card.naked and card.title %} aria-label="{{ card.title }}"{% endif %} id="{{ card.id }}">
   <div class="card-body">
-    {% if card.collapsed %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card.id title=card.title %}{% endif %}
-    {% if card.title or card.note or card.collapsed %}
+    {% if card.collapsed and not card.naked %}{% include "wildline_ui/cards/_fold_toggle.html" with id=card.id title=card.title %}{% endif %}
+    {% if not card.naked %}{% if card.title or card.note or card.collapsed %}
       <div class="wl-card-header">
         {% if card.collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card.id title=card.title note=card.note %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
         {% if card.note %}<span class="wl-timeline-note">{{ card.note }}</span>{% endif %}{% endif %}
         {% block actions %}{% endblock actions %}
       </div>
-    {% endif %}
+    {% endif %}{% endif %}
     {% if card.intro %}<p class="wl-timeline-intro">{{ card.intro|linebreaksbr }}</p>{% endif %}
     {% if card.cards and card.items or card.cards and card.tail %}
       {# With no items, the tail alone is the empty state (#83): no empty text above it. #}
