@@ -559,6 +559,21 @@ class RecordSearchTests(TestCase):
         # The choice may be a suggestion, so the search box itself isn't required.
         self.assertNotIn("required", html)
 
+    def test_a_suggestions_image_and_point(self):
+        form = self.suggested()
+        form.fields["record"].suggestions[0].update(image="/thumb/3", point="stranding-3")
+        html = str(form["record"])
+        self.assertIn(
+            '<label class="wl-related wl-record-suggestion" data-wl-point="stranding-3" '
+            "data-wl-point-select>",
+            html,
+        )
+        self.assertIn('<img class="wl-record-suggestion-image" src="/thumb/3"', html)
+        # Without them, neither shows.
+        plain = str(self.suggested()["record"])
+        self.assertNotIn("data-wl-point", plain)
+        self.assertNotIn("wl-record-suggestion-image", plain)
+
     def test_a_chosen_suggestion_is_checked_not_searched(self):
         html = str(self.suggested(initial={"record": self.record.pk})["record"])
         self.assertIn(" checked", html)

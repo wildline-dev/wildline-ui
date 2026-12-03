@@ -2,7 +2,9 @@
   A related record picked by searching (#5): the hidden ID, and a search box that sets it, with
   the widget's attributes (its id, class, label...); the hidden ID shares its form attribute (#52). static/wildline_ui/js/record-search.js runs it.
   Suggestions (#57), such as the nearest records, show under it as record summaries, each picked
-  with a radio button of the same name.
+  with a radio button of the same name. A suggestion's image (a thumbnail's URL) shows beside its
+  summary, and its point ties it to a map dot (#93): hovering one highlights the other, and
+  clicking the dot picks it.
 {% endcomment %}
 <div class="wl-record-search" data-wl-record-search data-wl-search-url="{{ widget.search_url }}">
   <input type="hidden" name="{{ widget.name }}" value="{{ widget.value|default_if_none:'' }}"{% if widget.attrs.form %} form="{{ widget.attrs.form }}"{% endif %} data-wl-record-id>
@@ -13,8 +15,9 @@
     <div class="wl-record-suggestions" role="radiogroup" aria-labelledby="{{ widget.attrs.id }}_suggested">
       <div class="wl-record-suggestions-label" id="{{ widget.attrs.id }}_suggested">{{ widget.suggestions_label }}</div>
       {% for suggestion in widget.suggestions %}
-        <label class="wl-related wl-record-suggestion">
+        <label class="wl-related wl-record-suggestion"{% if suggestion.point %} data-wl-point="{{ suggestion.point }}" data-wl-point-select{% endif %}>
           <input type="radio" name="{{ widget.name }}" value="{{ suggestion.id }}"{% if suggestion.checked %} checked{% endif %}{% if widget.attrs.form %} form="{{ widget.attrs.form }}"{% endif %} data-wl-record-suggestion data-wl-label="{{ suggestion.label }}">
+          {% if suggestion.image %}<img class="wl-record-suggestion-image" src="{{ suggestion.image }}" alt="" loading="lazy">{% endif %}
           <span class="wl-related-body">{% include "wildline_ui/cards/_record_summary.html" with record=suggestion.record %}{% if suggestion.note %}<span class="wl-backlink-line wl-record-suggestion-note">{{ suggestion.note }}</span>{% endif %}</span>
         </label>
       {% endfor %}
