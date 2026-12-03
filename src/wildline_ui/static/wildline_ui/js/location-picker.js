@@ -1,7 +1,9 @@
 // Maps for the location picker and Location card (wildline-ui#3). Load after Leaflet and
 // map-layers.js.
 //   [data-wl-map]         a read-only map: the value's red dot and circle, and the points' dots,
-//                         to pan and zoom around, with the Map/Satellite switch (#61)
+//                         to pan and zoom around, with the Map/Satellite switch (#61); clicking
+//                         a keyed dot clicks the page's [data-wl-point-select] element with its
+//                         key (#93), else opens the point's url
 //   [data-wl-map-picker]  inside [data-wl-location-picker]: click (or drag the red dot) to set the
 //                         picker's hidden latitude/longitude/accuracy inputs; a dot sets them
 //                         to that point, with its accuracy; the accuracy slider sets a rough
@@ -84,7 +86,13 @@
       const dot = L.circleMarker(at, Object.assign({}, NORMAL, { fillColor: color, fillOpacity: 0.9 }));
       if (point.label) dot.bindTooltip(onChoose ? "Use " + point.label : point.label);
       if (onChoose) dot.on("click", function (event) { L.DomEvent.stop(event); onChoose(point); });
-      else if (point.url) dot.on("click", function () { window.location.href = point.url; });
+      else dot.on("click", function (event) {
+        // A keyed dot chooses its record on the page (#93), such as a stranding card's radio:
+        // the element with data-wl-point-select and its key, if there is one; else its url.
+        const choice = point.key && document.querySelector('[data-wl-point-select][data-wl-point="' + (window.CSS && CSS.escape ? CSS.escape(point.key) : point.key) + '"]');
+        if (choice) { L.DomEvent.stop(event); choice.click(); }
+        else if (point.url) window.location.href = point.url;
+      });
       if (point.key) {
         (linked[point.key] = linked[point.key] || []).push(dot);
         dot.on("mouseover", function () { highlight(point.key, true); });

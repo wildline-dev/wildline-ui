@@ -251,3 +251,36 @@ class BacklinkMediaTests(SimpleTestCase):
         )
         self.assertNotIn("wl-backlink-media", html)
         self.assertNotIn("No photos", html)
+
+
+class MediaSelectTests(SimpleTestCase):
+    INCLUDE = '{% include "wildline_ui/cards/_media_select.html" with items=items name="media" id="pick" selected=selected %}'
+
+    def test_all_ticked_to_start(self):
+        html = render(self.INCLUDE, items=[PHOTO_ITEM, VIDEO_ITEM, AUDIO_ITEM])
+        self.assertIn('id="pick-7" name="media" value="7" checked', html)
+        self.assertIn('id="pick-8" name="media" value="8" checked', html)
+        self.assertIn('<label class="wl-media-thumb" for="pick-7"', html)
+        self.assertIn('src="/files/7/thumb"', html)
+        # Audio is left out.
+        self.assertNotIn('value="9"', html)
+        # No viewer or Remove: the tile is the checkbox's label.
+        self.assertNotIn("wl-remove", html)
+        self.assertNotIn("<dialog", html)
+
+    def test_selected(self):
+        html = render(self.INCLUDE, items=[PHOTO_ITEM, VIDEO_ITEM], selected=["8"])
+        self.assertIn('value="7">', html)
+        self.assertIn('value="8" checked', html)
+
+    def test_none_selected(self):
+        html = render(self.INCLUDE, items=[PHOTO_ITEM], selected=[])
+        self.assertIn('value="7">', html)
+
+    def test_point(self):
+        html = render(self.INCLUDE, items=[{**PHOTO_ITEM, "point": "media-7"}])
+        self.assertIn('class="wl-media-tile" data-wl-point="media-7"', html)
+
+    def test_empty(self):
+        html = render(self.INCLUDE, items=[])
+        self.assertIn("No photos or videos.", html)

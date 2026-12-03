@@ -68,6 +68,8 @@ A point can carry a key, such as `(location, "Photo seal.jpg", "photo", "media-1
 
 A point given as a dict can also be context, with `"fit": False`: it's drawn, but the map's starting view comes from the pin and the other points. Dispatch uses this for nearby open strandings (kind `"stranding"`, orange). With a `"url"`, clicking its dot on a read-only map opens that page. In a picker, choosing the dot still sets the pin.
 
+To choose a record from its dot instead, mark the page's element for it with `data-wl-point-select` beside its `data-wl-point`, such as a radio's label: clicking the dot on a read-only map clicks that element. A dot with no such element still opens its `"url"`.
+
 Your own map scripts can use the same layers: load them after `{% location_map_assets %}`, pass `{% map_options_json %}` in a `data-` attribute, and call `WildlineMap.addLayers(map, options, {toggle: true})`.
 
 ## Card headers
@@ -248,6 +250,12 @@ items = [
 
   ```django
   {% include "wildline_ui/cards/media.html" with items=items edit=media_edit %}
+  ```
+
+- **Choosing media** (#93): `_media_select.html` shows photos and videos as a grid of thumbnails that are checkboxes, inside your own form, such as the photos an assessment is based on. Each posts its item's key under `name`. They all start ticked, or with `selected` (keys as text) only those; unticked ones fade. Audio items are left out, and `point` ties a tile to its map dot as on the Media card. It needs no JavaScript:
+
+  ```django
+  {% include "wildline_ui/cards/_media_select.html" with items=items name="media" id="assess-media" label="Photos" %}
   ```
 
 Load the scripts with `{% media_viewer_assets %}` (the Media card) or `{% audio_player_assets %}` (players only). Neither needs Bootstrap's JavaScript; icons are inline SVG.
