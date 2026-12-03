@@ -46,7 +46,8 @@
    item a box with large text, beside a bigger dot. An item with a url is one tap target over its
    whole box: its arrow's link stretches over the box (no JavaScript, no nested links), and the
    box shows hover, pressed and focus states. Line links stay above the stretched link. */
-.wl-timeline-large .wl-timeline-item { padding: 0 0 0.75rem 2.5rem; }
+/* 1.5rem between boxes (#122), so a page of them doesn't feel squished. */
+.wl-timeline-large .wl-timeline-item { padding: 0 0 1.5rem 2.5rem; }
 .wl-timeline-large .wl-timeline-item:last-child { padding-bottom: 0; }
 .wl-timeline-large .wl-timeline-dot { width: 1.625rem; height: 1.625rem; top: 1.25rem; font-size: 0.95rem; border-width: 3px; }
 .wl-timeline-large .wl-timeline-item:not(:last-child)::before { left: 0.6875rem; top: 2.875rem; bottom: -1.25rem; border-left-width: 3px; }
@@ -95,7 +96,7 @@
 .wl-timeline-answer:is(.wl-answered, :has(:checked, [placeholder]:not(:placeholder-shown))) > .wl-timeline-dot { --wl-check: "\2713"; background: var(--wl-tone, #198754); border-color: var(--wl-tone, #198754); color: #fff; }
 /* Caps (#120): the line runs from the top of the list down past its last item, to meet a wide box
    above and below it (.wl-timeline-cap), such as a form's title and its Send button. */
-.wl-timeline-capped { padding: 0.75rem 0; }
-.wl-timeline-large.wl-timeline-capped > .wl-timeline-item::before { content: ""; position: absolute; left: 0.6875rem; top: -0.75rem; bottom: -0.75rem; border-left: 3px solid var(--bs-border-color, #dee2e6); }
+.wl-timeline-capped { padding: 1.5rem 0; }
+.wl-timeline-large.wl-timeline-capped > .wl-timeline-item::before { content: ""; position: absolute; left: 0.6875rem; top: -1.5rem; bottom: -1.5rem; border-left: 3px solid var(--bs-border-color, #dee2e6); }
 .wl-timeline-large.wl-timeline-capped > .wl-timeline-item:not(:first-child)::before { top: 0; }
 .wl-timeline-cap { border: 2px solid var(--bs-border-color, #dee2e6); border-radius: 0.75rem; padding: 1rem; }
