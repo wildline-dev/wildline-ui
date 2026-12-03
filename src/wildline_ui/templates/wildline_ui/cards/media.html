@@ -23,7 +23,7 @@
     <div class="wl-card-header">
       {% if collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card_id title=title|default:"Media" note=items|length|default:"" %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ title|default:"Media" }}{% endblock title %}</h3>{% endif %}
       {% block actions %}{% endblock actions %}
-      {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_button.html" with id=card_id %}{% endif %}
+      {% if edit and not edit.scope and not edit.fixed %}{% include "wildline_ui/cards/_edit_button.html" with id=card_id %}{% endif %}
     </div>
     {% block editor %}{% endblock editor %}
     {% block content %}

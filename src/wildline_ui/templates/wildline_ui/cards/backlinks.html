@@ -27,7 +27,7 @@
       {% if card.collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card.id title=card.title note=card.items|length|default:"" %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>
       {% if card.items %}<span class="wl-backlinks-count">{{ card.items|length }}</span>{% endif %}{% endif %}
       {% block actions %}{% endblock actions %}
-      {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
+      {% if edit and not edit.scope and not edit.fixed %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
     </div>
     {% if card.items %}
       <ul class="wl-backlinks">

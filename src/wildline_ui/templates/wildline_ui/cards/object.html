@@ -12,6 +12,8 @@
   With edit.scope it follows the page's shared edit switch (#52, _edit_scope.html) and has no pencil
   of its own. With edit.form too (the id of a <form> elsewhere on the page) its inputs belong to that
   form, so one Save posts every card's fields; the card then has no form, Save or Cancel of its own.
+  With edit.fixed it stays in edit mode, such as a card that is a task's body (#89): no pencil or
+  Cancel. edit.save_text is Save's label, and edit.buttons more buttons beside it (_buttons.html).
 {% endcomment %}{% with parts=card.rows|object_card_parts edit=card.edit %}
 <section class="card wl-object-card{% if card.collapsed %} wl-collapsed-card{% endif %}{% if edit.scope %} wl-scoped{% endif %}" id="{{ card.id }}">
   <div class="card-body">
@@ -20,7 +22,7 @@
     <div class="wl-card-header">
       {% if card.collapsed %}{% include "wildline_ui/cards/_fold_title.html" with id=card.id title=card.title %}{% else %}<h3 class="h5 wl-card-title">{% block title %}{{ card.title }}{% endblock title %}</h3>{% endif %}
       {% block actions %}{% endblock actions %}
-      {% if edit and not edit.scope %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
+      {% if edit and not edit.scope and not edit.fixed %}{% include "wildline_ui/cards/_edit_button.html" with id=card.id %}{% endif %}
     </div>
 
     <div class="wl-object-view">
@@ -48,8 +50,9 @@
         {% endif %}
         {% if edit.form %}</div>{% else %}
         <div class="wl-object-buttons">
-          <button type="submit" class="btn btn-primary btn-sm">Save</button>
-          {% if not edit.scope %}<label for="{{ card.id }}-editing" class="btn btn-outline-secondary btn-sm">Cancel</label>{% endif %}
+          <button type="submit" class="btn btn-primary btn-sm">{{ edit.save_text|default:"Save" }}</button>
+          {% if not edit.scope and not edit.fixed %}<label for="{{ card.id }}-editing" class="btn btn-outline-secondary btn-sm">Cancel</label>{% endif %}
+          {% include "wildline_ui/cards/_buttons.html" with buttons=edit.buttons %}
         </div>
       </form>{% endif %}
     {% endif %}

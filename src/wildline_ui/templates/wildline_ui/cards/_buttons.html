@@ -1,0 +1,6 @@
+{% comment %}
+  A card's more buttons beside its Save (#51, #89): each {"text", "attrs"}, and optionally "type"
+  ("button" unless set, such as "submit" with a "form" attribute to send another form), "style"
+  (the Bootstrap button style, "outline-secondary" unless set) and "end" (to the row's end, such as
+  a Skip apart from the Save). Include it with buttons.
+{% endcomment %}{% for button in buttons %}<button type="{{ button.type|default:"button" }}" class="btn btn-{{ button.style|default:"outline-secondary" }} btn-sm{% if button.end %} wl-button-end{% endif %}"{% for name, value in button.attrs.items %} {{ name }}="{{ value }}"{% endfor %}>{{ button.text }}</button>{% endfor %}
