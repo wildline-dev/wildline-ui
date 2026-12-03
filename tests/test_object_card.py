@@ -226,6 +226,33 @@ class TemplateTests(SimpleTestCase):
         self.assertNotIn(" checked", html)
         self.assertIn(" checked", self.render(card(open=True)))
 
+    def test_fixed_edit(self):
+        # A card that stays in edit mode (#89), such as a task's body: no pencil or Cancel, its
+        # own Save label, and more buttons in the same row, such as one sending another form.
+        data = card(open=True)
+        data["edit"] = {
+            **data["edit"],
+            "fixed": True,
+            "save_text": "Save and Complete",
+            "buttons": [
+                {"text": "Clear", "attrs": {"data-clear": ""}},
+                {"text": "Skip", "type": "submit", "attrs": {"form": "skip"}, "end": True},
+            ],
+        }
+        html = self.render(data)
+        self.assertNotIn("wl-edit-button", html)
+        self.assertNotIn(">Cancel<", html)
+        row = html[html.index('class="wl-object-buttons"'):]
+        row = row[: row.index("</div>")]
+        self.assertIn(">Save and Complete</button>", row)
+        self.assertIn('<button type="button" class="btn btn-outline-secondary btn-sm" data-clear>', row.replace('data-clear=""', "data-clear"))
+        self.assertIn('<button type="submit" class="btn btn-outline-secondary btn-sm wl-button-end" form="skip">Skip</button>', row)
+        # Without it, the pencil, Save and Cancel as before.
+        html = self.render(card())
+        self.assertIn("wl-edit-button", html)
+        self.assertIn(">Save</button>", html)
+        self.assertIn(">Cancel<", html)
+
     def test_edit_form_folds_like_the_view(self):
         # Editing doesn't open what's folded (#64): its own "Show all" comes after them.
         html = self.render(card())

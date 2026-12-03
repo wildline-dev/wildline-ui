@@ -21,6 +21,8 @@
 .wl-object-errors { padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; font-size: 0.875em; }
 .wl-object-buttons { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .wl-object-buttons label { margin-bottom: 0; }
+/* A button at the row's end (#89), such as a task's Skip apart from the card's Save. */
+.wl-button-end { margin-left: auto; }
 .wl-edit-toggle:not(:checked) ~ .wl-object-form, .wl-edit-toggle:checked ~ .wl-object-view { display: none; }
 /* Following the page's shared edit switch (#52) instead of a pencil of its own. */
 .wl-scope-toggle:not(:checked) ~ .wl-scoped .wl-object-form, .wl-scope-toggle:not(:checked) ~ * .wl-scoped .wl-object-form,
