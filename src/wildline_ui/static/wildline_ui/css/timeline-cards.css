@@ -20,6 +20,16 @@
 .wl-task-todo .wl-fold-note { color: var(--bs-primary-text-emphasis, #052c65); }
 .wl-task-done .wl-fold-note { color: var(--bs-success-text-emphasis, #0a3622); }
 .wl-task-card-lines + .wl-task-card-panel { margin-top: 0.5rem; }
+/* An attached item (#99): its card hangs under the item before it, which it shares a dot and
+   time with, tucked up close and indented, with an elbow from the line down to it. */
+.wl-timeline-cards > .wl-timeline-attached { margin-top: -0.375rem; }
+.wl-timeline-cards > .wl-timeline-attached:not(:last-child)::before { top: 0; }
+.wl-timeline-attached > .wl-task-card { margin-left: 1.25rem; }
+.wl-timeline-attached > .wl-task-card::before {
+  content: ""; position: absolute; left: -1.25rem; top: -0.5rem; width: 1.125rem; height: 1.9rem;
+  border-left: 2px solid var(--bs-border-color, #dee2e6); border-bottom: 2px solid var(--bs-border-color, #dee2e6);
+  border-bottom-left-radius: 0.5rem; pointer-events: none;
+}
 /* An item's colour (#79): its dot, its card's border and its header's tint. */
 .wl-tone-primary { --wl-tone: var(--bs-primary, #0d6efd); --wl-tone-bg: var(--bs-primary-bg-subtle, #cfe2ff); --wl-tone-border: var(--bs-primary-border-subtle, #9ec5fe); --wl-tone-text: var(--bs-primary-text-emphasis, #052c65); }
 .wl-tone-success { --wl-tone: var(--bs-success, #198754); --wl-tone-bg: var(--bs-success-bg-subtle, #d1e7dd); --wl-tone-border: var(--bs-success-border-subtle, #a3cfbb); --wl-tone-text: var(--bs-success-text-emphasis, #0a3622); }

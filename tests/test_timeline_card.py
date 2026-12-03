@@ -256,3 +256,23 @@ class TimelineCardTests(SimpleTestCase):
         self.assertEqual(html.count('href="/ABC123/2"'), 1)
         self.assertIn('aria-label="Open Send photos"', html)
         self.assertNotIn("wl-timeline-large", self.render(card(*items)))
+
+    def test_attached_item_shares_the_dot_above(self):
+        # An attached item (#99) hangs under the one before it: no dot or time of its own.
+        items = (
+            {"title": "Update the reporting party", "status": "done", "when": "9:36pm"},
+            {
+                "title": "Triage",
+                "status": "done",
+                "when": "9:36pm",
+                "badge": "Public",
+                "attached": True,
+                "lines": ["We have reviewed your report."],
+            },
+        )
+        html = self.render(card(*items, cards=True))
+        self.assertEqual(html.count("wl-timeline-dot"), 1)
+        self.assertEqual(html.count('class="wl-timeline-when"'), 1)
+        self.assertEqual(html.count("wl-timeline-attached"), 1)
+        self.assertIn("We have reviewed your report.", html)
+        self.assertFalse(TimelineItem().attached)
