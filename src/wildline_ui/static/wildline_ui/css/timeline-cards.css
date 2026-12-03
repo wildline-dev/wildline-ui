@@ -31,6 +31,13 @@
   border-left: 2px solid var(--bs-border-color, #dee2e6); border-bottom: 2px solid var(--bs-border-color, #dee2e6);
   border-bottom-left-radius: 0.5rem; pointer-events: none;
 }
+/* Attached cards in a row join up (#111): one followed by another runs its rule on down its
+   left to where the next one's elbow starts, so they read as one tree line with a branch to each
+   and an elbow at the last. */
+.wl-timeline-attached:has(+ .wl-timeline-attached) > .wl-task-card::after {
+  content: ""; position: absolute; left: -1.25rem; top: -0.5rem; bottom: -0.75rem;
+  border-left: 2px solid var(--bs-border-color, #dee2e6); pointer-events: none;
+}
 /* An item's colour (#79): its dot, its card's border and its header's tint. */
 .wl-tone-primary { --wl-tone: var(--bs-primary, #0d6efd); --wl-tone-bg: var(--bs-primary-bg-subtle, #cfe2ff); --wl-tone-border: var(--bs-primary-border-subtle, #9ec5fe); --wl-tone-text: var(--bs-primary-text-emphasis, #052c65); }
 .wl-tone-success { --wl-tone: var(--bs-success, #198754); --wl-tone-bg: var(--bs-success-bg-subtle, #d1e7dd); --wl-tone-border: var(--bs-success-border-subtle, #a3cfbb); --wl-tone-text: var(--bs-success-text-emphasis, #0a3622); }
