@@ -147,12 +147,14 @@
     // Context points, such as nearby open strandings (#58), don't set the view.
     points = (points || []).filter(function (point) { return point.fit !== false; });
     // The whole accuracy circle, or close in on a pin without one.
-    if (value && value.accuracy_m) map.fitBounds(around(value), { padding: [20, 20], maxZoom: options.pin_zoom || 15 });
+    // Fitting may go closer than a lone pin (#101), so a tight cluster comes apart.
+    const fitZoom = options.fit_zoom || (options.pin_zoom || 15) + 2;
+    if (value && value.accuracy_m) map.fitBounds(around(value), { padding: [20, 20], maxZoom: fitZoom });
     else if (value) map.setView(latLng(value), options.pin_zoom || 15);
     else if (points && points.length) {
       const bounds = L.latLngBounds([]);
       points.forEach(function (point) { bounds.extend(around(point)); });
-      map.fitBounds(bounds, { padding: [30, 30], maxZoom: options.pin_zoom || 15 });
+      map.fitBounds(bounds, { padding: [30, 30], maxZoom: fitZoom });
     } else map.setView(options.center || [39.5, -98.35], options.zoom || 4);
   }
 
