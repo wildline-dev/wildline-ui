@@ -263,7 +263,7 @@ class ReportForm(forms.Form):
     files = MediaUploaderField(kinds=(PHOTO, VIDEO), limits={VIDEO: 50 * MB}, max_files=10, required=False)
 ```
 
-- **LocationUploaderField**: a "Share my location" button that asks the device where it is and fills in hidden latitude, longitude and accuracy inputs. The button shows only where the browser can share a location. `required=True` asks for it with "Tap Share my location first." Store `location.to_dict()` or its three numbers.
+- **LocationUploaderField**: a "Share my location" button that asks the device where it is and fills in hidden latitude, longitude and accuracy inputs. The button shows only where the browser can share a location. `required=True` asks for it with "Tap Share my location first." `submit=True` sends the form as soon as the location is shared, for a form that asks for nothing else (#90): its own submit buttons hide while the button shows, and stay as the fallback where the browser can't share a location. Store `location.to_dict()` or its three numbers.
 - **MediaUploaderField**: one picker for several files. Each chosen file shows with a preview, its size and a Remove button, and a warning straight away if it's too large or not a kind the field takes. The server checks each file's type from its contents (never its name) and its size by kind; `clean` returns a list of files with `content_type` and `kind` set. Saving them is the app's job.
 
 Both bring `form.media` (a small script and stylesheet, no Bootstrap JavaScript). Pages that should load in one request can inline it with `{% inline_media form.media %}`.

@@ -9,6 +9,9 @@
     const status = box.querySelector("[data-wl-share-status]");
     if (!navigator.geolocation) return;
     button.hidden = false;
+    // Sharing it sends the form (#90): its own submit buttons aren't needed while this shows.
+    const form = "wlSubmit" in box.dataset ? box.closest("form") : null;
+    if (form) form.querySelectorAll('[type="submit"]').forEach(function (b) { b.hidden = true; });
     const input = function (key) { return box.querySelector('[data-wl-input="' + key + '"]'); };
     if (!input("latitude").value) status.textContent = "";
     button.addEventListener("click", function () {
@@ -21,6 +24,11 @@
         status.textContent = "Location shared (within about " + accuracy + " m).";
         box.classList.remove("is-invalid");
         box.parentNode.querySelectorAll(".invalid-feedback").forEach(function (e) { e.remove(); });
+        if (form) {
+          status.textContent = "Location shared. Sending…";
+          button.disabled = true;
+          if (form.requestSubmit) form.requestSubmit(); else form.submit();
+        }
       }, function () {
         status.textContent = "Couldn't get your location. Check that location is allowed for this site, then try again.";
       }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });

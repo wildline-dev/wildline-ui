@@ -79,8 +79,10 @@ class LocationUploaderWidget(forms.MultiWidget):
     template_name = "wildline_ui/widgets/location_uploader.html"
     invalid = False  # set by a form to mark the button's box as needing attention
 
-    def __init__(self, attrs=None, *, button_label="Share my location"):
+    def __init__(self, attrs=None, *, button_label="Share my location", submit=False):
         self.button_label = button_label
+        # Send the form once the location is shared (#90), such as when it's all the form asks.
+        self.submit = submit
         super().__init__(
             {key: forms.HiddenInput(attrs={"data-wl-input": key}) for key in KEYS},
             attrs,
@@ -111,17 +113,19 @@ class LocationUploaderWidget(forms.MultiWidget):
             location=Location.from_tuple(list(value)),
             invalid=self.invalid,
             button_label=self.button_label,
+            submit=self.submit,
         )
         return context
 
 
 class LocationUploaderField(forms.MultiValueField):
     """Where the device is, as a Location, or None if it wasn't shared. ``required`` means it
-    must be shared."""
+    must be shared. ``submit`` sends the form as soon as it's shared (#90), for a form that asks
+    for nothing else: its submit buttons hide where the browser can share a location."""
 
     widget = LocationUploaderWidget
 
-    def __init__(self, *, required=False, **kwargs):
+    def __init__(self, *, required=False, submit=False, **kwargs):
         fields = (
             forms.FloatField(min_value=-90, max_value=90, required=False),
             forms.FloatField(min_value=-180, max_value=180, required=False),
@@ -129,6 +133,7 @@ class LocationUploaderField(forms.MultiValueField):
         )
         super().__init__(fields, required=False, require_all_fields=False, **kwargs)
         self.location_required = required
+        self.widget.submit = submit
 
     def compress(self, data_list):
         latitude, longitude, accuracy = (list(data_list) + [None] * 3)[:3]
