@@ -80,3 +80,63 @@ label.wl-timeline-dot { cursor: pointer; margin: 0; }
 /* The cards style's last step (#79), such as a button to add another: a dashed ring like a waiting step's, in the light grey of a dashed box such as dispatch's "+ Item",
    joined to the line, its content as wide as the cards above it. */
 .wl-timeline-tail > .wl-timeline-dot { border-style: dashed; border-color: var(--bs-border-color, #dee2e6); }
+/* A gap (#114): a run of hidden items, a dashed stretch of the line with an "N more" button where
+   their cards would be. Opened, the button goes and the items take its place on the line, in a
+   list of their own that carries the line on to the next item. A gap of attached items, under a
+   shown item, hangs on that item's tree line like an attached card. */
+.wl-timeline-cards > .wl-timeline-gap { padding-left: 0; }
+.wl-timeline-cards > .wl-timeline-item:has(+ .wl-timeline-gap:not(.wl-timeline-attached):not(:has(> .wl-gap[open])))::before { bottom: 0; }
+.wl-timeline-cards > .wl-timeline-gap:not(.wl-timeline-attached):not(:last-child)::before { top: 0; }
+/* The break (#114): like a broken axis on a graph, two slanted marks across the line where the
+   items are left out, with the line cut between them. A box with only its top and bottom borders,
+   tilted, whose background masks the line. Gone once the gap's opened. */
+.wl-gap-break {
+  position: absolute; z-index: 1; left: calc(0.5rem + 1px - 0.6rem); top: 0.55rem; width: 1.2rem; height: 0.55rem;
+  border-top: 2px solid var(--bs-secondary-color, #6c757d); border-bottom: 2px solid var(--bs-secondary-color, #6c757d);
+  background: var(--bs-body-bg, #fff); transform: rotate(-25deg); pointer-events: none;
+}
+.wl-timeline-gap.wl-timeline-attached > .wl-gap-break { left: calc(1.75rem - 0.5rem); top: 0.35rem; width: 1rem; height: 0.45rem; }
+.wl-timeline-gap:has(> .wl-gap[open]) > .wl-gap-break { display: none; }
+.wl-timeline-cards > .wl-timeline-gap:has(> .wl-gap[open])::before { content: none; }
+.wl-timeline-cards > .wl-timeline-gap:has(> .wl-gap[open]) { padding-bottom: 0; }
+.wl-gap-button {
+  display: inline-flex; align-items: center; gap: 0.375rem; margin-left: 1.75rem; padding: 0.25rem 0.75rem;
+  list-style: none; cursor: pointer; font-size: 0.8125rem; font-weight: 500; line-height: 1.25;
+  color: var(--bs-secondary-color, #6c757d); background: var(--bs-body-bg, #fff);
+  border: 1px dashed var(--bs-border-color, #dee2e6); border-radius: var(--bs-border-radius-pill, 50rem);
+}
+.wl-gap-button::-webkit-details-marker { display: none; }
+.wl-gap-button::after {
+  content: ""; width: 0.375rem; height: 0.375rem; margin-top: -0.2rem;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.wl-gap-button:hover { color: var(--bs-emphasis-color, #212529); border-color: var(--bs-secondary-color, #6c757d); }
+.wl-gap-button:focus-visible { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 2px; }
+.wl-gap[open] > .wl-gap-button { display: none; }
+/* Opened, its last item carries the line on to the next one, as if it were still on the line. */
+.wl-timeline-gap:not(:last-child) .wl-gap-items > .wl-timeline-item:last-child { padding-bottom: 1.25rem; }
+.wl-timeline-gap:not(:last-child) .wl-gap-items > .wl-timeline-item:last-child::before {
+  content: ""; position: absolute; left: 0.5rem; top: 2.1rem; bottom: -0.95rem;
+  border-left: 2px solid var(--bs-border-color, #dee2e6);
+}
+.wl-timeline-gap:not(:last-child) .wl-gap-items > .wl-timeline-attached:last-child::before { top: 0; }
+/* A gap of attached items: indented, with an elbow from the tree line into its button. */
+.wl-timeline-gap.wl-timeline-attached .wl-gap-button { position: relative; margin-left: 3rem; }
+.wl-timeline-gap.wl-timeline-attached .wl-gap-button::before {
+  content: ""; position: absolute; left: calc(-1.25rem - 1px); top: -0.5rem; width: 1.125rem; height: 1.15rem;
+  border-left: 2px solid var(--bs-border-color, #dee2e6); border-bottom: 2px solid var(--bs-border-color, #dee2e6);
+  border-bottom-left-radius: 0.5rem; pointer-events: none;
+}
+.wl-timeline-gap.wl-timeline-attached:has(+ .wl-timeline-attached) .wl-gap-button::before { height: auto; bottom: -0.75rem; border-bottom: 0; border-radius: 0; }
+.wl-timeline-gap.wl-timeline-attached:has(+ .wl-timeline-attached) .wl-gap-items > .wl-timeline-attached:last-child > .wl-task-card::after {
+  content: ""; position: absolute; left: -1.25rem; top: -0.5rem; bottom: -0.75rem;
+  border-left: 2px solid var(--bs-border-color, #dee2e6); pointer-events: none;
+}
+.wl-gap-items > .wl-timeline-attached:first-child { margin-top: 0; }
+@container (min-width: 36rem) {
+  .wl-gap-button { margin-left: 5.25rem; }
+  .wl-gap-break { left: calc(4.125rem + 1px - 0.6rem); }
+  .wl-timeline-gap.wl-timeline-attached > .wl-gap-break { left: calc(5.25rem - 0.5rem); }
+  .wl-timeline-gap.wl-timeline-attached .wl-gap-button { margin-left: 6.5rem; }
+  .wl-timeline-gap:not(:last-child) .wl-gap-items > .wl-timeline-item:last-child::before { left: 4.125rem; }
+}
