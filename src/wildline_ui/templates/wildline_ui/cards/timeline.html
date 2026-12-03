@@ -34,7 +34,9 @@
 
   With card.large, the plain style's items are big boxes with large text (#87), for pages anyone
   might use, such as the public site's task list: an item with a url is one tap target over its
-  whole box.
+  whole box. In the plain and large styles too, an item's tone is a wl-tone-<tone> class on it, for
+  the page to colour (timeline-cards.css colours its dot), and item.dot "filled" makes its dot
+  solid with no check (#105), such as for information, which isn't a step that was done.
 {% endcomment %}{% load wildline_ui %}
 <section class="card wl-timeline-card{% if card.naked %} wl-naked-card{% elif card.collapsed %} wl-collapsed-card{% endif %}"{% if card.naked and card.title %} aria-label="{{ card.title }}"{% endif %} id="{{ card.id }}">
   <div class="card-body">
@@ -52,7 +54,7 @@
       {# The cards style (#73, #75, #79): each item a card of its own on the line, beside its dot. #}
       <ol class="wl-timeline wl-timeline-cards wl-ruled-cards">
         {% for item in card.items|timeline_items %}{% with n=forloop.counter|stringformat:"d" %}{% with auto_id=card.id|add:"-item-"|add:n %}{% with fold_id=item.id|default:auto_id %}
-          <li class="wl-timeline-item wl-timeline-{{ item.status }}{% if item.tone %} wl-tone-{{ item.tone }}{% endif %}{% if item.attached %} wl-timeline-attached{% endif %}">
+          <li class="wl-timeline-item wl-timeline-{{ item.status }}{% if item.tone %} wl-tone-{{ item.tone }}{% endif %}{% if item.dot == "filled" %} wl-dot-filled{% endif %}{% if item.attached %} wl-timeline-attached{% endif %}">
           {% if item.attached %}
             {# Attached to the item before it (#99): its dot and time are that one's. #}
           {% elif item.when %}
@@ -91,7 +93,7 @@
     {% elif card.items %}
       <ol class="wl-timeline{% if card.large %} wl-timeline-large{% endif %}">
         {% for item in card.items|timeline_items %}
-          <li class="wl-timeline-item wl-timeline-{{ item.status }}"{% if item.id %} id="{{ item.id }}"{% endif %}>
+          <li class="wl-timeline-item wl-timeline-{{ item.status }}{% if item.tone %} wl-tone-{{ item.tone }}{% endif %}{% if item.dot == "filled" %} wl-dot-filled{% endif %}"{% if item.id %} id="{{ item.id }}"{% endif %}>
             <span class="wl-timeline-dot" aria-hidden="true"></span>
             {% if item.template %}
               <details class="wl-timeline-details"{% if item.open %} open{% endif %}>
