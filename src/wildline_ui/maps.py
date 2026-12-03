@@ -88,6 +88,9 @@ GOOGLE_MUTANT_SCRIPT = "wildline_ui/vendor/googlemutant/Leaflet.GoogleMutant.js"
 # The picker's search box (#51): leaflet-control-geocoder, loaded only by maps that search.
 GEOCODER_SCRIPT = "wildline_ui/vendor/geocoder/Control.Geocoder.js"
 GEOCODER_CSS = "wildline_ui/vendor/geocoder/Control.Geocoder.css"
+# The picker's full-screen button (#118): leaflet.fullscreen, loaded only by pickers.
+FULLSCREEN_SCRIPT = "wildline_ui/vendor/fullscreen/Control.FullScreen.umd.js"
+FULLSCREEN_CSS = "wildline_ui/vendor/fullscreen/Control.FullScreen.css"
 
 
 def tiles(url, attribution="", max_zoom=19, **extra):
@@ -348,6 +351,8 @@ def map_options():
         options["geocoder_css"] = static(GEOCODER_CSS)
     else:
         options["geocoder"] = None
+    options["fullscreen_script"] = static(FULLSCREEN_SCRIPT)
+    options["fullscreen_css"] = static(FULLSCREEN_CSS)
     return options
 
 

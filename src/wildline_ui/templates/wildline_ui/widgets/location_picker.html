@@ -15,6 +15,7 @@
   <div class="wl-map-actions">
     {% if widget.locate %}<button type="button" class="btn btn-outline-primary btn-sm" data-wl-location-locate>Use my location</button>{% endif %}
     {% if widget.clear %}<button type="button" class="btn btn-outline-secondary btn-sm" data-wl-location-clear>Clear pin</button>{% endif %}
-    <span class="wl-map-status" data-wl-location-status aria-live="polite"></span>
+    {# What the picker did ("Pin placed."): read out, not shown (#118). location-picker.js shows the messages that need the user. #}
+    <span class="wl-map-status visually-hidden" data-wl-location-status aria-live="polite"></span>
   </div>
 </div>
