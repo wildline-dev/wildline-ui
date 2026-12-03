@@ -307,3 +307,86 @@ class TimelineCardTests(SimpleTestCase):
         self.assertIn("wl-timeline-done wl-tone-success\"", html)
         self.assertIn('class="wl-timeline-item wl-timeline-future"', html)
         self.assertEqual(TimelineItem().dot, "")
+
+
+class TimelineGapTests(SimpleTestCase):
+    """#114: runs of hidden items in the cards style are one "N more" gap on the line."""
+
+    def render(self, card_):
+        return render_to_string("wildline_ui/cards/timeline.html", {"card": card_})
+
+    def test_runs_of_hidden_items_are_gaps(self):
+        from wildline_ui.cards import TimelineGap, timeline_runs
+
+        runs = timeline_runs(
+            [
+                {"id": "a", "title": "A", "status": "done"},
+                {"id": "b", "title": "B", "status": "done", "hidden": True},
+                {"id": "b1", "title": "B1", "status": "done", "attached": True},
+                {"id": "c", "title": "C", "status": "done", "hidden": True},
+                {"id": "d", "title": "D", "status": "todo"},
+                {"id": "e", "title": "E", "status": "done", "hidden": True},
+            ]
+        )
+        self.assertEqual(
+            [run.id for run in runs], ["a", "b-gap", "d", "e-gap"]
+        )
+        gap = runs[1]
+        self.assertIsInstance(gap, TimelineGap)
+        # Its attached card goes with it, but isn't counted.
+        self.assertEqual([item.id for item in gap.items], ["b", "b1", "c"])
+        self.assertEqual(gap.count, 2)
+        self.assertFalse(gap.attached)
+
+    def test_attached_items_hide_under_a_shown_item(self):
+        from wildline_ui.cards import TimelineGap, timeline_runs
+
+        runs = timeline_runs(
+            [
+                {"id": "a", "title": "A", "status": "done"},
+                {"id": "a1", "title": "A1", "status": "done", "attached": True, "hidden": True},
+                {"id": "a2", "title": "A2", "status": "done", "attached": True, "hidden": True},
+                {"id": "a3", "title": "A3", "status": "done", "attached": True},
+                {"id": "b", "title": "B", "status": "done", "hidden": True},
+            ]
+        )
+        self.assertEqual([run.id for run in runs], ["a", "a1-gap", "a3", "b-gap"])
+        self.assertIsInstance(runs[1], TimelineGap)
+        self.assertTrue(runs[1].attached)
+        self.assertEqual(runs[1].count, 2)
+        self.assertFalse(runs[3].attached)
+
+    def test_gap_renders_with_its_items_folded_away(self):
+        html = self.render(
+            card(
+                {"id": "task-1", "title": "First", "status": "done"},
+                {"id": "task-2", "title": "Second", "status": "done", "hidden": True},
+                {"id": "task-3", "title": "Third", "status": "done", "hidden": True},
+                {"id": "task-4", "title": "Last", "status": "todo"},
+                cards=True,
+            )
+        )
+        self.assertIn('<details class="wl-gap" id="task-2-gap" data-timeline-gap>', html)
+        self.assertIn(">2 more</summary>", html)
+        # Its cards are in the gap, in order, between the shown ones.
+        self.assertLess(html.index("First"), html.index("2 more"))
+        self.assertLess(html.index("2 more"), html.index('id="task-2"'))
+        self.assertLess(html.index('id="task-3"'), html.index("Last"))
+        self.assertEqual(html.count('class="wl-timeline-item wl-timeline-gap"'), 1)
+
+    def test_attached_gap_is_marked_attached(self):
+        html = self.render(
+            card(
+                {"id": "task-1", "title": "First", "status": "done"},
+                {"id": "task-2", "title": "Sent", "status": "done", "attached": True, "hidden": True},
+                cards=True,
+            )
+        )
+        self.assertIn('class="wl-timeline-item wl-timeline-gap wl-timeline-attached"', html)
+        self.assertIn(">1 more</summary>", html)
+
+    def test_no_gap_without_hidden_items(self):
+        html = self.render(
+            card({"id": "task-1", "title": "First", "status": "done"}, cards=True)
+        )
+        self.assertNotIn("wl-gap", html)

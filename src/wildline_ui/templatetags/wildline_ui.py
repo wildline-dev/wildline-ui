@@ -115,6 +115,13 @@ def timeline_items(items):
     return cards.timeline_items(items)
 
 
+@register.filter
+def timeline_runs(items, card_id=""):
+    """A cards-style Timeline card's items (#114), each run of hidden ones as one gap
+    (wildline_ui.cards.TimelineGap)."""
+    return cards.timeline_runs(items, card_id)
+
+
 @register.simple_tag
 def timeline_card_assets():
     """The Timeline card's stylesheets (#71)."""

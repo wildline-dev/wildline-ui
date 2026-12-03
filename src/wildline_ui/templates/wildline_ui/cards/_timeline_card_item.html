@@ -1,0 +1,33 @@
+{% comment %}
+  One item of the Timeline card's cards style (timeline.html), given item (a TimelineItem) and
+  fold_id, the id its toggles are named from: on the line itself, or in an opened gap (#114).
+{% endcomment %}<li class="wl-timeline-item wl-timeline-{{ item.status }}{% if item.tone %} wl-tone-{{ item.tone }}{% endif %}{% if item.dot == "filled" %} wl-dot-filled{% endif %}{% if item.attached %} wl-timeline-attached{% endif %}">
+          {% if item.attached %}
+            {# Attached to the item before it (#99): its dot and time are that one's. #}
+          {% elif item.when %}
+            {# When it happened (#79): beside the dot on a wide card; on a narrow one, tapping the dot shows it (a checkbox, so no JavaScript). #}
+            <input type="checkbox" class="wl-when-toggle wl-visually-hidden" id="{{ fold_id }}-when" aria-label="When: {{ item.when_label|default:item.when }}">
+            <label for="{{ fold_id }}-when" class="wl-timeline-dot" title="{{ item.when_label|default:item.when }}" aria-hidden="true"></label>
+            <span class="wl-timeline-when" aria-hidden="true">{{ item.when|linebreaksbr }}</span>
+            <span class="wl-timeline-tip" aria-hidden="true">{{ item.when_label|default:item.when }}</span>
+          {% else %}
+            <span class="wl-timeline-dot" aria-hidden="true"></span>
+          {% endif %}
+          <section class="card wl-task-card wl-task-{{ item.status }}"{% if item.id %} id="{{ item.id }}"{% endif %}>
+            <div class="card-body">
+              {% if item.has_panel %}
+                <input type="checkbox" class="wl-fold-toggle wl-visually-hidden" id="{{ fold_id }}-open" aria-label="Show {{ item.title }}"{% if item.expanded %} checked{% endif %}>
+                <div class="wl-card-header">{% include "wildline_ui/cards/_fold_title.html" with id=fold_id title=item.title badge=item.badge level=4 status=item.status_label %}</div>
+                {% if item.lines or item.body %}<div class="wl-task-card-lines">
+                  {% for line in item.lines %}<span class="wl-timeline-line">{% if line.href %}<a href="{{ line.href }}" hx-boost="false">{{ line.text }}</a>{% else %}{{ line.text|default:line }}{% endif %}</span>{% endfor %}
+                  {% if item.body %}<span class="wl-timeline-body">{{ item.body|linebreaksbr }}</span>{% endif %}
+                </div>{% endif %}
+                {% if item.template %}<div class="wl-task-card-panel">{% include item.template with item=item value=item.value %}</div>{% endif %}
+                {% if item.footer %}<div class="wl-card-footer">{{ item.footer }}</div>{% endif %}
+              {% else %}
+                {# Nothing under its title: just the header, nothing to open. #}
+                <div class="wl-card-header"><span class="h5 wl-card-title" role="heading" aria-level="4">{{ item.title }}</span>{% if item.badge %}<span class="wl-card-badge">{{ item.badge }}</span>{% endif %}<span class="wl-visually-hidden">{{ item.status_label }}</span>{% if item.url %}{% include "wildline_ui/cards/_open_arrow.html" with url=item.url label=item.label %}{% endif %}</div>
+              {% endif %}
+            </div>
+          </section>
+          </li>

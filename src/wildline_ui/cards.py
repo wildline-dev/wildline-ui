@@ -337,6 +337,10 @@ class TimelineItem:
     # "filled" (#105): a solid dot with no check, such as for information, which isn't a step
     # that was done. "" for the dot its status gives it.
     dot: str = ""
+    # The cards style (#114): tucked away behind an "N more" gap on the line with the hidden items
+    # next to it, opened by clicking the gap. An attached item goes with the item it hangs under,
+    # whatever its own hidden says.
+    hidden: bool = False
 
     @property
     def expanded(self):
@@ -375,3 +379,42 @@ class TimelineItem:
 def timeline_items(items):
     """A Timeline card's items as TimelineItems, with each status's word filled in."""
     return [TimelineItem.coerce(item) for item in items or ()]
+
+
+@dataclass
+class TimelineGap:
+    """A run of hidden items in the cards style (#114): one gap on the line, "N more". A gap of
+    top-level items counts those, not the attached items that go with them; a gap of attached
+    items, under a shown item (attached), counts those, and sits indented on its tree line. Its
+    id comes from its first item's, so a page can open it again after it redraws the card."""
+
+    id: str
+    items: list
+    attached: bool = False
+    gap: bool = True
+
+    @property
+    def count(self):
+        return sum(1 for item in self.items if self.attached or not item.attached)
+
+
+def timeline_runs(items, card_id=""):
+    """A Timeline card's items for the cards style (#114): each shown item as it is, and each run
+    of hidden ones in a row as a TimelineGap. An attached item is hidden with the item it hangs
+    under; under a shown one, its own hidden tucks it into a gap of attached items there."""
+    runs, parent_hidden = [], False
+    for number, item in enumerate(timeline_items(items), start=1):
+        if not item.attached:
+            parent_hidden = item.hidden
+        hidden = parent_hidden or item.hidden
+        attached = item.attached and not parent_hidden
+        if not hidden:
+            runs.append(item)
+            continue
+        last = runs[-1] if runs else None
+        if not (isinstance(last, TimelineGap) and last.attached == attached):
+            first = item.id or f"{card_id or 'timeline'}-item-{number}"
+            last = TimelineGap(id=f"{first}-gap", items=[], attached=attached)
+            runs.append(last)
+        last.items.append(item)
+    return runs

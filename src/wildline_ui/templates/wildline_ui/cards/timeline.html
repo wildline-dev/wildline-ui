@@ -55,38 +55,23 @@
       {# With no items, the tail alone is the empty state (#83): no empty text above it. #}
       {# The cards style (#73, #75, #79): each item a card of its own on the line, beside its dot. #}
       <ol class="wl-timeline wl-timeline-cards wl-ruled-cards">
-        {% for item in card.items|timeline_items %}{% with n=forloop.counter|stringformat:"d" %}{% with auto_id=card.id|add:"-item-"|add:n %}{% with fold_id=item.id|default:auto_id %}
-          <li class="wl-timeline-item wl-timeline-{{ item.status }}{% if item.tone %} wl-tone-{{ item.tone }}{% endif %}{% if item.dot == "filled" %} wl-dot-filled{% endif %}{% if item.attached %} wl-timeline-attached{% endif %}">
-          {% if item.attached %}
-            {# Attached to the item before it (#99): its dot and time are that one's. #}
-          {% elif item.when %}
-            {# When it happened (#79): beside the dot on a wide card; on a narrow one, tapping the dot shows it (a checkbox, so no JavaScript). #}
-            <input type="checkbox" class="wl-when-toggle wl-visually-hidden" id="{{ fold_id }}-when" aria-label="When: {{ item.when_label|default:item.when }}">
-            <label for="{{ fold_id }}-when" class="wl-timeline-dot" title="{{ item.when_label|default:item.when }}" aria-hidden="true"></label>
-            <span class="wl-timeline-when" aria-hidden="true">{{ item.when|linebreaksbr }}</span>
-            <span class="wl-timeline-tip" aria-hidden="true">{{ item.when_label|default:item.when }}</span>
+        {% for item in card.items|timeline_runs:card.id %}{% with n=forloop.counter|stringformat:"d" %}{% with auto_id=card.id|add:"-item-"|add:n %}
+          {% if item.gap %}
+            {# A run of hidden items (#114): a gap on the line, "N more", that opens them in place (a <details>, so no JavaScript). Under a shown item, a gap of its attached items sits on its tree line. #}
+            <li class="wl-timeline-item wl-timeline-gap{% if item.attached %} wl-timeline-attached{% endif %}">
+              <details class="wl-gap" id="{{ item.id }}" data-timeline-gap>
+                <summary class="wl-gap-button">{{ item.count }} more</summary>
+                <ol class="wl-timeline wl-timeline-cards wl-ruled-cards wl-gap-items">
+                  {% for hidden in item.items %}{% with m=forloop.counter|stringformat:"d" %}{% with gap_id=item.id|add:"-"|add:m %}
+                    {% include "wildline_ui/cards/_timeline_card_item.html" with item=hidden fold_id=hidden.id|default:gap_id %}
+                  {% endwith %}{% endwith %}{% endfor %}
+                </ol>
+              </details>
+            </li>
           {% else %}
-            <span class="wl-timeline-dot" aria-hidden="true"></span>
+            {% include "wildline_ui/cards/_timeline_card_item.html" with fold_id=item.id|default:auto_id %}
           {% endif %}
-          <section class="card wl-task-card wl-task-{{ item.status }}"{% if item.id %} id="{{ item.id }}"{% endif %}>
-            <div class="card-body">
-              {% if item.has_panel %}
-                <input type="checkbox" class="wl-fold-toggle wl-visually-hidden" id="{{ fold_id }}-open" aria-label="Show {{ item.title }}"{% if item.expanded %} checked{% endif %}>
-                <div class="wl-card-header">{% include "wildline_ui/cards/_fold_title.html" with id=fold_id title=item.title badge=item.badge level=4 status=item.status_label %}</div>
-                {% if item.lines or item.body %}<div class="wl-task-card-lines">
-                  {% for line in item.lines %}<span class="wl-timeline-line">{% if line.href %}<a href="{{ line.href }}" hx-boost="false">{{ line.text }}</a>{% else %}{{ line.text|default:line }}{% endif %}</span>{% endfor %}
-                  {% if item.body %}<span class="wl-timeline-body">{{ item.body|linebreaksbr }}</span>{% endif %}
-                </div>{% endif %}
-                {% if item.template %}<div class="wl-task-card-panel">{% include item.template with item=item value=item.value %}</div>{% endif %}
-                {% if item.footer %}<div class="wl-card-footer">{{ item.footer }}</div>{% endif %}
-              {% else %}
-                {# Nothing under its title: just the header, nothing to open. #}
-                <div class="wl-card-header"><span class="h5 wl-card-title" role="heading" aria-level="4">{{ item.title }}</span>{% if item.badge %}<span class="wl-card-badge">{{ item.badge }}</span>{% endif %}<span class="wl-visually-hidden">{{ item.status_label }}</span>{% if item.url %}{% include "wildline_ui/cards/_open_arrow.html" with url=item.url label=item.label %}{% endif %}</div>
-              {% endif %}
-            </div>
-          </section>
-          </li>
-        {% endwith %}{% endwith %}{% endwith %}{% endfor %}
+        {% endwith %}{% endwith %}{% endfor %}
         {% if card.tail %}
           {# A last step on the line (#79), such as a button to add another: fill the tail block. #}
           <li class="wl-timeline-item wl-timeline-tail"><span class="wl-timeline-dot" aria-hidden="true"></span>{% block tail %}{% endblock tail %}</li>
