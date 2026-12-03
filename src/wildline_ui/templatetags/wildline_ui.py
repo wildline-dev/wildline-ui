@@ -9,7 +9,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from .. import cards
-from ..cards import OBJECT_CARD_MEDIA, TIMELINE_MEDIA
+from ..cards import OBJECT_CARD_MEDIA, TIMELINE_ANSWERS_MEDIA, TIMELINE_MEDIA
 from ..location import Location
 from ..location import legend as location_legend
 from ..location import points as location_points
@@ -126,6 +126,14 @@ def timeline_runs(items, card_id=""):
 def timeline_card_assets():
     """The Timeline card's stylesheets (#71)."""
     return TIMELINE_MEDIA.render()
+
+
+@register.simple_tag
+def timeline_answers_assets(inline=False):
+    """The answered dot's script (#120), inlined with inline=True, for the public site."""
+    if inline:
+        return inline_media(TIMELINE_ANSWERS_MEDIA)
+    return TIMELINE_ANSWERS_MEDIA.render()
 
 
 @register.filter

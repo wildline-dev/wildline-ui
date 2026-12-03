@@ -32,6 +32,14 @@
   chevron: clicking the title opens it. With card.naked it's naked (#95, #97): no border, padding or
   header, just its timeline and tail; naked wins over collapsed.
 
+  In the large style (#120), item.inline puts item.template inside the item's box as it is, with
+  nothing to open, such as a form's question; the template draws its own header, with the
+  wl-timeline-header class. item.answer makes its dot a check once something in it is answered,
+  such as a question: CSS sees typed text and chosen buttons (give text inputs a placeholder,
+  even " "), and {% timeline_answers_assets %} adds a small script for the rest. With
+  card.capped the line runs from the top of the list to its foot, to meet a wide box the page
+  puts above and below it (.wl-timeline-cap), such as a form's title and its Send button.
+
   With card.large, the plain style's items are big boxes with large text (#87), for pages anyone
   might use, such as the public site's task list: an item with a url is one tap target over its
   whole box. In the plain and large styles too, an item's tone is a wl-tone-<tone> class on it, for
@@ -80,11 +88,14 @@
         {% endif %}
       </ol>
     {% elif card.items %}
-      <ol class="wl-timeline{% if card.large %} wl-timeline-large{% endif %}">
+      <ol class="wl-timeline{% if card.large %} wl-timeline-large{% endif %}{% if card.capped %} wl-timeline-capped{% endif %}">
         {% for item in card.items|timeline_items %}
-          <li class="wl-timeline-item wl-timeline-{{ item.status }}{% if item.tone %} wl-tone-{{ item.tone }}{% endif %}{% if item.dot == "filled" %} wl-dot-filled{% endif %}"{% if item.id %} id="{{ item.id }}"{% endif %}>
+          <li class="wl-timeline-item wl-timeline-{{ item.status }}{% if item.tone %} wl-tone-{{ item.tone }}{% endif %}{% if item.dot == "filled" %} wl-dot-filled{% endif %}{% if item.answer %} wl-timeline-answer{% endif %}"{% if item.id %} id="{{ item.id }}"{% endif %}>
             <span class="wl-timeline-dot" aria-hidden="true"></span>
-            {% if item.template %}
+            {% if item.inline %}
+              {# Its content inside its box (#120), with nothing to open, such as a form's question: its template draws its own header (.wl-timeline-header), so that can be a label. #}
+              <div class="wl-timeline-row wl-timeline-inline">{% include item.template with item=item value=item.value %}</div>
+            {% elif item.template %}
               <details class="wl-timeline-details"{% if item.open %} open{% endif %}>
                 <summary class="wl-timeline-summary">{% include "wildline_ui/cards/_timeline_head.html" %}</summary>
                 <div class="wl-timeline-panel">{% include item.template with item=item value=item.value %}</div>
