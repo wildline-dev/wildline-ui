@@ -36,7 +36,9 @@
   might use, such as the public site's task list: an item with a url is one tap target over its
   whole box. In the plain and large styles too, an item's tone is a wl-tone-<tone> class on it, for
   the page to colour (timeline-cards.css colours its dot), and item.dot "filled" makes its dot
-  solid with no check (#105), such as for information, which isn't a step that was done.
+  solid with no check (#105), such as for information, which isn't a step that was done. In the
+  large style its title is a header ruled off from what's under it, and item.footer is under a
+  rule at its foot (#109).
 {% endcomment %}{% load wildline_ui %}
 <section class="card wl-timeline-card{% if card.naked %} wl-naked-card{% elif card.collapsed %} wl-collapsed-card{% endif %}"{% if card.naked and card.title %} aria-label="{{ card.title }}"{% endif %} id="{{ card.id }}">
   <div class="card-body">
