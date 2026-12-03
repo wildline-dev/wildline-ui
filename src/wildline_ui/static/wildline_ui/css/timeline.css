@@ -71,11 +71,6 @@
 .wl-timeline-large .wl-timeline-row:has(> .wl-related-open:active) { background: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.14); }
 .wl-timeline-large .wl-related-open:focus-visible { outline: none; }
 .wl-timeline-large .wl-timeline-row:has(> .wl-related-open:focus-visible) { outline: 3px solid var(--bs-primary, #0d6efd); outline-offset: 3px; }
-/* item.tone (#79, #105); the --wl-tone colours are in timeline-cards.css. */
-[class*="wl-tone-"] > .wl-timeline-dot { border-color: var(--wl-tone); }
-[class*="wl-tone-"].wl-timeline-done > .wl-timeline-dot { background: var(--wl-tone); border-color: var(--wl-tone); }
-[class*="wl-tone-"].wl-timeline-skipped > .wl-timeline-dot { color: var(--wl-tone); }
-.wl-timeline-large > [class*="wl-tone-"] > * { border-color: var(--wl-tone-border); }
-.wl-timeline-large > [class*="wl-tone-"] .wl-timeline-status { background-color: var(--wl-tone-bg); color: var(--wl-tone-text); }
+/* item.dot "filled" (#105): solid, with no check. */
 .wl-dot-filled > .wl-timeline-dot { background: var(--wl-tone, #6c757d); border-color: var(--wl-tone, #6c757d); }
 .wl-dot-filled > .wl-timeline-dot::after { content: none; }
