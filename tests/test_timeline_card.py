@@ -276,3 +276,16 @@ class TimelineCardTests(SimpleTestCase):
         self.assertEqual(html.count("wl-timeline-attached"), 1)
         self.assertIn("We have reviewed your report.", html)
         self.assertFalse(TimelineItem().attached)
+
+    def test_large_style_tones_and_filled_dot(self):
+        # Coloured by state on the public site (#105): a tone, and a solid dot for information.
+        items = (
+            {"title": "About seals", "status": "done", "tone": "secondary", "dot": "filled"},
+            {"title": "Share photos", "status": "done", "tone": "success"},
+            {"title": "Triage", "status": "future"},
+        )
+        html = self.render(card(*items, large=True))
+        self.assertIn("wl-timeline-done wl-tone-secondary wl-dot-filled", html)
+        self.assertIn("wl-timeline-done wl-tone-success\"", html)
+        self.assertIn('class="wl-timeline-item wl-timeline-future"', html)
+        self.assertEqual(TimelineItem().dot, "")

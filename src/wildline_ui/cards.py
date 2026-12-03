@@ -334,6 +334,9 @@ class TimelineItem:
     # The cards style (#99): hung under the item before it, sharing its dot and time, such as a
     # card that item sent.
     attached: bool = False
+    # "filled" (#105): a solid dot with no check, such as for information, which isn't a step
+    # that was done. "" for the dot its status gives it.
+    dot: str = ""
 
     @property
     def expanded(self):

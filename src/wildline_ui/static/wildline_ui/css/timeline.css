@@ -71,3 +71,19 @@
 .wl-timeline-large .wl-timeline-row:has(> .wl-related-open:active) { background: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.14); }
 .wl-timeline-large .wl-related-open:focus-visible { outline: none; }
 .wl-timeline-large .wl-timeline-row:has(> .wl-related-open:focus-visible) { outline: 3px solid var(--bs-primary, #0d6efd); outline-offset: 3px; }
+/* An item's colour (#79, #105), in any style: its dot, and in the large style its box's border and
+   status pill, such as green once done and grey for information. */
+.wl-tone-primary { --wl-tone: var(--bs-primary, #0d6efd); --wl-tone-bg: var(--bs-primary-bg-subtle, #cfe2ff); --wl-tone-border: var(--bs-primary-border-subtle, #9ec5fe); --wl-tone-text: var(--bs-primary-text-emphasis, #052c65); }
+.wl-tone-success { --wl-tone: var(--bs-success, #198754); --wl-tone-bg: var(--bs-success-bg-subtle, #d1e7dd); --wl-tone-border: var(--bs-success-border-subtle, #a3cfbb); --wl-tone-text: var(--bs-success-text-emphasis, #0a3622); }
+.wl-tone-danger { --wl-tone: var(--bs-danger, #dc3545); --wl-tone-bg: var(--bs-danger-bg-subtle, #f8d7da); --wl-tone-border: var(--bs-danger-border-subtle, #f1aeb5); --wl-tone-text: var(--bs-danger-text-emphasis, #58151c); }
+.wl-tone-secondary { --wl-tone: var(--bs-secondary, #6c757d); --wl-tone-bg: var(--bs-secondary-bg-subtle, #e2e3e5); --wl-tone-border: var(--bs-secondary-border-subtle, #c4c8cb); --wl-tone-text: var(--bs-secondary-text-emphasis, #2b2f32); }
+.wl-tone-warning { --wl-tone: var(--bs-warning, #ffc107); --wl-tone-bg: var(--bs-warning-bg-subtle, #fff3cd); --wl-tone-border: var(--bs-warning-border-subtle, #ffe69c); --wl-tone-text: var(--bs-warning-text-emphasis, #664d03); }
+.wl-tone-info { --wl-tone: var(--bs-info, #0dcaf0); --wl-tone-bg: var(--bs-info-bg-subtle, #cff4fc); --wl-tone-border: var(--bs-info-border-subtle, #9eeaf9); --wl-tone-text: var(--bs-info-text-emphasis, #055160); }
+[class*="wl-tone-"] > .wl-timeline-dot { border-color: var(--wl-tone); }
+[class*="wl-tone-"].wl-timeline-done > .wl-timeline-dot { background: var(--wl-tone); border-color: var(--wl-tone); }
+[class*="wl-tone-"].wl-timeline-skipped > .wl-timeline-dot { color: var(--wl-tone); }
+.wl-timeline-large > [class*="wl-tone-"] > .wl-timeline-row, .wl-timeline-large > [class*="wl-tone-"] > .wl-timeline-details { border-color: var(--wl-tone-border); }
+.wl-timeline-large > [class*="wl-tone-"] .wl-timeline-status { background-color: var(--wl-tone-bg); color: var(--wl-tone-text); }
+/* A filled dot (#105): solid, with no check, such as for information, which isn't a step done. */
+.wl-dot-filled > .wl-timeline-dot { background: var(--wl-tone, var(--bs-secondary, #6c757d)); border-color: var(--wl-tone, var(--bs-secondary, #6c757d)); }
+.wl-dot-filled > .wl-timeline-dot::after { content: none; }

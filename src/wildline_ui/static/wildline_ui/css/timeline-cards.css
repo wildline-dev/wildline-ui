@@ -30,16 +30,7 @@
   border-left: 2px solid var(--bs-border-color, #dee2e6); border-bottom: 2px solid var(--bs-border-color, #dee2e6);
   border-bottom-left-radius: 0.5rem; pointer-events: none;
 }
-/* An item's colour (#79): its dot, its card's border and its header's tint. */
-.wl-tone-primary { --wl-tone: var(--bs-primary, #0d6efd); --wl-tone-bg: var(--bs-primary-bg-subtle, #cfe2ff); --wl-tone-border: var(--bs-primary-border-subtle, #9ec5fe); --wl-tone-text: var(--bs-primary-text-emphasis, #052c65); }
-.wl-tone-success { --wl-tone: var(--bs-success, #198754); --wl-tone-bg: var(--bs-success-bg-subtle, #d1e7dd); --wl-tone-border: var(--bs-success-border-subtle, #a3cfbb); --wl-tone-text: var(--bs-success-text-emphasis, #0a3622); }
-.wl-tone-danger { --wl-tone: var(--bs-danger, #dc3545); --wl-tone-bg: var(--bs-danger-bg-subtle, #f8d7da); --wl-tone-border: var(--bs-danger-border-subtle, #f1aeb5); --wl-tone-text: var(--bs-danger-text-emphasis, #58151c); }
-.wl-tone-secondary { --wl-tone: var(--bs-secondary, #6c757d); --wl-tone-bg: var(--bs-secondary-bg-subtle, #e2e3e5); --wl-tone-border: var(--bs-secondary-border-subtle, #c4c8cb); --wl-tone-text: var(--bs-secondary-text-emphasis, #2b2f32); }
-.wl-tone-warning { --wl-tone: var(--bs-warning, #ffc107); --wl-tone-bg: var(--bs-warning-bg-subtle, #fff3cd); --wl-tone-border: var(--bs-warning-border-subtle, #ffe69c); --wl-tone-text: var(--bs-warning-text-emphasis, #664d03); }
-.wl-tone-info { --wl-tone: var(--bs-info, #0dcaf0); --wl-tone-bg: var(--bs-info-bg-subtle, #cff4fc); --wl-tone-border: var(--bs-info-border-subtle, #9eeaf9); --wl-tone-text: var(--bs-info-text-emphasis, #055160); }
-[class*="wl-tone-"] > .wl-timeline-dot { border-color: var(--wl-tone); }
-[class*="wl-tone-"].wl-timeline-done > .wl-timeline-dot { background: var(--wl-tone); border-color: var(--wl-tone); }
-[class*="wl-tone-"].wl-timeline-skipped > .wl-timeline-dot { color: var(--wl-tone); }
+/* An item's colour (#79): its card's border and its header's tint; its dot's is in timeline.css. */
 [class*="wl-tone-"] > .wl-task-card { border-color: var(--wl-tone-border); --bs-card-cap-bg: var(--wl-tone-bg); }
 [class*="wl-tone-"] > .wl-task-card .wl-card-header { border-bottom-color: var(--wl-tone-border); }
 [class*="wl-tone-"] > .wl-task-card .wl-card-footer { border-top-color: var(--wl-tone-border); }
