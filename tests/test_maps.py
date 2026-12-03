@@ -110,9 +110,44 @@ class MapOptionsTests(SimpleTestCase):
             maps.mapbox_layers("t"),
             maps.maptiler_layers("t"),
             maps.arcgis_layers("t"),
+            maps.carto_layers("t"),
+            maps.stadia_layers("t"),
         ]:
             for layer in found:
                 self.assertTrue(layer["tiles"][0]["attribution"], layer)
+
+    def test_carto_and_stadia_maps_use_their_key_and_esri_satellite(self):
+        # #103: CARTO's tiles carry a watermark without a key; Stadia can go without one.
+        carto = maps.carto_layers("ck", "rastertiles/voyager")
+        self.assertEqual([layer["name"] for layer in carto], [MAP, SATELLITE])
+        source = carto[0]["tiles"][0]
+        self.assertEqual(
+            source["url"],
+            "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=ck",
+        )
+        self.assertEqual(source["subdomains"], "abcd")
+        self.assertIn("World_Imagery", carto[1]["tiles"][0]["url"])
+        self.assertTrue(
+            maps.stadia_layers("sk", "alidade_smooth_dark")[0]["tiles"][0]["url"].endswith(
+                "/alidade_smooth_dark/{z}/{x}/{y}{r}.png?api_key=sk"
+            )
+        )
+        self.assertNotIn("api_key", maps.stadia_layers()[0]["tiles"][0]["url"])
+
+    def test_each_style_list_starts_with_the_default(self):
+        for styles, found in [
+            (maps.MAPBOX_STYLES, maps.mapbox_layers("t")),
+            (maps.MAPTILER_STYLES, maps.maptiler_layers("t")),
+            (maps.CARTO_STYLES, maps.carto_layers("t")),
+            (maps.STADIA_STYLES, maps.stadia_layers("t")),
+        ]:
+            with self.subTest(style=styles[0][0]):
+                self.assertIn(f"/{styles[0][0]}/", found[0]["tiles"][0]["url"])
+
+    def test_a_chosen_style_is_the_map_layer(self):
+        found = maps.mapbox_layers("t", "mapbox/light-v11")
+        self.assertIn("/mapbox/light-v11/", found[0]["tiles"][0]["url"])
+        self.assertIn("satellite-streets", found[1]["tiles"][0]["url"])
 
     def test_custom_satellite_is_optional(self):
         self.assertEqual(len(maps.custom_layers("https://a/{z}/{x}/{y}.png")), 1)

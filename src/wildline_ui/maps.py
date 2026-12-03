@@ -47,6 +47,42 @@ MAPTILER_ATTRIBUTION = (
     '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> '
     + OSM_ATTRIBUTION
 )
+CARTO_ATTRIBUTION = f'{OSM_ATTRIBUTION} &copy; <a href="https://carto.com/attributions">CARTO</a>'
+STADIA_ATTRIBUTION = (
+    '&copy; <a href="https://www.stadiamaps.com/">Stadia Maps</a> '
+    '&copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> '
+    + OSM_ATTRIBUTION
+)
+
+# Each service's map styles (#103), as (id, label), first the default, for an app to offer as a
+# choice. Each is the Map layer; Satellite stays the service's imagery, or Esri's. The ids follow
+# each service's docs and leaflet-providers.
+MAPBOX_STYLES = (
+    ("mapbox/streets-v12", "Streets"),
+    ("mapbox/outdoors-v12", "Outdoors"),
+    ("mapbox/light-v11", "Light"),
+    ("mapbox/dark-v11", "Dark"),
+)
+MAPTILER_STYLES = (
+    ("streets-v4", "Streets"),
+    ("base-v4", "Base"),
+    ("base-v4-light", "Base light"),
+    ("base-v4-dark", "Base dark"),
+    ("dataviz-v4", "Dataviz"),
+    ("outdoor-v4", "Outdoor"),
+    ("topo-v4", "Topo"),
+)
+CARTO_STYLES = (
+    ("light_all", "Positron"),
+    ("rastertiles/voyager", "Voyager"),
+    ("dark_all", "Dark Matter"),
+)
+STADIA_STYLES = (
+    ("alidade_smooth", "Alidade Smooth"),
+    ("alidade_smooth_dark", "Alidade Smooth Dark"),
+    ("outdoors", "Outdoors"),
+    ("osm_bright", "OSM Bright"),
+)
 
 GOOGLE_MUTANT_SCRIPT = "wildline_ui/vendor/googlemutant/Leaflet.GoogleMutant.js"
 # The picker's search box (#51): leaflet-control-geocoder, loaded only by maps that search.
@@ -125,7 +161,7 @@ def google_layers():
 
 def mapbox_layers(
     token,
-    map_style="mapbox/streets-v12",
+    map_style=MAPBOX_STYLES[0][0],
     satellite_style="mapbox/satellite-streets-v12",
 ):
     def style(name):
@@ -141,7 +177,7 @@ def mapbox_layers(
     return [layer(MAP, style(map_style)), layer(SATELLITE, style(satellite_style))]
 
 
-def maptiler_layers(key, map_style="streets-v4", satellite_style="hybrid-v4"):
+def maptiler_layers(key, map_style=MAPTILER_STYLES[0][0], satellite_style="hybrid-v4"):
     def style(name, extension):
         return tiles(
             f"https://api.maptiler.com/maps/{name}/256/{{z}}/{{x}}/{{y}}.{extension}?key={key}",
@@ -174,6 +210,41 @@ def arcgis_layers(token):
             style("imagery", ESRI_IMAGERY_ATTRIBUTION),
             style("imagery/labels"),
         ),
+    ]
+
+
+def carto_layers(key, map_style=CARTO_STYLES[0][0]):
+    """CARTO's basemaps, such as Positron and Voyager, with Esri's imagery for Satellite. CARTO's
+    tiles need a free key (since 2026 they carry a watermark without one). {r} asks for 2x
+    tiles on high-density screens."""
+    return [
+        layer(
+            MAP,
+            tiles(
+                f"https://{{s}}.basemaps.cartocdn.com/{map_style}/{{z}}/{{x}}/{{y}}{{r}}.png?key={key}",
+                CARTO_ATTRIBUTION,
+                max_zoom=20,
+                subdomains="abcd",
+            ),
+        ),
+        esri_satellite(),
+    ]
+
+
+def stadia_layers(key="", map_style=STADIA_STYLES[0][0]):
+    """Stadia Maps' styles, such as Alidade Smooth, with Esri's imagery for Satellite. Without a
+    key, Stadia serves only the sites listed for the account (domain authentication)."""
+    query = f"?api_key={key}" if key else ""
+    return [
+        layer(
+            MAP,
+            tiles(
+                f"https://tiles.stadiamaps.com/tiles/{map_style}/{{z}}/{{x}}/{{y}}{{r}}.png{query}",
+                STADIA_ATTRIBUTION,
+                max_zoom=20,
+            ),
+        ),
+        esri_satellite(),
     ]
 
 
