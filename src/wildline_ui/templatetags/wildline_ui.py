@@ -1,4 +1,5 @@
 import json
+import re
 from functools import cache
 
 from django import template
@@ -26,7 +27,19 @@ def _read(path):
     if not found:
         raise template.TemplateSyntaxError(f"inline_static: {path!r} not found")
     with open(found, encoding="utf-8") as fh:
-        return fh.read()
+        text = fh.read()
+    return _compact_css(text) if path.endswith(".css") else text
+
+
+def _compact_css(css):
+    """*css* without its comments and the spaces around its braces, semicolons and commas
+    (#109), so inlining it costs the page less. Not a full minifier: what's left is the same
+    CSS."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\s+", " ", css)
+    css = re.sub(r" ?([{},]) ?", r"\1", css)
+    # Keeping "--x: ;" (an empty custom property, as Bootstrap's) as it is.
+    return re.sub(r"(?<!:) ?; ?", ";", css).strip()
 
 
 @register.simple_tag

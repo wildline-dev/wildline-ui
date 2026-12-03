@@ -1,4 +1,5 @@
 {% comment %}
-  A Timeline item's title, status and lines (#71), given item.
-{% endcomment %}{% include "wildline_ui/cards/_timeline_title.html" %}{% for line in item.lines %}<span class="wl-timeline-line">{% if line.href %}<a href="{{ line.href }}" hx-boost="false">{{ line.text }}</a>{% else %}{{ line.text|default:line }}{% endif %}</span>{% endfor %}
-{% if item.body %}<span class="wl-timeline-body">{{ item.body|linebreaksbr }}</span>{% endif %}
+  A Timeline item's title, status and lines (#71), given item. Its title and status are its
+  header, and item.footer its footer (#109): ruled off from its lines and body in the large style.
+{% endcomment %}<span class="wl-timeline-header">{% include "wildline_ui/cards/_timeline_title.html" %}</span>{% for line in item.lines %}<span class="wl-timeline-line">{% if line.href %}<a href="{{ line.href }}" hx-boost="false">{{ line.text }}</a>{% else %}{{ line.text|default:line }}{% endif %}</span>{% endfor %}
+{% if item.body %}<span class="wl-timeline-body">{{ item.body|linebreaksbr }}</span>{% endif %}{% if item.footer %}<span class="wl-timeline-foot">{{ item.footer }}</span>{% endif %}

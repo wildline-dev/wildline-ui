@@ -257,6 +257,24 @@ class TimelineCardTests(SimpleTestCase):
         self.assertIn('aria-label="Open Send photos"', html)
         self.assertNotIn("wl-timeline-large", self.render(card(*items)))
 
+    def test_inlined_css_is_compact(self):
+        # Inlined CSS loses its comments and spare spaces (#109), for pages kept small.
+        html = Template("{% load wildline_ui %}{% inline_static 'wildline_ui/css/timeline.css' %}").render(Context())
+        self.assertNotIn("/*", html)
+        self.assertNotIn("\n", html)
+        self.assertIn(".wl-timeline-large .wl-timeline-foot{", html)
+
+    def test_large_style_header_and_footer(self):
+        # A header and footer on each box (#109): none on a pending item with no footer.
+        items = (
+            {"title": "About seals", "status": "done", "body": "Seals rest.", "footer": "Sent at Dec 2"},
+            {"title": "Triage", "status": "future", "lines": ["We review your report."]},
+        )
+        html = self.render(card(*items, large=True))
+        self.assertEqual(html.count('<span class="wl-timeline-header">'), 2)
+        self.assertEqual(html.count('<span class="wl-timeline-foot">Sent at Dec 2</span>'), 1)
+        self.assertLess(html.index("Seals rest."), html.index("Sent at Dec 2"))
+
     def test_attached_item_shares_the_dot_above(self):
         # An attached item (#99) hangs under the one before it: no dot or time of its own.
         items = (
