@@ -99,4 +99,7 @@
 .wl-timeline-capped { padding: 1.5rem 0; }
 .wl-timeline-large.wl-timeline-capped > .wl-timeline-item::before { content: ""; position: absolute; left: 0.6875rem; top: -1.5rem; bottom: -1.5rem; border-left: 3px solid var(--bs-border-color, #dee2e6); }
 .wl-timeline-large.wl-timeline-capped > .wl-timeline-item:not(:first-child)::before { top: 0; }
+/* A cap above only (#124), such as a page's title: the line ends at the last item's dot. */
+.wl-timeline-capped-top { padding-bottom: 0; }
+.wl-timeline-large.wl-timeline-capped-top > .wl-timeline-item:last-child::before { bottom: calc(100% - 1.5rem); }
 .wl-timeline-cap { border: 2px solid var(--bs-border-color, #dee2e6); border-radius: 0.75rem; padding: 1rem; }

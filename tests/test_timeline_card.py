@@ -331,6 +331,13 @@ class TimelineCardTests(SimpleTestCase):
         self.assertFalse(TimelineItem().inline)
         self.assertFalse(TimelineItem().answer)
 
+    def test_capped_above_only(self):
+        # A page's title above the timeline (#124), with no box at its end.
+        items = ({"title": "Report taken", "status": "done"},)
+        html = self.render(card(*items, large=True, capped="top"))
+        self.assertIn('<ol class="wl-timeline wl-timeline-large wl-timeline-capped wl-timeline-capped-top">', html)
+        self.assertNotIn("capped-top", self.render(card(*items, large=True, capped=True)))
+
     def test_answers_script(self):
         # Optional (#120): linked, or inlined for the public site.
         linked = Template("{% load wildline_ui %}{% timeline_answers_assets %}").render(Context())
