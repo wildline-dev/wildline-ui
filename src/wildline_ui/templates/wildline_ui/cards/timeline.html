@@ -38,7 +38,9 @@
   such as a question: CSS sees typed text and chosen buttons (give text inputs a placeholder,
   even " "), and {% timeline_answers_assets %} adds a small script for the rest. With
   card.capped the line runs from the top of the list to its foot, to meet a wide box the page
-  puts above and below it (.wl-timeline-cap), such as a form's title and its Send button.
+  puts above and below it (.wl-timeline-cap), such as a form's title and its Send button. With
+  card.capped "top" (#124) there's a box above only, such as a page's title: the line ends at the
+  last item's dot.
 
   With card.large, the plain style's items are big boxes with large text (#87), for pages anyone
   might use, such as the public site's task list: an item with a url is one tap target over its
@@ -88,7 +90,7 @@
         {% endif %}
       </ol>
     {% elif card.items %}
-      <ol class="wl-timeline{% if card.large %} wl-timeline-large{% endif %}{% if card.capped %} wl-timeline-capped{% endif %}">
+      <ol class="wl-timeline{% if card.large %} wl-timeline-large{% endif %}{% if card.capped %} wl-timeline-capped{% if card.capped == "top" %} wl-timeline-capped-top{% endif %}{% endif %}">
         {% for item in card.items|timeline_items %}
           <li class="wl-timeline-item wl-timeline-{{ item.status }}{% if item.tone %} wl-tone-{{ item.tone }}{% endif %}{% if item.dot == "filled" %} wl-dot-filled{% endif %}{% if item.answer %} wl-timeline-answer{% endif %}"{% if item.id %} id="{{ item.id }}"{% endif %}>
             <span class="wl-timeline-dot" aria-hidden="true"></span>

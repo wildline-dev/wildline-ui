@@ -262,7 +262,8 @@ def inline_input(bound_field, form_id=""):
 #         "intro": "",                         # plain text above the timeline (#76)
 #         "empty_text": "No tasks.",
 #         "large": False,                     # big boxes, each with a url one tap target (#87)
-#         "capped": False,                    # the line meets boxes above and below (#120)
+#         "capped": False,                    # the line meets boxes above and below (#120);
+#                                             # "top": a box above only (#124)
 #         "items": [
 #             {
 #                 "id": "task-12",             # the item's element id
