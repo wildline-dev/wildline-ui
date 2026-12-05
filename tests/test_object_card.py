@@ -450,6 +450,64 @@ class RelatedRowTests(SimpleTestCase):
         self.assertNotIn("(201) 555-0123", html)  # the row's text gives way to the summary
         self.assertIn('href="/contacts/4/"', html)
 
+    def test_related_record_summary_is_one_box_with_the_label_in_its_header(self):
+        """A related record with its own summary is one box (#126): the row's label is its
+        header, beside the arrow, not a label over a box. The <dt> stays for screen readers."""
+        html = render_to_string(
+            "wildline_ui/cards/object.html",
+            {
+                "card": {
+                    "id": "r",
+                    "title": "Report created",
+                    "rows": [
+                        {
+                            "label": "Voicemail",
+                            "help": "What the report was created from.",
+                            "text": "Voicemail from (201) 555-0123",
+                            "related": {
+                                "url": "/calls/9/",
+                                "label": "Open call",
+                                "fields": [{"label": "Recording", "text": "vm.mp3"}],
+                            },
+                        }
+                    ],
+                }
+            },
+        )
+        self.assertIn(
+            '<dt class="wl-related-dt wl-visually-hidden">Voicemail</dt>', html
+        )
+        self.assertIn('class="wl-related wl-related-boxed"', html)
+        head = html.split('<div class="wl-related-head">', 1)[1].split("</div>", 1)[0]
+        self.assertIn(
+            '<span class="wl-related-label" title="What the report was created from." '
+            'aria-hidden="true">Voicemail</span>',
+            head,
+        )
+        self.assertIn('href="/calls/9/"', head)  # the arrow is in the header
+        self.assertIn("<dt>Recording</dt>", html)  # the summary, under it
+
+    def test_related_record_without_a_summary_keeps_its_label_above(self):
+        """A related record with only its value keeps the label over a one-line box."""
+        html = render_to_string(
+            "wildline_ui/cards/object.html",
+            {
+                "card": {
+                    "id": "r",
+                    "title": "Report",
+                    "rows": [
+                        {
+                            "label": "Reporting party",
+                            "text": "Sam",
+                            "related": {"url": "/contacts/4/", "label": "Open contact"},
+                        }
+                    ],
+                }
+            },
+        )
+        self.assertIn("<dt>Reporting party</dt>", html)
+        self.assertNotIn("wl-related-boxed", html)
+
     def test_backlink_item_with_nested_related_record(self):
         """A Backlinks item of fields alone, one of them a related record's box (#63)."""
         html = render_to_string(
