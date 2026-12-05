@@ -103,6 +103,16 @@ def object_card_parts(rows):
 
 
 @register.filter
+def has_record_summary(related):
+    """Whether a related record's box uses the standard record summary: a title, lines or fields
+    (#63). Such a box takes its row's label as its header (#126)."""
+    return bool(
+        isinstance(related, dict)
+        and (related.get("title") or related.get("lines") or related.get("fields"))
+    )
+
+
+@register.filter
 def object_card_input(bound_field, form_id=""):
     """A form field's input alone, small, for editing a value in its row of an Object card.
     With a form id, such as a page-wide edit form's (#52), it belongs to that form."""
